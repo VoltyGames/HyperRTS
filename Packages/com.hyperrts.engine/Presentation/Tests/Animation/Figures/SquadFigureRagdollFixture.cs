@@ -129,8 +129,8 @@ public abstract class SquadFigureRagdollFixture : SquadFigureFixture
 
     private Material RigMaterial()
     {
-        var texture = new Texture2D(6, RigRows, TextureFormat.RGBAHalf, false, true);
-        var texels = new half4[6 * RigRows];
+        var texture = new Texture2D(6, RigRows + 1, TextureFormat.RGBAHalf, false, true);
+        var texels = new half4[6 * (RigRows + 1)];
         for (var row = 0; row < RigRows; row++)
         {
             for (var bone = 0; bone < 2; bone++)

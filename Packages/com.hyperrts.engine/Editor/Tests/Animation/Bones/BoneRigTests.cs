@@ -135,8 +135,11 @@ public class BoneRigTests : BoneRigFixture
         clip.SetCurve("Hips", typeof(Transform), "localPosition.y", AnimationCurve.Constant(0f, 1f, 1f));
         var plan = new ClipFrames(new BoneAnimationSet.Clip { name = "Shift", source = clip, loop = true }, 1f);
 
-        var texture = Track(BoneFrames.Sample(rig, [plan]).Texture(rig.BoneNames().Count));
+        var texture = Track(BoneFrames.Sample(rig, [plan]).Texture(rig.BindPoses()));
 
+        var hipsJoint = rig.BindPoses()[0].inverse.MultiplyPoint3x4(Vector3.zero);
+        Assert.AreEqual(plan.Count + 1, texture.height, "a last row after the frames");
+        Assert.AreEqual(hipsJoint.y, texture.GetPixel(0, plan.Count).g, 2e-3f, "holds each bone's rest joint");
         Assert.AreEqual(2f, texture.GetPixel(0 * 3, 0).a, 1e-3f, "the hips keep their own place");
         Assert.AreEqual(0f, texture.GetPixel(1 * 3, 0).a, 1e-3f, "the hand rides on the hips, so it carries no shift of its own");
         Assert.AreEqual(2f, texture.GetPixel(2 * 3, 0).a, 1e-3f, "the off hand is lower body here, so it keeps the shift");

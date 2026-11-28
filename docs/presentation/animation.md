@@ -31,14 +31,15 @@ build):
 plain mesh per part, and reloads the meshes and texture so open scenes draw the new bake. A skinned part whose bind
 pose differs from the skeleton's fails the bake. Upper-body bones are written relative to the root bone of their
 frame, so the shader sets the upper body's clip on the hips of the legs' clip, and firing over a walk keeps the torso
-on the walking hips.
+on the walking hips. The texture has a row per clip frame and one more after them: its first texel per bone holds the
+bone's rest joint in mesh space, which a fade blends about.
 
 A squad figure's idle is a list of clips per posture and alertness, from which each halted figure picks and starts
 at its own point ([squad figures](squad-figures.md#figures)), so a table may hold several idle clips for one set.
 
 A clip switch fades from the pose shown at the switch over the material's `_BoneFadeTime`, blending each bone's
-rotation (normalized quaternion lerp) and translation apart, so limbs keep their length; skinning matrices must be
-rigid. The material turns on `_BONES`. `BoneAnimatedAuthoring` on a renderer bakes the start clip, render bounds and a
+rotation (normalized quaternion lerp) and its rest joint's position apart, so limbs keep their length; skinning
+matrices must be rigid. The material turns on `_BONES`. `BoneAnimatedAuthoring` on a renderer bakes the start clip, render bounds and a
 `PoseSlot` of -1. Game code plays a clip with `PlayingClip.Switch` using `SystemAPI.Time.ElapsedTime`, so pause and
 replay speed apply. Bone and rigid clip renderers carry Entities Graphics' `PerVertexMotionVectors_Tag`, so LitTeam's
 motion vector pass draws them every frame and poses each vertex at `_LastClipTime` as well as `_ClipTime`: upscalers

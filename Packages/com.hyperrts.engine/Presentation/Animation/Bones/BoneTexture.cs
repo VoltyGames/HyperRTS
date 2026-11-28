@@ -29,8 +29,11 @@ public readonly struct BoneTexture
     public float4x4 Pose(int bone, in BoneSide side)
     {
         var pose = Skin(bone, side.Frame);
-        return side.Shown < 1f ? BlendRigid(Skin(bone, side.Old), pose, side.Shown) : pose;
+        return side.Shown < 1f ? BlendRigid(Skin(bone, side.Old), pose, side.Shown, RestJoint(bone)) : pose;
     }
+
+    // The last row, after the clip rows, holds each bone's rest joint in its first texel.
+    private float3 RestJoint(int bone) => ((float4)_texels[(_texels.Length / _width - 1) * _width + bone * 3]).xyz;
 
     private float4x4 Skin(int bone, float3 frame) =>
         Lerp(Skin(bone, (int)frame.x), Skin(bone, (int)frame.y), frame.z);
@@ -42,11 +45,16 @@ public readonly struct BoneTexture
         return math.transpose(rows);
     }
 
-    // Rotation and translation apart, as BlendRigid in the shader, so limbs keep their length mid-fade.
-    private static float4x4 BlendRigid(in float4x4 from, in float4x4 to, float t)
+    /// <summary>
+    /// Blends two rigid skin matrices as BlendRigid in the shader does: the rotation by nlerp, and the joint
+    /// <paramref name="pivot"/> (the bone's rest joint) along the line between where the two poses put it, so limbs
+    /// keep their length mid-fade.
+    /// </summary>
+    public static float4x4 BlendRigid(in float4x4 from, in float4x4 to, float t, float3 pivot)
     {
         var turn = math.nlerp(new quaternion(new float3x3(from)), new quaternion(new float3x3(to)), t);
-        return new float4x4(turn, math.lerp(from.c3.xyz, to.c3.xyz, t));
+        var joint = math.lerp(math.transform(from, pivot), math.transform(to, pivot), t);
+        return new float4x4(turn, joint - math.rotate(turn, pivot));
     }
 
     private static float4x4 Lerp(in float4x4 from, in float4x4 to, float t) => new(

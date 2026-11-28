@@ -34,6 +34,9 @@ public struct SquadFigures : IComponentData
     /// <summary>Seconds over which a figure's measured speed averages, since a squad moves in simulation steps.</summary>
     public const float SpeedTime = 0.25f;
 
+    /// <summary>Seconds a figure's measured speed must stay under the stop speed before its averaged speed drops to 0; spans the gaps between simulation steps.</summary>
+    public const float HaltAfter = 0.1f;
+
     /// <summary>Seconds a figure keeps a motion before it may change to another, so a borderline speed doesn't flicker.</summary>
     public const float MoveHold = 0.3f;
 

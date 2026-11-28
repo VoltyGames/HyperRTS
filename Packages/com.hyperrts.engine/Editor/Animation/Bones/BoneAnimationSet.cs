@@ -158,7 +158,7 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         new RagdollBake(name, ragdoll, ragdollTuning).Write(posed, table);
         var written = new List<string>
         {
-            Write(pose.Texture(bones.Count), TexturePath),
+            Write(pose.Texture(posed.BindPoses()), TexturePath),
             Write(table, TablePath),
         };
         for (var i = 0; i < meshes.Count; i++)

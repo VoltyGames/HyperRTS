@@ -88,9 +88,9 @@ public class BoneAnimatedAuthoring : AuthoringBehaviour
         }
 
         var texture = material.GetTexture(BoneTextureId);
-        if (texture == null || texture.width != clips.TextureWidth || texture.height < clips.frames)
+        if (texture == null || texture.width != clips.TextureWidth || texture.height != clips.frames + 1)
         {
-            return $"needs a bone texture {clips.TextureWidth} texels wide and {clips.frames} rows tall, as '{clips.name}' says";
+            return $"needs a bone texture {clips.TextureWidth} texels wide and {clips.frames + 1} rows tall (the clip rows and the rest joints), as '{clips.name}' says";
         }
 
         return null;

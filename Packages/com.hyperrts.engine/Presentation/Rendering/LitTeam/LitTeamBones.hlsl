@@ -91,21 +91,34 @@ float4 RotationQuaternion(float3x4 m)
     return float4(m._m02 + m._m20, m._m12 + m._m21, 0.25 * s * s, m._m10 - m._m01) / s;
 }
 
-// Blends two rigid skinning matrices: rotations by normalized lerp the short way round, translations linearly, so
-// limbs keep their length mid-fade as a matrix lerp would not.
-float3x4 BlendRigid(float3x4 from, float3x4 to, float t)
+// The bone's joint in mesh rest space: the first texel of the texture's last row, after the clip rows.
+float3 RestJoint(uint bone)
+{
+    uint width, height;
+    _BoneTex.GetDimensions(width, height);
+    return LOAD_TEXTURE2D_LOD(_BoneTex, uint2(bone * 3, height - 1), 0).xyz;
+}
+
+// Blends two rigid skinning matrices: rotations by normalized lerp the short way round, and the bone's rest joint
+// along the line between where the two poses put it, so limbs keep their length mid-fade as a matrix lerp would not.
+float3x4 BlendRigid(float3x4 from, float3x4 to, float t, float3 pivot)
 {
     float4 a = RotationQuaternion(from);
     float4 b = RotationQuaternion(to);
     float4 q = normalize(lerp(a, dot(a, b) < 0.0 ? -b : b, t));
-    float3 moved = lerp(float3(from._m03, from._m13, from._m23), float3(to._m03, to._m13, to._m23), t);
     float xx = q.x * q.x, yy = q.y * q.y, zz = q.z * q.z;
     float xy = q.x * q.y, xz = q.x * q.z, yz = q.y * q.z;
     float wx = q.w * q.x, wy = q.w * q.y, wz = q.w * q.z;
+    float3x3 turn = float3x3(
+        1.0 - 2.0 * (yy + zz), 2.0 * (xy - wz), 2.0 * (xz + wy),
+        2.0 * (xy + wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz - wx),
+        2.0 * (xz - wy), 2.0 * (yz + wx), 1.0 - 2.0 * (xx + yy));
+    float3 joint = lerp(mul(from, float4(pivot, 1.0)), mul(to, float4(pivot, 1.0)), t);
+    float3 moved = joint - mul(turn, pivot);
     return float3x4(
-        float4(1.0 - 2.0 * (yy + zz), 2.0 * (xy - wz), 2.0 * (xz + wy), moved.x),
-        float4(2.0 * (xy + wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz - wx), moved.y),
-        float4(2.0 * (xz - wy), 2.0 * (yz + wx), 1.0 - 2.0 * (xx + yy), moved.z));
+        float4(turn[0], moved.x),
+        float4(turn[1], moved.y),
+        float4(turn[2], moved.z));
 }
 
 float3x4 BonePose(uint bone, BoneSide side)
@@ -113,7 +126,7 @@ float3x4 BonePose(uint bone, BoneSide side)
     float3x4 pose = BoneMatrixAt(bone, side.frame);
     if (side.shown < 1.0)
     {
-        pose = BlendRigid(BoneMatrixAt(bone, side.old), pose, side.shown);
+        pose = BlendRigid(BoneMatrixAt(bone, side.old), pose, side.shown, RestJoint(bone));
     }
     return pose;
 }

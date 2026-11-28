@@ -126,6 +126,18 @@ public class SquadFigureMotionTests : SquadFigureFixture
     }
 
     [Test]
+    public void RunningSquadThatHalts_IdlesWithinHalfASecond()
+    {
+        Update();
+        MoveFor(4f, 1f);
+        Assert.AreEqual(FigureState.Run, State(0));
+
+        MoveFor(0f, 0.5f);
+
+        Assert.AreEqual(FigureState.Idle, State(0));
+    }
+
+    [Test]
     public void FigureMovingAtHalfTheClipsGroundSpeed_PlaysItAtHalfRate()
     {
         GiveWalkGroundSpeed(2f);

@@ -31,15 +31,26 @@ internal sealed class BoneFrames
         return frames;
     }
 
-    /// <summary>Half-float RGBA, a row per frame and three texels a bone holding the matrix's top three rows; upper-body bones relative to the root bone.</summary>
-    public Texture2D Texture(int bones)
+    /// <summary>
+    /// Half-float RGBA, a row per frame and three texels a bone holding the matrix's top three rows; upper-body bones
+    /// relative to the root bone. One last row follows the frames, whose first texel per bone holds the bone's rest
+    /// joint in mesh space (xyz), which the shader blends clips about.
+    /// </summary>
+    public Texture2D Texture(Matrix4x4[] binds)
     {
-        var texture = new Texture2D(bones * TexelsPerBone, _frames.Count, TextureFormat.RGBAHalf, false, true)
+        var bones = binds.Length;
+        var texture = new Texture2D(bones * TexelsPerBone, _frames.Count + 1, TextureFormat.RGBAHalf, false, true)
         {
             filterMode = FilterMode.Point,
             wrapMode = TextureWrapMode.Clamp,
         };
-        var pixels = new Color[bones * TexelsPerBone * _frames.Count];
+        var pixels = new Color[bones * TexelsPerBone * (_frames.Count + 1)];
+        for (var bone = 0; bone < bones; bone++)
+        {
+            var joint = binds[bone].inverse.MultiplyPoint3x4(Vector3.zero);
+            pixels[(_frames.Count * bones + bone) * TexelsPerBone] = new Color(joint.x, joint.y, joint.z, 0f);
+        }
+
         for (var frame = 0; frame < _frames.Count; frame++)
         {
             var onRoot = _frames[frame][0].inverse;

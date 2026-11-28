@@ -66,6 +66,9 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Horizontal speed in m/s averaged over <see cref="SquadFigures.SpeedTime"/>.</summary>
     public float Speed;
 
+    /// <summary>Seconds its measured speed has stayed under the walk stop speed.</summary>
+    public float StoodStill;
+
     /// <summary>Clock time <see cref="State"/> last changed.</summary>
     public float StateSince;
 
@@ -241,6 +244,12 @@ public struct SquadFigure : IBufferElementData
 
         var measured = deltaTime > 0f ? math.distance(position.xz, LastPosition.xz) / deltaTime : 0f;
         Speed = math.lerp(Speed, measured, 1f - math.exp(-deltaTime / SquadFigures.SpeedTime));
+        StoodStill = measured < SquadFigures.WalkSpeed * SquadFigures.StopShare ? StoodStill + deltaTime : 0f;
+        if (StoodStill > SquadFigures.HaltAfter)
+        {
+            Speed = 0f;
+        }
+
         Shot = Shots.Update(shots, deltaTime);
         LastPosition = position;
     }
