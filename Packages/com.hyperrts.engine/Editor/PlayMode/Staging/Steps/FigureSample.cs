@@ -10,15 +10,9 @@ namespace HyperRTS.Editor.PlayMode.Staging.Steps;
 /// Writes a TSV row per rendered frame for each figure of a sampled squad: its motion, posture, speed and the
 /// clips its halves play, so a pop in a capture can be matched to the clip change behind it.
 /// </summary>
-internal sealed class FigureSample
+internal sealed class FigureSample(string path)
 {
-    private readonly string _path;
     private StreamWriter _writer;
-
-    public FigureSample(string path)
-    {
-        _path = path;
-    }
 
     /// <summary>Writes the rows of <paramref name="unit"/>'s figures; a unit that isn't a squad writes nothing.</summary>
     public void Row(EntityManager entities, Entity unit, int index, string head, float now)
@@ -45,7 +39,7 @@ internal sealed class FigureSample
 
     private StreamWriter Open()
     {
-        var writer = new StreamWriter(_path);
+        var writer = new StreamWriter(path);
         writer.WriteLine("frame\ttime\tunit\tfigure\tstate\tposture\tshown\tspeed\tlower\trate\tupper\tonce\taction\tfiring\tedits");
         return writer;
     }
