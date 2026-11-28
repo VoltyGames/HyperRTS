@@ -56,18 +56,18 @@ public class SquadHUDTests : HUDFixture
     public void MemberCard_ShowsItsWeapon_AndWorkOverCover()
     {
         var card = new SquadMemberCard(HUDPanelTests.Layouts.SquadMemberCard);
-        var digger = new SquadMember
+        var worker = new SquadMember
         {
-            Health = 10f, MaxHealth = 10f, Cover = CoverKind.Heavy, Action = MemberAction.Dig,
+            Health = 10f, MaxHealth = 10f, Cover = CoverKind.Heavy, Action = MemberAction.Stack,
         };
 
-        card.Show(digger, "M249");
+        card.Show(worker, "M249");
         var label = card.Root.Q<Label>(className: "hud-member__state");
         Assert.AreEqual("M249", card.Root.Q<Label>(className: "hud-member__weapon").text);
-        Assert.AreEqual(HUDText.Text("squad.digging"), label.text);
+        Assert.AreEqual(HUDText.Text("work.stack"), label.text);
 
-        digger.Health = 0f;
-        card.Show(digger, "M249");
+        worker.Health = 0f;
+        card.Show(worker, "M249");
         Assert.AreEqual(HUDText.Text("squad.dead"), label.text);
         Assert.IsTrue(card.Root.ClassListContains("hud-member--dead"));
     }

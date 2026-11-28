@@ -50,7 +50,7 @@ public sealed class SquadMemberCard
 
         if (member.Action != MemberAction.None)
         {
-            return "squad.digging";
+            return HUDText.Key("work", member.Action.ToString());
         }
 
         return member.Cover == CoverKind.None
