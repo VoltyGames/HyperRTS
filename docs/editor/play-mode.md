@@ -131,7 +131,7 @@ the file, naming its path. Steps run by `at`, and in file order at the same time
 | `shot` | a name | One Game view PNG, `<name>.png`, through the Recorder |
 | `frames` | `name`, `seconds`, `fps` | A burst through `FrameCapture` into `<name>/`; the Recorder fixes the time step, so game time runs at `fps` during it |
 | `clip` | `name`, `seconds`, `fps` | A ProRes 422 HQ `<name>.mov` with the game's sound through `FrameCapture`, timed like a burst: a master to cut and encode for sharing, since the Recorder's own H.264 is soft. The Recorder renders the sound beside each frame, so it stays in step however slowly frames come |
-| `sample` | `what` (`camera` or a group), `seconds` | Writes `<what>.tsv`, a row per rendered frame: camera pose, or each unit's position and health |
+| `sample` | `what` (`camera` or a group), `seconds` | Writes `<what>.tsv`, a row per rendered frame: camera pose, or each unit's position and health. A squad adds `<what>_figures.tsv`, a row per figure: motion, posture, speed and clip rows |
 | `destroy` | a group | Kills it through the damage system |
 | `damage` | `units`, `amount` | Damages it through the damage system |
 | `ready` | a group | Ends its ability cooldowns, so a power that charges for minutes, such as a strategic asset, fires at once |

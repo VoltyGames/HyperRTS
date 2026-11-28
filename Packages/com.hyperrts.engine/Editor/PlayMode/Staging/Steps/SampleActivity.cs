@@ -14,6 +14,7 @@ internal sealed class SampleActivity : StagingActivity
     private readonly float _until;
     private readonly StreamWriter _writer;
     private readonly StagingReport.Sample _result;
+    private readonly FigureSample _figures;
     private Pose? _first;
     private int _lastFrame = -1;
 
@@ -25,6 +26,7 @@ internal sealed class SampleActivity : StagingActivity
         var path = $"{run.Folder}/{what}.tsv";
         _writer = new StreamWriter(path);
         _writer.WriteLine(_camera ? "frame\ttime\tx\ty\tz\tpitch\tyaw\troll" : "frame\ttime\tunit\tx\ty\tz\thealth");
+        _figures = new FigureSample($"{run.Folder}/{what}_figures.tsv");
         _result = new StagingReport.Sample { what = what, path = path };
         run.Report.samples.Add(_result);
     }
@@ -46,7 +48,11 @@ internal sealed class SampleActivity : StagingActivity
         return true;
     }
 
-    public override void Stop() => _writer.Dispose();
+    public override void Stop()
+    {
+        _writer.Dispose();
+        _figures.Dispose();
+    }
 
     private void Row(StagingRun run)
     {
@@ -69,6 +75,7 @@ internal sealed class SampleActivity : StagingActivity
             var position = entityManager.GetComponentData<LocalTransform>(unit).Position;
             var health = entityManager.HasComponent<Health>(unit) ? entityManager.GetComponentData<Health>(unit).Current : 0f;
             _writer.WriteLine($"{head}\t{i}\t{Format(position.x)}\t{Format(position.y)}\t{Format(position.z)}\t{Format(health)}");
+            _figures.Row(entityManager, unit, i, head, (float)entityManager.WorldUnmanaged.Time.ElapsedTime);
         }
     }
 
