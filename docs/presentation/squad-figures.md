@@ -17,7 +17,8 @@ one or a missing name fails the bake and nothing falls back. `SquadFigureSystem`
 `groundSpeed` plays at the figure's speed over that, so feet don't slide. A shot while the fire clip still plays lets
 it run on, and one after it ends plays it again.
 
-A halted figure idles from a list. `idle` holds three lists per posture, by the squad's state: relaxed, alert (a
+A figure's speed is measured from its movement and averaged over a short time, but one that has stayed under the walk
+stop speed for `HaltAfter` takes speed 0 and idles at once. A halted figure idles from a list. `idle` holds three lists per posture, by the squad's state: relaxed, alert (a
 shot fired or fire taken within the set's `alertSeconds`, read from the figures' own shots and `Suppression`, since
 the squad's target isn't replicated) and pinned (suppression at or over `SquadRules.PinnedAt`); `cover.idle` is a
 list too. Every list needs a clip. A figure picks one clip from its list, starts it at its own point in the clip and
@@ -27,7 +28,7 @@ pick and its start come from the figure's `FigureLook.Seed` (its squad's spawn n
 
 A halted figure that isn't working plays a whole-body clip once (`FigureOneShot`) when its replicated state changes:
 a hit on a living member (`hit`, by posture), taking or leaving cover while crouched (`cover.enter`, `cover.exit`), a
-posture change (`postureChanges`) and, while crouched, a rise in its squad's `Suppression` (`duck`). Moving cuts it
+posture change (`postureChanges`) and, while crouched, a rise in its squad's `Suppression` (`duck`), then not again for some seconds, so a squad under steady fire keeps fighting. Moving cuts it
 short, since the clips play in place. A crouched member in cover loops a `cover.idle` pick, or `cover.peek` while its squad
 has suppression, and fires with the crouch clips. The squad records each figure's clips, and every figure part (`FigurePart`, added at bake) picks
 up a change itself, so only chunks with a changed part are written. `SquadFigurePlacementSystem` stands each figure on the ground under its own feet (`NavGround.Footing`), so a squad on a slope neither sinks nor floats, and turns a figure to its weapon's `WeaponPose` yaw while it fires (a
@@ -72,7 +73,7 @@ that kills hundreds spreads its cost over frames.
   `LinkedEntityGroup` at the figure's world place, in its look, so it outlives the squad ghost. The squad's figure
   hides.
 - The handover reads the pose the fall draws now from the readable bone texture (`BoneTexture`, `Ragdoll.Skins`, the
-  shader's sums) into the slot, so nothing pops. One capsule body per ragdoll body starts there in
+  shader's sums, fade included) into the slot, so nothing pops. One capsule body per ragdoll body starts there in
   [physics world 1](README.md#physics), where it lands on the terrain, buildings and vehicles, moving as the clip did
   over its last row, joined by `PhysicsJoint.CreateRagdoll` with the baked limits. A blast death adds `blastSpeed`
   away from the blast and `blastLift` up.

@@ -12,6 +12,9 @@ public struct FigureOneShot
     /// <summary>Rise in the squad's suppression that makes a crouched member duck.</summary>
     private const float DuckRise = 0.005f;
 
+    /// <summary>Seconds after a duck before the figure ducks again, so one under steady fire keeps fighting.</summary>
+    private const float DuckRest = 6f;
+
     public ClipRange Clip;
 
     /// <summary>Clock time the clip ends.</summary>
@@ -20,6 +23,9 @@ public struct FigureOneShot
     public float Health;
     public CoverKind Cover;
     public float Suppression;
+
+    /// <summary>Clock time from which it may duck again.</summary>
+    public float DucksFrom;
 
     public readonly bool Plays(float now) => now < Until;
 
@@ -31,7 +37,7 @@ public struct FigureOneShot
     public void Watch(ref FigureClips clips, in SquadMember member, Posture shown, float suppression, bool react,
         float now)
     {
-        var clip = react && !Plays(now) ? Change(ref clips, member, shown, suppression) : default;
+        var clip = react && !Plays(now) ? Change(ref clips, member, shown, suppression, now) : default;
         Health = member.Health;
         Cover = member.Cover;
         Suppression = suppression;
@@ -49,7 +55,7 @@ public struct FigureOneShot
     }
 
     // A hit comes first, then cover, then the posture, then a duck; none leaves the range empty.
-    private readonly ClipRange Change(ref FigureClips clips, in SquadMember member, Posture shown, float suppression)
+    private ClipRange Change(ref FigureClips clips, in SquadMember member, Posture shown, float suppression, float now)
     {
         if (member.Health < Health)
         {
@@ -72,6 +78,12 @@ public struct FigureOneShot
             return clips.PostureChange(shown, member.Posture);
         }
 
-        return crouched && suppression > Suppression + DuckRise ? clips.Duck : default;
+        if (!crouched || suppression <= Suppression + DuckRise || now < DucksFrom)
+        {
+            return default;
+        }
+
+        DucksFrom = now + DuckRest;
+        return clips.Duck;
     }
 }
