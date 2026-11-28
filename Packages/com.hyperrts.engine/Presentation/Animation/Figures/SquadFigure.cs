@@ -50,6 +50,8 @@ public struct SquadFigure : IBufferElementData
 
     public FigureOneShot OneShot;
 
+    public FigureIdle Idle;
+
     /// <summary>True on the frame its weapon fired, which restarts the fire clip once it has played out.</summary>
     public bool Shot;
 
@@ -135,6 +137,7 @@ public struct SquadFigure : IBufferElementData
         ShowsOther = !ShowsOther;
         State = FigureState.Unset;
         OneShot.Until = 0f;
+        Idle = default;
         Lower = default;
         Upper = default;
         LowerRate = 1f;
@@ -224,6 +227,9 @@ public struct SquadFigure : IBufferElementData
         Facing = Primed ? math.slerp(Facing, target, 1f - math.exp(-TurnRate * deltaTime)) : target;
     }
 
+    /// <summary>Whether this figure's weapon fired this frame or its squad has <paramref name="suppression"/>, which keeps the squad alert.</summary>
+    public readonly bool Fights(float suppression) => Shot || suppression > 0f;
+
     /// <summary>Records this frame's position and shot count.</summary>
     public void Observe(float3 position, byte shots, float deltaTime)
     {
@@ -270,10 +276,10 @@ public struct SquadFigure : IBufferElementData
         return now >= StateSince + Clips.Value.Ragdoll.Tuning.handoverTime;
     }
 
-    /// <summary>When <paramref name="clip"/> started for this figure if it began at <paramref name="now"/>, played at <paramref name="rate"/>.</summary>
-    public readonly float StartTime(in ClipRange clip, float now, float rate)
+    /// <summary>When <paramref name="clip"/> started for this figure if it began at <paramref name="now"/> at <paramref name="phase"/> of a loop, played at <paramref name="rate"/>.</summary>
+    public readonly float StartTime(in ClipRange clip, float now, float rate, float phase)
     {
         var length = clip.FrameCount / (clip.Fps * rate);
-        return clip.Loop ? now - Phase * length : now;
+        return clip.Loop ? now - phase * length : now;
     }
 }

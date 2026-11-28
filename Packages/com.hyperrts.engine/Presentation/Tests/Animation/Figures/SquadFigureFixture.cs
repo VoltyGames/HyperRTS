@@ -59,6 +59,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         _parents = _kit.World.CreateSystem<ParentSystem>();
         _matrices = _kit.World.CreateSystem<LocalToWorldSystem>();
         _system = _kit.World.CreateSystem<SquadFigureSystem>();
+        _em.CreateSingleton(new SquadRules { SuppressedAt = 0.3f, PinnedAt = 0.8f });
         _squad = Squad(4);
         _time = 0d;
     }
@@ -83,7 +84,9 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         {
             _figures[i] = CreatePart();
             Drive(_figures[i], squad, _figures[i], i);
-            figures[i] = new SquadFigure { Figure = _figures[i], Clips = Clips(0), Baked = quaternion.identity };
+            // Seeded as SquadFigureLookSystem seeds every squad's figures, which these fixtures don't run.
+            var look = new FigureLook { Seed = math.hash(new int2(SquadNumber, i)) };
+            figures[i] = new SquadFigure { Figure = _figures[i], Clips = Clips(0), Baked = quaternion.identity, Look = look };
         }
 
         LinkFigures(squad);
@@ -173,7 +176,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         var figures = _em.GetBuffer<SquadFigure>(_squad);
         for (var i = 0; i < figures.Length; i++)
         {
-            figures.ElementAt(i).Clips.Value.Legs[1].GroundSpeed = speed;
+            figures.ElementAt(i).Clips.Value.Legs[0].GroundSpeed = speed;
         }
     }
 

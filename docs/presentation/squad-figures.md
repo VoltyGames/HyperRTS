@@ -17,10 +17,18 @@ one or a missing name fails the bake and nothing falls back. `SquadFigureSystem`
 `groundSpeed` plays at the figure's speed over that, so feet don't slide. A shot while the fire clip still plays lets
 it run on, and one after it ends plays it again.
 
+A halted figure idles from a list. `idle` holds three lists per posture, by the squad's state: relaxed, alert (a
+shot fired or fire taken within the set's `alertSeconds`, read from the figures' own shots and `Suppression`, since
+the squad's target isn't replicated) and pinned (suppression at or over `SquadRules.PinnedAt`); `cover.idle` is a
+list too. Every list needs a clip. A figure picks one clip from its list, starts it at its own point in the clip and
+picks again after `idleRepick` seconds (a range) or when its list changes, so a squad stops idling in unison. The
+pick and its start come from the figure's `FigureLook.Seed` (its squad's spawn number and index) and a counter
+(`FigureIdle`), so every client and a replay agree and nothing is replicated.
+
 A halted figure that isn't working plays a whole-body clip once (`FigureOneShot`) when its replicated state changes:
 a hit on a living member (`hit`, by posture), taking or leaving cover while crouched (`cover.enter`, `cover.exit`), a
 posture change (`postureChanges`) and, while crouched, a rise in its squad's `Suppression` (`duck`). Moving cuts it
-short, since the clips play in place. A crouched member in cover loops `cover.idle`, or `cover.peek` while its squad
+short, since the clips play in place. A crouched member in cover loops a `cover.idle` pick, or `cover.peek` while its squad
 has suppression, and fires with the crouch clips. The squad records each figure's clips, and every figure part (`FigurePart`, added at bake) picks
 up a change itself, so only chunks with a changed part are written. `SquadFigurePlacementSystem` stands each figure on the ground under its own feet (`NavGround.Footing`), so a squad on a slope neither sinks nor floats, and turns a figure to its weapon's `WeaponPose` yaw while it fires (a
 launcher or an extra weapon aims on its own; a hull-fixed rifle turns the squad), else to its cover heading, else to

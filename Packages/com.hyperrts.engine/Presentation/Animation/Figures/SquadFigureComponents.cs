@@ -1,3 +1,4 @@
+using HyperRTS.Simulation.Common.Infantry;
 using Unity.Entities;
 
 namespace HyperRTS.Presentation.Animation.Figures;
@@ -30,6 +31,9 @@ public struct SquadFigures : IComponentData
 
     public FigureVariety Variety;
 
+    /// <summary>Clock time the squad stops being alert: its last shot or fire taken plus its set's alert seconds. Client only.</summary>
+    public float AlertUntil;
+
     /// <summary>Seconds over which a figure's measured speed averages, since a squad moves in simulation steps.</summary>
     public const float SpeedTime = 0.25f;
 
@@ -41,6 +45,17 @@ public struct SquadFigures : IComponentData
 
     /// <summary>Share of <see cref="RunSpeed"/> below which a running figure slows to a walk.</summary>
     public const float SlowShare = 0.8f;
+
+    /// <summary>The idle state of the squad at <paramref name="now"/>, with its <paramref name="suppression"/> under <paramref name="rules"/>.</summary>
+    public readonly IdleState IdleFor(float suppression, in SquadRules rules, float now)
+    {
+        if (rules.Level(suppression) == SuppressionLevel.Pinned)
+        {
+            return IdleState.Pinned;
+        }
+
+        return now < AlertUntil ? IdleState.Alert : IdleState.Relaxed;
+    }
 
     /// <summary>
     /// How fast a figure moves, from its averaged horizontal <paramref name="speed"/>. A walk or run ends only below

@@ -33,6 +33,9 @@ pose differs from the skeleton's fails the bake. Upper-body bones are written re
 frame, so the shader sets the upper body's clip on the hips of the legs' clip, and firing over a walk keeps the torso
 on the walking hips.
 
+A squad figure's idle is a list of clips per posture and alertness, from which each halted figure picks and starts
+at its own point ([squad figures](squad-figures.md#figures)), so a table may hold several idle clips for one set.
+
 A clip switch fades from the pose shown at the switch over the material's `_BoneFadeTime`, blending each bone's
 rotation (normalized quaternion lerp) and translation apart, so limbs keep their length; skinning matrices must be
 rigid. The material turns on `_BONES`. `BoneAnimatedAuthoring` on a renderer bakes the start clip, render bounds and a

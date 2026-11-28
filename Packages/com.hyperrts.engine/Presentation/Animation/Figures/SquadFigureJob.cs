@@ -17,6 +17,7 @@ namespace HyperRTS.Presentation.Animation.Figures
     {
         public float Now;
         public float DeltaTime;
+        public SquadRules Rules;
         [ReadOnly] public BufferLookup<WeaponPose> Poses;
         [ReadOnly] public ComponentLookup<Deployable> Deployables;
         [ReadOnly] public ComponentLookup<LocalToWorld> Places;
@@ -52,6 +53,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                 if (member.Alive)
                 {
                     figure.Observe(place.Position + new float3(figure.Offset.x, 0f, figure.Offset.y), shots, DeltaTime);
+                    squad.AlertUntil = figure.Fights(suppression.Value) ? Now + figure.Clips.Value.AlertTime : squad.AlertUntil;
                     activity = Observe(ref figure, member, squad, suppression.Value, out moving);
                 }
 
@@ -73,7 +75,8 @@ namespace HyperRTS.Presentation.Animation.Figures
             var react = figure.State == FigureState.Idle && moving == FigureState.Idle && action == MemberAction.None;
             figure.OneShot.Watch(ref figure.Clips.Value, member, figure.Posture, suppression, react, Now);
             var covered = member.Cover != CoverKind.None && member.Posture == Posture.Crouch;
-            return new FigureActivity(firing, action, covered, suppression > 0f);
+            var idle = squad.IdleFor(suppression, Rules, Now);
+            return new FigureActivity(firing, action, covered, suppression > 0f, idle);
         }
 
         private void Animate(Entity root, ref SquadFigure figure, FigureState next, in SquadMember member,
@@ -150,13 +153,13 @@ namespace HyperRTS.Presentation.Animation.Figures
             figure.Firing = activity.Firing;
             figure.Action = activity.Action;
             var once = figure.OneShot.Plays(Now);
-            Pick(ref figure, moving, activity, once, out var lower, out var upper);
+            var phase = Pick(ref figure, moving, activity, once, out var lower, out var upper);
             var lowerChanged = !figure.Lower.SameAs(lower);
             if (lowerChanged)
             {
                 figure.Lower = lower;
                 figure.LowerRate = once ? 1f : figure.RateFor(lower);
-                figure.LowerStart = figure.StartTime(lower, Now, figure.LowerRate);
+                figure.LowerStart = figure.StartTime(lower, Now, figure.LowerRate, phase);
             }
 
             var sameUpper = figure.Upper.SameAs(upper);
@@ -174,17 +177,19 @@ namespace HyperRTS.Presentation.Animation.Figures
             if (!upper.SameAs(lower))
             {
                 upperRate = 1f;
-                upperStart = figure.StartTime(upper, Now, upperRate);
+                upperStart = figure.StartTime(upper, Now, upperRate, figure.Phase);
             }
 
             figure.MarkPlayed(lowerChanged, upperChanged, upperStart, upperRate);
         }
 
-        // A clip played once covers the whole body, then an action, then cover while it holds fire.
-        private static void Pick(ref SquadFigure figure, FigureState moving, in FigureActivity activity, bool once,
+        // A clip played once covers the whole body, then an action, then cover while it holds fire. Returns the loop
+        // phase the legs' clip starts at: the figure's own, or its idle pick's.
+        private float Pick(ref SquadFigure figure, FigureState moving, in FigureActivity activity, bool once,
             out ClipRange lower, out ClipRange upper)
         {
             ref var clips = ref figure.Clips.Value;
+            var phase = figure.Phase;
             if (once)
             {
                 lower = upper = figure.OneShot.Clip;
@@ -195,13 +200,24 @@ namespace HyperRTS.Presentation.Animation.Figures
             }
             else if (activity.Covered && !activity.Firing && moving == FigureState.Idle)
             {
-                lower = upper = activity.UnderFire ? clips.CoverPeek : clips.CoverIdle;
+                lower = upper = activity.UnderFire ? clips.CoverPeek : Idle(ref figure, FigureClips.CoverList, out phase);
             }
             else
             {
-                lower = clips.Lower(figure.Posture, moving);
-                upper = clips.Upper(figure.Posture, moving, activity.Firing);
+                lower = moving == FigureState.Idle
+                    ? Idle(ref figure, FigureClips.IdleList(figure.Posture, activity.Idle), out phase)
+                    : clips.Stride(figure.Posture, moving);
+                upper = clips.Upper(figure.Posture, lower, activity.Firing);
             }
+
+            return phase;
+        }
+
+        private ClipRange Idle(ref SquadFigure figure, int list, out float phase)
+        {
+            var clip = figure.Idle.Choose(ref figure.Clips.Value, list, figure.Look.Seed, Now);
+            phase = figure.Idle.Phase;
+            return clip;
         }
 
         private void Fall(ref SquadFigure figure, in ClipRange clip)

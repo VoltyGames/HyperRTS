@@ -6,6 +6,7 @@ using HyperRTS.Simulation.Common.Authoring;
 using HyperRTS.Simulation.Common.Infantry;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace HyperRTS.Presentation.Animation.Figures;
@@ -47,8 +48,8 @@ public struct CoverClips
     [Tooltip("Played once on taking cover.")]
     public string enter;
 
-    [Tooltip("Loops in cover while its squad is under no fire.")]
-    public string idle;
+    [Tooltip("Loop in cover while its squad is under no fire; a figure picks one and picks again after a while.")]
+    public List<string> idle;
 
     [Tooltip("Loops in cover while its squad is under fire, looking for the shooter.")]
     public string peek;
@@ -76,8 +77,15 @@ public struct ActionClip
 public class FigureClipSet : ScriptableObject
 {
     [Header("Legs")]
-    [Tooltip("Clips the legs play standing still, by posture.")]
-    public PostureClips idle;
+    [Tooltip("Clips the legs play standing still, by posture and how alert the squad is. A halted figure picks one from its list and picks again after the re-pick seconds or when the list changes.")]
+    public PostureIdles idle;
+
+    [Tooltip("Least and most seconds a halted figure keeps an idle clip before it picks again.")]
+    public Vector2 idleRepick = new(8f, 16f);
+
+    [Tooltip("Seconds a squad stays alert after it fires or takes fire.")]
+    [Min(0f)]
+    public float alertSeconds = 6f;
 
     [Tooltip("Clips the legs play moving slower than the squad's run speed, by posture.")]
     public PostureClips walk;
@@ -142,6 +150,8 @@ public class FigureClipSet : ScriptableObject
         try
         {
             ref var root = ref builder.ConstructRoot<FigureClips>();
+            root.Repick = CheckedRepick();
+            root.AlertTime = alertSeconds;
             var legRanges = builder.Allocate(ref root.Legs, Postures.Length * FigureClips.Motions);
             var fireRanges = builder.Allocate(ref root.Fire, Postures.Length);
             var fallRanges = builder.Allocate(ref root.Falls, Postures.Length * FigureClips.FallKinds);
@@ -149,9 +159,8 @@ public class FigureClipSet : ScriptableObject
             foreach (var posture in Postures)
             {
                 var at = (int)posture;
-                legRanges[at * FigureClips.Motions] = Find(table, "idle", posture, idle);
-                legRanges[at * FigureClips.Motions + 1] = Find(table, "walk", posture, walk);
-                legRanges[at * FigureClips.Motions + 2] = Find(table, "run", posture, run);
+                legRanges[at * FigureClips.Motions] = Find(table, "walk", posture, walk);
+                legRanges[at * FigureClips.Motions + 1] = Find(table, "run", posture, run);
                 fireRanges[at] = Find(table, "fire", posture, fire);
                 fireRanges[at].Loop = false;
                 hitRanges[at] = Once(Find(table, "hit", posture, hit));
@@ -162,6 +171,7 @@ public class FigureClipSet : ScriptableObject
                 }
             }
 
+            FillIdles(table, builder, ref root);
             FillActions(table, builder.Allocate(ref root.Actions, Enum.GetValues<MemberAction>().Length));
             FillOnce(table, ref root);
             Ragdoll.Build(builder, ref root.Ragdoll, table);
@@ -172,6 +182,41 @@ public class FigureClipSet : ScriptableObject
             builder.Dispose();
         }
     }
+
+    private void FillIdles(BoneClipTable table, BlobBuilder builder, ref FigureClips root)
+    {
+        var lists = builder.Allocate(ref root.Idles, FigureClips.PostureLists + 1);
+        foreach (var posture in Postures)
+        {
+            foreach (IdleState state in Enum.GetValues<IdleState>())
+            {
+                var list = FigureClips.IdleList(posture, state);
+                FillList(table, builder, ref lists[list], $"idle {posture} {state.ToString().ToLowerInvariant()}",
+                    idle.For(posture).For(state));
+            }
+        }
+
+        FillList(table, builder, ref lists[FigureClips.CoverList], "cover idle", cover.idle);
+    }
+
+    private void FillList(BoneClipTable table, BlobBuilder builder, ref BlobArray<ClipRange> list, string entry,
+        List<string> names)
+    {
+        if (names == null || names.Count == 0)
+        {
+            throw new InvalidOperationException($"Figure clip set '{name}' names no clip for {entry}.");
+        }
+
+        var ranges = builder.Allocate(ref list, names.Count);
+        for (var i = 0; i < names.Count; i++)
+        {
+            ranges[i] = Find(table, entry, names[i]);
+        }
+    }
+
+    private float2 CheckedRepick() => idleRepick.x > 0f && idleRepick.y >= idleRepick.x
+        ? new float2(idleRepick.x, idleRepick.y)
+        : throw new InvalidOperationException($"Figure clip set '{name}' idleRepick must be above 0 and rise from least to most.");
 
     private void FillActions(BoneClipTable table, BlobBuilderArray<ClipRange> actionClips)
     {
@@ -200,7 +245,6 @@ public class FigureClipSet : ScriptableObject
         root.ToProne = Once(Find(table, "postureChanges toProne", postureChanges.toProne));
         root.FromProne = Once(Find(table, "postureChanges fromProne", postureChanges.fromProne));
         root.CoverEnter = Once(Find(table, "cover enter", cover.enter));
-        root.CoverIdle = Find(table, "cover idle", cover.idle);
         root.CoverPeek = Find(table, "cover peek", cover.peek);
         root.CoverExit = Once(Find(table, "cover exit", cover.exit));
     }

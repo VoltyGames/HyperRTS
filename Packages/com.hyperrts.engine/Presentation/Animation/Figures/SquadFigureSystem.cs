@@ -34,6 +34,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             _switch = new RenderSwitch(ref state);
             _parts = SystemAPI.QueryBuilder().WithAll<FigurePart, LowerClip, UpperClip, LowerFade, UpperFade>().Build();
             state.RequireForUpdate<SquadFigures>();
+            state.RequireForUpdate<SquadRules>();
         }
 
         [BurstCompile]
@@ -46,6 +47,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             {
                 Now = now,
                 DeltaTime = SystemAPI.Time.DeltaTime,
+                Rules = SystemAPI.GetSingleton<SquadRules>(),
                 Poses = SystemAPI.GetBufferLookup<WeaponPose>(true),
                 Deployables = SystemAPI.GetComponentLookup<Deployable>(true),
                 Places = SystemAPI.GetComponentLookup<LocalToWorld>(true),

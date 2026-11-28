@@ -27,10 +27,12 @@ public struct FigureVariety
     /// </summary>
     public readonly FigureLook Roll(int spawnNumber, int index, NativeArray<BodyMesh> pool, NativeList<int> taken)
     {
-        var random = Random.CreateFromIndex(math.hash(new int2(spawnNumber, index)));
+        var seed = math.hash(new int2(spawnNumber, index));
+        var random = Random.CreateFromIndex(seed);
         var start = random.NextInt(int.MaxValue);
         return new FigureLook
         {
+            Seed = seed,
             Pick = pool.Length > 0 ? Pick(start, pool, taken) : 0,
             Scale = random.NextFloat(Scale.x, Scale.y),
             Tint = new float2(random.NextFloat(-ValueShift, ValueShift), random.NextFloat(-HueShift, HueShift)),

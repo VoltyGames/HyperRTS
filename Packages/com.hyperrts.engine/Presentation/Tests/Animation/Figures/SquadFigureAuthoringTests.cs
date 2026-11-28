@@ -46,8 +46,8 @@ public class SquadFigureAuthoringTests
         var near = _squad.BuildClips(0, first, _set);
         var far = _squad.BuildClips(1, second, _set);
 
-        Assert.AreEqual(SquadFigureFixture.Range(20, true), near.Value.Lower(Posture.Stand, FigureState.Run));
-        Assert.AreEqual(SquadFigureFixture.Range(120, true), far.Value.Lower(Posture.Stand, FigureState.Run));
+        Assert.AreEqual(SquadFigureFixture.Range(20, true), near.Value.Stride(Posture.Stand, FigureState.Run));
+        Assert.AreEqual(SquadFigureFixture.Range(120, true), far.Value.Stride(Posture.Stand, FigureState.Run));
         Assert.AreEqual(SquadFigureFixture.Range(260, false), far.Value.Fall(Posture.Prone, DeathCause.Shot, default, default));
         Assert.IsFalse(far.Value.Fire[(int)Posture.Stand].Loop, "a fire clip plays once per shot");
         near.Dispose();
@@ -64,15 +64,31 @@ public class SquadFigureAuthoringTests
     {
         var figure = AddFigure(0);
 
-        _set.idle.crouch = "";
+        _set.walk.crouch = "";
         var failure = Assert.Throws<InvalidOperationException>(() => _squad.BuildClips(0, figure, _set));
-        StringAssert.Contains("idle Crouch", failure.Message);
+        StringAssert.Contains("walk Crouch", failure.Message);
 
-        _set.idle.crouch = "CrouchIdle";
+        _set.walk.crouch = "CrouchWalk";
         _set.actions.Clear();
         Assert.Throws<InvalidOperationException>(() => _squad.BuildClips(0, figure, _set));
 
         Assert.Throws<InvalidOperationException>(() => _squad.BuildClips(0, figure, null));
+    }
+
+    [Test]
+    public void BuildClips_FailsOnAnEmptyIdleListNamingTheSetAndEntry()
+    {
+        var figure = AddFigure(0);
+
+        _set.idle.crouch.alert.Clear();
+        var failure = Assert.Throws<InvalidOperationException>(() => _squad.BuildClips(0, figure, _set));
+        StringAssert.Contains("Test Set", failure.Message);
+        StringAssert.Contains("idle Crouch alert", failure.Message);
+
+        _set.idle.crouch.alert.Add("CrouchIdle");
+        _set.cover.idle.Clear();
+        failure = Assert.Throws<InvalidOperationException>(() => _squad.BuildClips(0, figure, _set));
+        StringAssert.Contains("cover idle", failure.Message);
     }
 
     [Test]

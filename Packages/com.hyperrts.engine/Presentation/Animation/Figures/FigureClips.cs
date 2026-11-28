@@ -21,14 +21,32 @@ public enum BlastSide : byte
 /// </summary>
 public struct FigureClips
 {
-    /// <summary>Entries per posture in <see cref="Legs"/>: idle, walk and run.</summary>
-    public const int Motions = 3;
+    /// <summary>Entries per posture in <see cref="Legs"/>: walk and run.</summary>
+    public const int Motions = 2;
+
+    /// <summary>The <see cref="IdleState"/>s, which each posture has a list for.</summary>
+    public const int IdleStates = 3;
+
+    /// <summary>Idle lists in <see cref="Idles"/> before the cover list: each posture's <see cref="IdleState"/>s.</summary>
+    public const int PostureLists = 3 * IdleStates;
+
+    /// <summary>The index in <see cref="Idles"/> of the cover idle list, which follows the posture lists.</summary>
+    public const int CoverList = PostureLists;
 
     /// <summary>Entries per posture in <see cref="Falls"/>: the shot fall, then one per <see cref="BlastSide"/>.</summary>
     public const int FallKinds = 5;
 
-    /// <summary>By posture then idle, walk, run.</summary>
+    /// <summary>By posture then walk, run.</summary>
     public BlobArray<ClipRange> Legs;
+
+    /// <summary>The clips a halted figure picks from: by posture then <see cref="IdleState"/>, then the cover list last.</summary>
+    public BlobArray<BlobArray<ClipRange>> Idles;
+
+    /// <summary>Least and most seconds a halted figure keeps an idle pick.</summary>
+    public float2 Repick;
+
+    /// <summary>Seconds a squad stays alert after it fires or takes fire.</summary>
+    public float AlertTime;
 
     /// <summary>By posture; each plays once per shot.</summary>
     public BlobArray<ClipRange> Fire;
@@ -48,28 +66,21 @@ public struct FigureClips
     public ClipRange ToProne;
     public ClipRange FromProne;
     public ClipRange CoverEnter;
-    public ClipRange CoverIdle;
     public ClipRange CoverPeek;
     public ClipRange CoverExit;
 
     /// <summary>The table's bones and ragdoll, which a dying figure becomes after its handover.</summary>
     public Ragdoll Ragdoll;
 
-    /// <summary>What the legs play for a posture and a living state.</summary>
-    public ClipRange Lower(Posture posture, FigureState moving)
-    {
-        var motion = moving switch
-        {
-            FigureState.Walk => 1,
-            FigureState.Run => 2,
-            _ => 0,
-        };
-        return Legs[(int)posture * Motions + motion];
-    }
+    /// <summary>The index in <see cref="Idles"/> of the list a halted figure of <paramref name="posture"/> picks from in <paramref name="state"/>.</summary>
+    public static int IdleList(Posture posture, IdleState state) => (int)posture * IdleStates + (int)state;
+
+    /// <summary>What the legs play moving in <paramref name="posture"/>: walk, or run from <see cref="FigureState.Run"/>.</summary>
+    public ClipRange Stride(Posture posture, FigureState moving) =>
+        Legs[(int)posture * Motions + (moving == FigureState.Run ? 1 : 0)];
 
     /// <summary>What the upper body plays: the fire clip of the posture while firing, else what the legs play.</summary>
-    public ClipRange Upper(Posture posture, FigureState moving, bool firing) =>
-        firing ? Fire[(int)posture] : Lower(posture, moving);
+    public ClipRange Upper(Posture posture, in ClipRange legs, bool firing) => firing ? Fire[(int)posture] : legs;
 
     /// <summary>Seconds a figure of <paramref name="posture"/> keeps firing after a shot: its fire clip's length.</summary>
     public float FireHold(Posture posture)

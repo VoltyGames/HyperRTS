@@ -11,6 +11,9 @@ public struct FigureLook
     /// <summary>Index into each of the figure's <see cref="BodyMesh"/> pools; a shorter pool wraps.</summary>
     public int Pick;
 
+    /// <summary>The figure's seed from its squad's spawn number and index, which its idle picks draw from.</summary>
+    public uint Seed;
+
     /// <summary>Uniform scale of the figure's models, about their feet.</summary>
     public float Scale;
 

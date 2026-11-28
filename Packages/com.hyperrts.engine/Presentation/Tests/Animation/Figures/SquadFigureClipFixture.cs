@@ -57,7 +57,7 @@ public abstract class SquadFigureClipFixture
             "Idle", "Walk", "Run", "Fire", "Die", "DieBlast_Front", "DieBlast_Back", "DieBlast_Left", "DieBlast_Right",
             "Dig", "CrouchIdle", "CrouchWalk", "CrouchFire", "ProneIdle", "ProneCrawl", "ProneFire", "ProneDie", "CrouchDie",
             "HitBack", "KneelHit", "ProneHit", "Duck", "KneelFromStand", "KneelToStand", "CrouchToProne", "ProneToCrouch",
-            "CoverEnter", "CoverIdle", "CoverPeek", "CoverExit",
+            "CoverEnter", "CoverIdle", "CoverPeek", "CoverExit", "IdleAlt", "IdleAim", "Cower", "CoverIdleAlt",
         };
         for (var i = 0; i < names.Length; i++)
         {
@@ -74,7 +74,7 @@ public abstract class SquadFigureClipFixture
     public static FigureClipSet Set()
     {
         var set = ScriptableObject.CreateInstance<FigureClipSet>();
-        set.idle = Postures("Idle", "CrouchIdle", "ProneIdle");
+        set.idle = new PostureIdles { stand = Idles("Idle"), crouch = Idles("CrouchIdle"), prone = Idles("ProneIdle") };
         set.walk = Postures("Walk", "CrouchWalk", "ProneCrawl");
         set.run = Postures("Run", "CrouchWalk", "ProneCrawl");
         set.fire = Postures("Fire", "CrouchFire", "ProneFire");
@@ -93,9 +93,12 @@ public abstract class SquadFigureClipFixture
         {
             standToCrouch = "KneelFromStand", crouchToStand = "KneelToStand", toProne = "CrouchToProne", fromProne = "ProneToCrouch",
         };
-        set.cover = new CoverClips { enter = "CoverEnter", idle = "CoverIdle", peek = "CoverPeek", exit = "CoverExit" };
+        set.cover = new CoverClips { enter = "CoverEnter", idle = ["CoverIdle"], peek = "CoverPeek", exit = "CoverExit" };
         return set;
     }
+
+    // The same single clip in every state.
+    public static IdleClips Idles(string clip) => new() { relaxed = [clip], alert = [clip], pinned = [clip] };
 
     private static PostureClips Postures(string stand, string crouch, string prone) =>
         new() { stand = stand, crouch = crouch, prone = prone };
