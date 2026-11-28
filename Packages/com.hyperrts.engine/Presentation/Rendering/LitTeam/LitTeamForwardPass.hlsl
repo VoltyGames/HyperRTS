@@ -14,6 +14,8 @@
 
 void LitTeamPassFragment(
     Varyings input
+    , float3 restOS : RESTPOSITION
+    , half3 restNormalOS : RESTNORMAL
     , out half4 outColor : SV_Target0
 #ifdef _WRITE_RENDERING_LAYERS
     , out uint outRenderingLayers : SV_Target1
@@ -35,7 +37,7 @@ void LitTeamPassFragment(
     #else
     float4 tangentWS = float4(1.0, 0.0, 0.0, 1.0);
     #endif
-    ApplyDetail(input.positionWS, input.normalWS.xyz, tangentWS, surfaceData);
+    ApplyDetail(restOS, restNormalOS, input.positionWS, input.normalWS.xyz, tangentWS, surfaceData);
 #endif
 #if defined(_INTERIOR)
     float3 bitangentWS = input.tangentWS.w * cross(input.normalWS.xyz, input.tangentWS.xyz);
@@ -44,13 +46,15 @@ void LitTeamPassFragment(
     surfaceData.emission = InteriorEmission(input.uv, viewDirTS);
 #endif
     float3 positionOS = TransformWorldToObject(input.positionWS);
-    half teamMask = TeamMask(uv0, positionOS.y);
+    half2 masks = TeamMasks(uv0, positionOS.y);
+    half teamMask = masks.x;
+    surfaceData.albedo = ApplyFabricTint(surfaceData.albedo, masks.y * (1.0 - teamMask));
     surfaceData.albedo = ApplyTeamColor(surfaceData.albedo, teamMask);
 #if defined(_WEATHERING)
     float3 normalOS = normalize(TransformWorldToObjectNormal(input.normalWS.xyz));
     ApplyWeathering(positionOS, normalOS, teamMask, surfaceData);
 #endif
-    ApplyGrime(input.positionWS, teamMask, surfaceData);
+    ApplyGrime(restOS, teamMask, surfaceData);
     ApplyRain(input.normalWS.xyz, surfaceData);
 
     LODFadeCrossFade(input.positionCS);

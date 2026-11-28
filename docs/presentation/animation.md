@@ -151,6 +151,12 @@ up a change itself, so only chunks with a changed part are written. `SquadFigure
 launcher or an extra weapon aims on its own; a hull-fixed rifle turns the squad), else to its cover heading, else to
 the squad's facing.
 
+**Variety.** `SquadFigureLookSystem` gives each figure a `FigureLook` once, seeded from the squad's `SpawnNumber`
+and the figure's index, so every client and a replay agree: a uniform scale about the feet, a fabric tint
+([team colour](rendering.md#team-colour)) and dust, within the ranges on `SquadFiguresAuthoring`. The body renderer's
+`FigureBodyAuthoring` lists the meshes it may draw; figures sharing a list draw different ones while it allows. The
+baker puts them all in the render mesh array, so a pick only rewrites `MaterialMeshInfo`. An empty list fails the bake.
+
 A figure may name one other model: an `upgradedRoot`, swapped in when the member's `Weapon` differs from its
 `BaseWeapon`, or an `emplacedRoot`, shown while the squad is `Emplaced` and the member takes a crew place. Naming both
 is an error. `deployedModel` is a child (a gun on its tripod) shown while the squad deploys (see
@@ -165,7 +171,8 @@ A frame makes and hands over at most `DetailBudget.CorpsesPerFrameAt` corpses, n
 that kills hundreds spreads its cost over frames.
 
 - A corpse draws through its own copies of the figure's renderers (`VisualPrefab.Copy`), listed in its
-  `LinkedEntityGroup` at the figure's world place, so it outlives the squad ghost. The squad's figure hides.
+  `LinkedEntityGroup` at the figure's world place, in its look, so it outlives the squad ghost. The squad's figure
+  hides.
 - The handover reads the pose the fall draws now from the readable bone texture (`BoneTexture`, `Ragdoll.Skins`, the
   shader's sums) into the slot, so nothing pops. One capsule body per ragdoll body starts there in
   [physics world 1](README.md#physics), where it lands on the terrain, buildings and vehicles, moving as the clip did

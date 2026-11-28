@@ -26,10 +26,12 @@ float3 SampleDetailSlope(float3 p, float3 dx, float3 dy, float3 blend)
     return float3(0.0, x.y, x.x) * blend.x + float3(y.x, 0.0, y.y) * blend.y + float3(z.x, z.y, 0.0) * blend.z;
 }
 
+// restOS and restNormalOS are the vertex as modelled, so the grain holds still on a skinned or moving surface.
 // tangentWS is only read with _NORMALMAP, which gives the vertex its tangent.
-void ApplyDetail(float3 positionWS, float3 normalWS, float4 tangentWS, inout SurfaceData surface)
+void ApplyDetail(float3 restOS, half3 restNormalOS, float3 positionWS, float3 normalWS, float4 tangentWS,
+    inout SurfaceData surface)
 {
-    float3 p = TransformWorldToObject(positionWS) * _DetailTiling;
+    float3 p = restOS * _DetailTiling;
     float3 dx = ddx(p);
     float3 dy = ddy(p);
     float fade = 1.0 - smoothstep(_DetailFadeStart, _DetailFadeEnd, distance(positionWS, _WorldSpaceCameraPos));
@@ -38,7 +40,7 @@ void ApplyDetail(float3 positionWS, float3 normalWS, float4 tangentWS, inout Sur
         return;
     }
 
-    float3 blend = TriplanarWeights(TransformWorldToObjectNormal(normalWS));
+    float3 blend = TriplanarWeights(normalize(restNormalOS));
 
     // Overlay around grey: 0.5 leaves the albedo as it is. The map imports as sRGB colour, so undo the decode.
     half3 grain = LinearToSRGB(SampleDetailAlbedo(p, dx, dy, blend));

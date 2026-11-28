@@ -113,6 +113,7 @@ public struct ShownFigure : ICleanupBufferElementData
     public bool Falling;
     public bool HandedOver;
     public bool ShowsOther;
+    public FigureLook Look;
 
     public static ShownFigure Create(in SquadFigure figure, in SquadMember member, in float4x4 world)
     {
@@ -129,6 +130,7 @@ public struct ShownFigure : ICleanupBufferElementData
             Falling = falling,
             HandedOver = figure.HandedOver,
             ShowsOther = figure.ShowsOther,
+            Look = figure.Look,
         };
     }
 }

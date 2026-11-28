@@ -1,5 +1,5 @@
-// Grime (dust, mud, wet and soot that GrimeSystem sets per ground vehicle) and rain wetness on every unit and
-// building.
+// Grime (dust, mud, wet and soot that GrimeSystem sets per ground vehicle, and a squad figure's dust) and rain
+// wetness on every unit and building.
 #ifndef HYPERRTS_LIT_TEAM_GRIME_INCLUDED
 #define HYPERRTS_LIT_TEAM_GRIME_INCLUDED
 
@@ -18,15 +18,15 @@ float4 _HyperRTSDustColor;
 float4 _HyperRTSMudColor;
 
 // Team paint stays clean of dust, as it does of weathering, so a dusty hull still shows its owner.
-void ApplyGrime(float3 positionWS, half teamMask, inout SurfaceData surface)
+// positionOS is the vertex as modelled, so the noise and band stay put on a skinned or moving surface.
+void ApplyGrime(float3 positionOS, half teamMask, inout SurfaceData surface)
 {
-    // Clean vehicles skip the object-space transform and every noise sample.
+    // Clean units skip every noise sample.
     if (!any(_Grime))
     {
         return;
     }
 
-    float3 positionOS = TransformWorldToObject(positionWS);
     float height = positionOS.y - _GrimeBand.x;
     float mudTop = _GrimeBand.y;
     float dustTop = _GrimeBand.z;

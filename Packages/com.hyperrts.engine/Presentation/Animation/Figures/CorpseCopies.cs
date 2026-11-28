@@ -44,9 +44,9 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
 
     /// <summary>
     /// A corpse of <paramref name="model"/>'s renderers listed on <paramref name="source"/>, a squad or its prefab,
-    /// copied to the corpse's world place in its owner's colours.
+    /// copied to the corpse's world place in its owner's colours and the figure's look.
     /// </summary>
-    public Entity Create(Entity source, Entity model, Corpse corpse, byte owner)
+    public Entity Create(Entity source, Entity model, Corpse corpse, byte owner, in FigureLook look)
     {
         var parts = new NativeList<Entity>(Allocator.Temp);
         foreach (var renderer in entities.GetBuffer<FigureRenderer>(source))
@@ -65,6 +65,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
             var copy = VisualPrefab.Copy(entities, part);
             entities.SetComponentData(copy, LocalTransform.FromMatrix(corpse.World));
             entities.SetComponentData(copy, new LocalToWorld { Value = corpse.World });
+            look.Dress(entities, part, copy);
             copies.Add(copy);
         }
 
@@ -119,7 +120,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
             HandedOver = shown.Falling && shown.HandedOver,
             HideAt = shown.Falling ? shown.HideAt : now + waiting.DieHold,
         };
-        var root = Create(waiting.Prefab, model.Figure, corpse, waiting.Owner);
+        var root = Create(waiting.Prefab, model.Figure, corpse, waiting.Owner, shown.Look);
         var direction = new float3(shown.BlastDirection.x, 0f, shown.BlastDirection.y);
         var fall = new PlayingClip { Value = clips.Fall(shown.Posture, death, direction, shown.World).Packed(start) };
         using var group = entities.GetBuffer<LinkedEntityGroup>(root).ToNativeArray(Allocator.Temp);

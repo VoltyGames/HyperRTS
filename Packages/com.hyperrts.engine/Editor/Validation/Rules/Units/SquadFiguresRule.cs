@@ -1,10 +1,14 @@
 using HyperRTS.Editor.Validation.Issues;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Simulation.Squads;
+using UnityEngine;
 
 namespace HyperRTS.Editor.Validation.Rules.Units;
 
-/// <summary>A squad has a figure for each of its members, and each figure shows at most one other model: an upgraded one or an emplaced one, not both.</summary>
+/// <summary>
+/// A squad has a figure for each of its members, each figure shows at most one other model (an upgraded one or an
+/// emplaced one, not both), and every figure body lists meshes it can draw.
+/// </summary>
 public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
 {
     protected override void Check(SquadFiguresAuthoring squad, ValidationIssues issues)
@@ -17,9 +21,31 @@ public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
 
         for (var i = 0; i < squad.figures.Count; i++)
         {
-            if (squad.figures[i].HasTwoVariants)
+            var figure = squad.figures[i];
+            if (figure.HasTwoVariants)
             {
                 issues.Error(squad, $"{squad.name} figure {i} has both an upgraded and an emplaced figure; keep one.");
+            }
+
+            CheckBodies(squad, figure.root, issues);
+            CheckBodies(squad, figure.upgradedRoot, issues);
+            CheckBodies(squad, figure.emplacedRoot, issues);
+        }
+    }
+
+    private static void CheckBodies(SquadFiguresAuthoring squad, Transform model, ValidationIssues issues)
+    {
+        if (model == null)
+        {
+            return;
+        }
+
+        foreach (var body in model.GetComponentsInChildren<FigureBodyAuthoring>(true))
+        {
+            var problem = body.Problem();
+            if (problem != null)
+            {
+                issues.Error(squad, $"{squad.name} figure body '{body.Figure}' {problem}.");
             }
         }
     }

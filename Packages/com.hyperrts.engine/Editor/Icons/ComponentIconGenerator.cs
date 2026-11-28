@@ -29,8 +29,8 @@ public sealed class ComponentIconGenerator : Generator
     // Animation
     (new Color(0.55f, 0.85f, 0.45f), new[]
     {
-        "BoneAnimatedAuthoring", "MachineAuthoring", "MachinePartAuthoring", "MotionRigAuthoring",
-        "SquadFiguresAuthoring", "TrackMeshAuthoring", "VATAnimatedAuthoring",
+        "BoneAnimatedAuthoring", "FigureBodyAuthoring", "MachineAuthoring", "MachinePartAuthoring",
+        "MotionRigAuthoring", "SquadFiguresAuthoring", "TrackMeshAuthoring", "VATAnimatedAuthoring",
     }),
     // Audio
     (new Color(0.90f, 0.55f, 0.25f), new[]

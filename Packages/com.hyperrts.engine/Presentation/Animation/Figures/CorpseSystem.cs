@@ -159,7 +159,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                     HideAt = figure.HideAt,
                 };
                 var owner = EntityManager.GetComponentData<Owner>(handover.Squad).Value;
-                var root = _copies.Create(handover.Squad, figure.Figure, corpse, owner);
+                var root = _copies.Create(handover.Squad, figure.Figure, corpse, owner, figure.Look);
                 _bodies.StartRagdoll(root, slot, _slots, _now);
                 _switch.Update(ref CheckedStateRef);
                 _switch.SetBranch(handover.Squad, figure.Figure, HideReason.Figure, true);

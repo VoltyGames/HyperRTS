@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 namespace HyperRTS.Presentation.Tests.Animation.Figures;
 
-/// <summary>Resolving each figure's clips from its set and its own table when the squad is baked.</summary>
+/// <summary>Resolving each figure's clips from its set and its own table when the squad is baked, and checking its body.</summary>
 public class SquadFigureAuthoringTests
 {
     private GameObject _root;
@@ -73,6 +73,17 @@ public class SquadFigureAuthoringTests
         Assert.Throws<InvalidOperationException>(() => _squad.BuildClips(0, figure, _set));
 
         Assert.Throws<InvalidOperationException>(() => _squad.BuildClips(0, figure, null));
+    }
+
+    [Test]
+    public void Check_FailsOnABodyWithNoMeshesNamingItsFigure()
+    {
+        var figure = AddFigure(0);
+        var body = figure.Find("Body").gameObject.AddComponent<FigureBodyAuthoring>();
+
+        var failure = Assert.Throws<InvalidOperationException>(body.Check);
+        StringAssert.Contains("Figure 0/Body", failure.Message);
+        StringAssert.Contains("no meshes", failure.Message);
     }
 
     // A figure with a body and a weapon sharing one table.

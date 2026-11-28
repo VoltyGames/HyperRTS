@@ -34,6 +34,7 @@ float _BoneFadeTime;
 float _PoseSlot;
 float4 _Grime;
 float4 _GrimeBand;
+float2 _FabricTint;
 float4 _TrackLift0;
 float4 _TrackLift1;
 float4 _TrackSpan;
@@ -85,6 +86,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP(float4, _UpperFade)
     UNITY_DOTS_INSTANCED_PROP(float4, _Grime)
     UNITY_DOTS_INSTANCED_PROP(float4, _GrimeBand)
+    UNITY_DOTS_INSTANCED_PROP(float2, _FabricTint)
     UNITY_DOTS_INSTANCED_PROP(float4, _TrackLift0)
     UNITY_DOTS_INSTANCED_PROP(float4, _TrackLift1)
     UNITY_DOTS_INSTANCED_PROP(float4, _TrackSpan)
@@ -106,6 +108,7 @@ static float4 unity_DOTS_Sampled_LowerFade;
 static float4 unity_DOTS_Sampled_UpperFade;
 static float4 unity_DOTS_Sampled_Grime;
 static float4 unity_DOTS_Sampled_GrimeBand;
+static float2 unity_DOTS_Sampled_FabricTint;
 static float4 unity_DOTS_Sampled_TrackLift0;
 static float4 unity_DOTS_Sampled_TrackLift1;
 static float4 unity_DOTS_Sampled_TrackSpan;
@@ -128,6 +131,7 @@ void SetupDOTSLitTeamMaterialPropertyCaches()
     unity_DOTS_Sampled_UpperFade             = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _UpperFade);
     unity_DOTS_Sampled_Grime                = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _Grime);
     unity_DOTS_Sampled_GrimeBand            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _GrimeBand);
+    unity_DOTS_Sampled_FabricTint           = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float2, _FabricTint);
     unity_DOTS_Sampled_TrackLift0           = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _TrackLift0);
     unity_DOTS_Sampled_TrackLift1           = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _TrackLift1);
     unity_DOTS_Sampled_TrackSpan            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _TrackSpan);
@@ -152,6 +156,7 @@ void SetupDOTSLitTeamMaterialPropertyCaches()
 #define _UpperFade               unity_DOTS_Sampled_UpperFade
 #define _Grime                  unity_DOTS_Sampled_Grime
 #define _GrimeBand              unity_DOTS_Sampled_GrimeBand
+#define _FabricTint             unity_DOTS_Sampled_FabricTint
 #define _TrackLift0             unity_DOTS_Sampled_TrackLift0
 #define _TrackLift1             unity_DOTS_Sampled_TrackLift1
 #define _TrackSpan              unity_DOTS_Sampled_TrackSpan

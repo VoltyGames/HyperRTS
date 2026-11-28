@@ -94,6 +94,8 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Baked height of the shown model above its parent.</summary>
     public float Height;
 
+    public FigureLook Look;
+
     /// <summary>Baked rotation in its parent's frame, the squad's facing.</summary>
     public quaternion Baked;
 

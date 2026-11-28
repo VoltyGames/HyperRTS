@@ -46,7 +46,7 @@ half4 LitTeamMetaFragment(LitTeamMetaVaryings input) : SV_Target
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(TRANSFORM_TEX(input.uv0, _BaseMap), surfaceData);
 #if defined(_WEATHERING)
-    ApplyWeathering(input.positionOS, normalize(input.normalOS), TeamMask(input.uv0, input.positionOS.y), surfaceData);
+    ApplyWeathering(input.positionOS, normalize(input.normalOS), TeamMasks(input.uv0, input.positionOS.y).x, surfaceData);
 #endif
 
     BRDFData brdfData = InitializeBRDFData(surfaceData, IsSpecularSetup(), UseAlphaPremultiply());

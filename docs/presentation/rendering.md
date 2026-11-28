@@ -9,8 +9,8 @@ developers writing shaders.
 
 `HyperRTS/LitTeam` is URP Lit that repaints the albedo in the owner's colour where the `_TeamMask` red channel allows
 (UV0), inside the `TeamStripAuthoring` height band if there is one. `OwnerPalette` holds this client's colours;
-`TeamColorOverride` swaps them. LitTeam takes
-the metallic workflow, opaque, alpha-tested or transparent, and `LitTeamGUI` keeps its keywords, blend, queue and passes
+`TeamColorOverride` swaps them. The mask's green channel marks fabric, which a squad figure's `FabricTint`
+(`_FabricTint`) shifts in value and hue; team colour and the rest stay as painted. LitTeam takes the metallic workflow, opaque, alpha-tested or transparent, and `LitTeamGUI` keeps its keywords, blend, queue and passes
 in step with the maps and toggles.
 
 **Team markers.** A team marker is a child mesh (a roof panel, pennant, flag or placard) on a LitTeam material with a
@@ -33,9 +33,11 @@ into a box room one window deep and projects the hit back into the photo, so the
 reading as a poster. Each cell's alpha is how much of the frame its back wall fills; 1 keeps a photo flat on the glass,
 for curtains and blinds. Fresnel takes the room's light at grazing angles, where the reflection wins.
 
-**Detail maps.** The `_DETAIL` toggle adds a grey detail albedo, imported as sRGB colour (0.5 as authored leaves the colour alone), and a detail normal,
-projected in object space from three sides at `_DetailTiling` repeats per metre, so grain has the same density on every
-island of an atlased mesh. Both fade out between `_DetailFadeStart` and `_DetailFadeEnd` metres from the camera. They
+**Detail maps.** The `_DETAIL` toggle adds a grey detail albedo, imported as sRGB colour (0.5 as authored leaves the
+colour alone), and a detail normal, projected in object space from three sides at `_DetailTiling` repeats per metre, so
+grain has the same density on every island of an atlased mesh. The forward vertex hands the fragment the vertex as
+modelled, before skinning, vertex animation or bending, and the projection and grime noise read that, so a weave holds
+still on a walking figure. Both fade out between `_DetailFadeStart` and `_DetailFadeEnd` metres from the camera. They
 cost six texture samples in the forward pass only, nothing with the toggle off. The detail normal needs the normal path,
 so the toggle turns `_NORMALMAP` on; the depth-normals buffer keeps the base normal.
 

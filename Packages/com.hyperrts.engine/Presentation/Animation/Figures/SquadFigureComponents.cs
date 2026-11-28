@@ -22,6 +22,8 @@ public struct SquadFigures : IComponentData
     /// <summary>True while the deployed model is hidden; it starts shown, so the first update hides it.</summary>
     public bool ModelHidden;
 
+    public FigureVariety Variety;
+
     /// <summary>Seconds over which a figure's measured speed averages, since a squad moves in simulation steps.</summary>
     public const float SpeedTime = 0.25f;
 
@@ -56,6 +58,11 @@ public struct SquadFigures : IComponentData
         var walkFrom = current is FigureState.Walk or FigureState.Run ? WalkSpeed * StopShare : WalkSpeed;
         return speed >= walkFrom ? FigureState.Walk : FigureState.Idle;
     }
+}
+
+/// <summary>On while a squad's figures wait for their looks, which they take once its spawn number is given. Baked on.</summary>
+public struct NewFigures : IComponentData, IEnableableComponent
+{
 }
 
 /// <summary>A renderer under one of a squad's figure models that plays its clips (body levels of detail, weapon, material children), of a squad; baked.</summary>

@@ -64,10 +64,26 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
     [Min(0f)]
     public float dieHold = 3f;
 
+    [Header("Variety")]
+    [Tooltip("Smallest and largest uniform scale a figure takes about its feet, so soldiers differ in height.")]
+    public Vector2 scaleRange = new(0.96f, 1.04f);
+
+    [Tooltip("Most a figure's fabric (the team mask's G) lightens or darkens, as a share of its value.")]
+    [Range(0f, 0.5f)]
+    public float valueShift = 0.08f;
+
+    [Tooltip("Most a figure's fabric hue turns either way, 1 a full circle. Too much reads as another army.")]
+    [Range(0f, 0.2f)]
+    public float hueShift = 0.03f;
+
+    [Tooltip("Least and most dust a figure's body wears, 0 to 1, thickest at the boots.")]
+    public Vector2 dustRange = new(0.1f, 0.5f);
+
     public static void AddSquad(
         EntityWriter writer, in SquadFigures squad, IReadOnlyList<SquadFigure> figures)
     {
         writer.Add(squad);
+        writer.Add<NewFigures>();
         var buffer = writer.AddBuffer<SquadFigure>();
         for (var i = 0; i < figures.Count; i++)
         {
@@ -77,7 +93,15 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
         }
     }
 
-    public SquadFigures Squad() => new() { RunSpeed = runSpeed, DieHold = dieHold };
+    public SquadFigures Squad() => new()
+    {
+        RunSpeed = runSpeed,
+        DieHold = dieHold,
+        Variety = new FigureVariety
+        {
+            Scale = scaleRange, ValueShift = valueShift, HueShift = hueShift, Dust = dustRange,
+        },
+    };
 
     public class Baker : Baker<SquadFiguresAuthoring>
     {

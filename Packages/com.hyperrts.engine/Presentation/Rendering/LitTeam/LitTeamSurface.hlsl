@@ -22,13 +22,31 @@ inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfa
 
 #define TEAM_STRIP_SOFTNESS 0.025
 
-// Where team colour goes: the mask's R inside the band of object-space heights _TeamStrip.x..y.
-half TeamMask(float2 uv0, float objectY)
+// x: where team colour goes, the mask's R inside the band of object-space heights _TeamStrip.x..y.
+// y: where fabric is, the mask's G, which takes the figure's tint.
+half2 TeamMasks(float2 uv0, float objectY)
 {
-    half painted = SAMPLE_TEXTURE2D(_TeamMask, sampler_TeamMask, uv0).r;
+    half2 painted = SAMPLE_TEXTURE2D(_TeamMask, sampler_TeamMask, uv0).rg;
     half aboveBottom = smoothstep(_TeamStrip.x - TEAM_STRIP_SOFTNESS, _TeamStrip.x + TEAM_STRIP_SOFTNESS, objectY);
     half belowTop = 1.0 - smoothstep(_TeamStrip.y - TEAM_STRIP_SOFTNESS, _TeamStrip.y + TEAM_STRIP_SOFTNESS, objectY);
-    return painted * aboveBottom * belowTop;
+    return half2(painted.r * aboveBottom * belowTop, painted.g);
+}
+
+// Moves the fabric's value and turns its hue about the grey axis by _FabricTint, so no two soldiers of a squad wear
+// quite the same shade. Untinted renderers skip it.
+half3 ApplyFabricTint(half3 albedo, half fabric)
+{
+    float2 tint = _FabricTint;
+    if (fabric <= 0.0 || !any(tint))
+    {
+        return albedo;
+    }
+
+    float angle = tint.y * TWO_PI;
+    float turnCos = cos(angle);
+    float3 grey = float3(0.57735, 0.57735, 0.57735);
+    float3 turned = albedo * turnCos + cross(grey, albedo) * sin(angle) + grey * dot(grey, albedo) * (1.0 - turnCos);
+    return lerp(albedo, half3(saturate(turned * (1.0 + tint.x))), fabric);
 }
 
 // Paint reads as a worn coat, not a flat fill: a little duller and darker than the pure colour, with some of the

@@ -24,6 +24,20 @@
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/DisplacedLitPasses.hlsl"
 
+#if defined(UNIVERSAL_FORWARD_LIT_PASS_INCLUDED)
+// Also hands the fragment the vertex as modelled, where detail maps and grime project from, so a weave on a walking
+// figure stays on its cloth instead of sliding over it.
+Varyings LitTeamForwardVertex(Attributes input DISPLACED_LIT_INPUTS, out float3 restOS : RESTPOSITION,
+    out half3 restNormalOS : RESTNORMAL)
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+    restOS = input.positionOS.xyz;
+    restNormalOS = half3(input.normalOS);
+    DisplaceLit(input, input.positionOS.xyz, input.normalOS);
+    return LitPassVertex(input);
+}
+#endif
+
 // The fog fade's dither in the prepasses too, so SSAO and contact shadows thin out with the unit. Shadows stay whole.
 #if defined(UNIVERSAL_DEPTH_ONLY_PASS_INCLUDED)
 half LitTeamDepthOnlyFragment(Varyings input) : SV_TARGET

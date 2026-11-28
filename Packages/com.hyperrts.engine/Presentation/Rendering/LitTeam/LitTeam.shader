@@ -5,7 +5,7 @@ Shader "HyperRTS/LitTeam"
     Properties
     {
         [HideInInspector] _TeamColor("Team Color", Vector) = (0, 0, 0, 0)
-        [Header(Team Colour)] [NoScaleOffset] _TeamMask("Team Mask (R)", 2D) = "white" {}
+        [Header(Team Colour)] [NoScaleOffset] _TeamMask("Team Mask (R team colour, G fabric)", 2D) = "white" {}
         [HideInInspector] _TeamStrip("Team Strip (bottom, top)", Vector) = (-10000, 10000, 0, 0)
 
         [Header(Vertex Animation)]
@@ -24,6 +24,7 @@ Shader "HyperRTS/LitTeam"
 
         [HideInInspector] _Grime("Grime (dust, mud, wet, soot)", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrimeBand("Grime Band (ground y in object space, mud top, dust top above it, m)", Vector) = (0, 0.7, 1.6, 0)
+        [HideInInspector] _FabricTint("Fabric Tint (value share, hue turn)", Vector) = (0, 0, 0, 0)
 
         [Header(Detail)]
         [Toggle(_DETAIL)] _Detail("Detail Maps (world scale, fade with camera distance)", Float) = 0
@@ -136,7 +137,7 @@ Shader "HyperRTS/LitTeam"
 
             HLSLPROGRAM
             #pragma target 2.0
-            #pragma vertex DisplacedLitVertex
+            #pragma vertex LitTeamForwardVertex
             #pragma fragment LitTeamPassFragment
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamVertexKeywords.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamForwardKeywords.hlsl"
