@@ -45,7 +45,7 @@ internal struct SquadFigureClipJob : IJobChunk
             var part = parts[i];
             part.Applied = figure.ClipEdits;
             parts[i] = part;
-            if (figure.Figure != part.Model)
+            if (figure.Model != part.Model)
             {
                 continue;
             }
@@ -68,7 +68,7 @@ internal struct SquadFigureClipJob : IJobChunk
     {
         for (var i = 0; i < parts.Length; i++)
         {
-            if (Pending(parts[i], out var figure) && figure.Figure == parts[i].Model)
+            if (Pending(parts[i], out var figure) && figure.Model == parts[i].Model)
             {
                 return true;
             }

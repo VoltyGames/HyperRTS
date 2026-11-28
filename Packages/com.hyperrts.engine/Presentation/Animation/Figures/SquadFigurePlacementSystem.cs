@@ -79,16 +79,16 @@ namespace HyperRTS.Presentation.Animation.Figures
             private void Stand(Entity squad, ref SquadFigure figure, in SquadMember member, float aim, float2 center,
                 float ground)
             {
-                var parentToWorld = new float3x3(ParentToWorld(squad, figure.Figure));
+                var parentToWorld = new float3x3(ParentToWorld(squad, figure.Model));
                 var worldToParent = math.inverse(parentToWorld);
                 figure.Follow(member.Offset, DeltaTime);
                 var local = math.mul(worldToParent, new float3(figure.Offset.x, Rise(center, figure.Offset, ground), figure.Offset.y));
-                var spot = Spots[figure.Figure];
+                var spot = Spots[figure.Model];
                 spot.Position = new float3(local.x, figure.Height + local.y, local.z);
                 var parentRotation = quaternion.LookRotationSafe(parentToWorld.c2, parentToWorld.c1);
                 figure.Turn(parentRotation, member, aim, DeltaTime);
                 spot.Rotation = math.mul(math.inverse(parentRotation), figure.Facing);
-                Spots[figure.Figure] = spot;
+                Spots[figure.Model] = spot;
             }
 
             // Metres the ground under the figure stands above the ground under its squad, which only the squad's own

@@ -44,7 +44,7 @@ namespace HyperRTS.Presentation.Animation.Figures
 
                 if (figure.State == FigureState.Unset && figure.HasOtherModel)
                 {
-                    Hides.Enqueue(new FigureHide { Root = entity, Branch = figure.Other.Model.Figure, Hide = true });
+                    Hides.Enqueue(new FigureHide { Root = entity, Branch = figure.Other.Model.Root, Hide = true });
                 }
 
                 var shots = hasPoses && member.Weapon < poses.Length ? poses[member.Weapon].Shots : (byte)0;
@@ -113,7 +113,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             in FigureActivity activity)
         {
             var hidden = next == FigureState.Hidden;
-            Hides.Enqueue(new FigureHide { Root = root, Branch = figure.Figure, Hide = hidden });
+            Hides.Enqueue(new FigureHide { Root = root, Branch = figure.Model, Hide = hidden });
             figure.State = next;
             figure.StateSince = Now;
             if (hidden)
@@ -142,7 +142,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         {
             var direction = member.BlastDirection;
             return figure.Clips.Value.Fall(member.Posture, member.Death, new float3(direction.x, 0f, direction.y),
-                Places[figure.Figure].Value);
+                Places[figure.Model].Value);
         }
 
         // The legs follow motion and posture; the upper body fires over them or keeps their clip, in step with them.

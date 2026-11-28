@@ -86,7 +86,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
             Drive(_figures[i], squad, _figures[i], i);
             // Seeded as SquadFigureLookSystem seeds every squad's figures, which these fixtures don't run.
             var look = new FigureLook { Seed = math.hash(new int2(SquadNumber, i)) };
-            figures[i] = new SquadFigure { Figure = _figures[i], Clips = Clips(0), Baked = quaternion.identity, Look = look };
+            figures[i] = new SquadFigure { Model = _figures[i], Clips = Clips(0), Baked = quaternion.identity, Look = look };
         }
 
         LinkFigures(squad);
@@ -229,7 +229,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         var figure = Figure(index);
         figure.Other = new FigureVariant
         {
-            Model = new FigureModel { Figure = upgraded, Clips = Clips(1000) },
+            Model = new FigureModel { Root = upgraded, Clips = Clips(1000) },
         };
         _em.GetBuffer<SquadFigure>(_squad).ElementAt(index) = figure;
         return upgraded;
@@ -242,7 +242,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         var figure = Figure(index);
         figure.Other = new FigureVariant
         {
-            Reason = VariantReason.Emplaced, Model = new FigureModel { Figure = bare, Clips = Clips(1000) },
+            Reason = VariantReason.Emplaced, Model = new FigureModel { Root = bare, Clips = Clips(1000) },
         };
         _em.GetBuffer<SquadFigure>(_squad).ElementAt(index) = figure;
         return bare;

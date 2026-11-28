@@ -140,7 +140,7 @@ namespace HyperRTS.Presentation.Environment.Ground.Stamps
                     var walking = figure.State is FigureState.Walk or FigureState.Run;
                     if (walking)
                     {
-                        var feet = SystemAPI.GetComponent<LocalToWorld>(figure.Figure).Position.xz;
+                        var feet = SystemAPI.GetComponent<LocalToWorld>(figure.Model).Position.xz;
                         Stamps.AddFootsteps(feet, step / stride, stride);
                     }
                 }

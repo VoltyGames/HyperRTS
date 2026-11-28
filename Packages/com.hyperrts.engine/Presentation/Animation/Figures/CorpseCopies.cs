@@ -139,7 +139,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
     {
         var shown = waiting.Shown;
         var baked = waiting.Baked;
-        var model = shown.ShowsOther ? baked.Other.Model : new FigureModel { Figure = baked.Figure, Clips = baked.Clips };
+        var model = shown.ShowsOther ? baked.Other.Model : new FigureModel { Root = baked.Model, Clips = baked.Clips };
         ref var clips = ref model.Clips.Value;
         var start = shown.Falling ? shown.FallStart : now;
         var death = shown.Falling ? shown.Death : DeathCause.Shot;
@@ -154,7 +154,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
             HideAt = shown.Falling ? shown.HideAt : float.PositiveInfinity,
             HeldUntil = start + setup.DieHold,
         };
-        var root = Create(waiting.Prefab, model.Figure, corpse, waiting.Owner, shown.Look, shown.Action);
+        var root = Create(waiting.Prefab, model.Root, corpse, waiting.Owner, shown.Look, shown.Action);
         var direction = new float3(shown.BlastDirection.x, 0f, shown.BlastDirection.y);
         var fall = new PlayingClip { Value = clips.Fall(shown.Posture, death, direction, shown.World).Packed(start) };
         using var group = entities.GetBuffer<LinkedEntityGroup>(root).ToNativeArray(Allocator.Temp);

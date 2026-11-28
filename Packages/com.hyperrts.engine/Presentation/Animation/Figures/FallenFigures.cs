@@ -13,14 +13,14 @@ namespace HyperRTS.Presentation.Animation.Figures;
 internal sealed class FallenFigures(EntityManager entities) : IDisposable
 {
     /// <summary>The squads' fallen figures, which the scan lists each frame, then the corpses.</summary>
-    public NativeList<FallenFigure> Fallen = new(Allocator.Persistent);
+    public NativeList<FallenFigure> Lying = new(Allocator.Persistent);
 
     public void AddCorpses(NativeArray<Entity> corpses)
     {
         foreach (var root in corpses)
         {
             var corpse = entities.GetComponentData<Corpse>(root);
-            Fallen.Add(new FallenFigure
+            Lying.Add(new FallenFigure
             {
                 Corpse = root, Position = corpse.World.c3.xyz, HeldUntil = corpse.HeldUntil, HideAt = corpse.HideAt,
             });
@@ -30,7 +30,7 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
     public void Retire(CorpseBudget budget, ref RenderSwitch renders, float now)
     {
         var staying = 0;
-        foreach (var fallen in Fallen)
+        foreach (var fallen in Lying)
         {
             staying += fallen.Staying ? 1 : 0;
         }
@@ -38,12 +38,12 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
         // Only the cap needs the first fallen first.
         if (staying > budget.FallenCap)
         {
-            Fallen.Sort();
+            Lying.Sort();
         }
 
-        for (var i = 0; i < Fallen.Length; i++)
+        for (var i = 0; i < Lying.Length; i++)
         {
-            var fallen = Fallen[i];
+            var fallen = Lying[i];
             if (fallen.Staying && now >= fallen.HeldUntil)
             {
                 var seen = budget.InView(fallen.Position);
@@ -80,7 +80,7 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
         figure.HideAt = fallen.HideAt;
         foreach (var renderer in entities.GetBuffer<FigureRenderer>(fallen.Squad))
         {
-            if (renderer.Model == figure.Figure)
+            if (renderer.Model == figure.Model)
             {
                 Reveal(renderer.Part, reveal);
             }
@@ -88,7 +88,7 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
 
         if (now >= fallen.HideAt)
         {
-            renders.SetBranch(fallen.Squad, figure.Figure, HideReason.Figure, true);
+            renders.SetBranch(fallen.Squad, figure.Model, HideReason.Figure, true);
             figure.State = FigureState.Hidden;
             figure.StateSince = now;
         }
@@ -118,5 +118,5 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
         }
     }
 
-    public void Dispose() => Fallen.Dispose();
+    public void Dispose() => Lying.Dispose();
 }

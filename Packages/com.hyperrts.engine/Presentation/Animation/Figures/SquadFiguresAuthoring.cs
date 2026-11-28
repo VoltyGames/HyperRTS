@@ -118,7 +118,7 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
                 var figure = authoring.figures[i];
                 entities.Add(new SquadFigure
                 {
-                    Figure = GetEntity(figure.root, TransformUsageFlags.Dynamic),
+                    Model = GetEntity(figure.root, TransformUsageFlags.Dynamic),
                     Clips = Clips(authoring, i, figure.root, figure.clips),
                     Height = figure.root.localPosition.y,
                     Baked = figure.root.localRotation,
@@ -166,7 +166,7 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
                 Reason = reason,
                 Model = new FigureModel
                 {
-                    Figure = GetEntity(root, TransformUsageFlags.Dynamic),
+                    Root = GetEntity(root, TransformUsageFlags.Dynamic),
                     Clips = Clips(authoring, index, root, set),
                     Height = root.localPosition.y,
                 },

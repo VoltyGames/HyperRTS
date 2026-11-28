@@ -15,7 +15,7 @@ public enum VariantReason : byte
 /// <summary>What a <see cref="SquadFigure"/> keeps for the model it shows: the entity, clips and baked height.</summary>
 public struct FigureModel
 {
-    public Entity Figure;
+    public Entity Root;
     public BlobAssetReference<FigureClips> Clips;
     public float Height;
 }

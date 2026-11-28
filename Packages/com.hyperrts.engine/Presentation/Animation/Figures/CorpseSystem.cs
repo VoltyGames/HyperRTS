@@ -92,13 +92,13 @@ namespace HyperRTS.Presentation.Animation.Figures
         private void Scan()
         {
             _budget.Handovers.Clear();
-            _fallen.Fallen.Clear();
+            _fallen.Lying.Clear();
             new CorpseScanJob
             {
                 Now = _now,
                 Places = SystemAPI.GetComponentLookup<LocalToWorld>(true),
                 Handovers = _budget.Handovers,
-                Fallen = _fallen.Fallen,
+                Lying = _fallen.Lying,
             }.Run();
         }
 
@@ -107,7 +107,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         {
             using var corpses = _corpses.ToEntityArray(Allocator.Temp);
             _fallen.AddCorpses(corpses);
-            if (_fallen.Fallen.IsEmpty)
+            if (_fallen.Lying.IsEmpty)
             {
                 return;
             }
@@ -183,10 +183,10 @@ namespace HyperRTS.Presentation.Animation.Figures
                     HeldUntil = figure.StateSince + squad.DieHold,
                 };
                 var owner = EntityManager.GetComponentData<Owner>(handover.Squad).Value;
-                var root = _copies.Create(handover.Squad, figure.Figure, corpse, owner, figure.Look, figure.Action);
+                var root = _copies.Create(handover.Squad, figure.Model, corpse, owner, figure.Look, figure.Action);
                 StartRagdoll(root, slot);
                 _switch.Update(ref CheckedStateRef);
-                _switch.SetBranch(handover.Squad, figure.Figure, HideReason.Figure, true);
+                _switch.SetBranch(handover.Squad, figure.Model, HideReason.Figure, true);
                 figure.State = FigureState.Hidden;
                 figure.StateSince = _now;
                 // Making the copies changed the structure, which invalidates a buffer read before it.

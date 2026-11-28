@@ -16,7 +16,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         public float Now;
         [ReadOnly] public ComponentLookup<LocalToWorld> Places;
         public NativeList<CorpseHandover> Handovers;
-        public NativeList<FallenFigure> Fallen;
+        public NativeList<FallenFigure> Lying;
 
         private void Execute(Entity entity, DynamicBuffer<SquadFigure> figures, in DynamicBuffer<SquadMember> members,
             DynamicBuffer<ShownFigure> shown, ref SquadEnd end, in EntityInfo info, in SpawnNumber number,
@@ -33,7 +33,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             for (var i = 0; i < count; i++)
             {
                 ref var figure = ref figures.ElementAt(i);
-                var world = Places[figure.Figure].Value;
+                var world = Places[figure.Model].Value;
                 if (figure.ReachesHandover(Now))
                 {
                     figure.HandedOver = true;
@@ -42,7 +42,7 @@ namespace HyperRTS.Presentation.Animation.Figures
 
                 if (figure.State == FigureState.Die)
                 {
-                    Fallen.Add(new FallenFigure
+                    Lying.Add(new FallenFigure
                     {
                         Squad = entity, Figure = i, Position = world.c3.xyz, HeldUntil = figure.StateSince + squad.DieHold,
                         HideAt = figure.HideAt,

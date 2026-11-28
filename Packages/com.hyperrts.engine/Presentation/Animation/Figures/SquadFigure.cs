@@ -24,7 +24,7 @@ public struct SquadFigure : IBufferElementData
     private const float RateStep = 0.03f;
 
     /// <summary>The model shown now: the one for the weapon its member fires.</summary>
-    public Entity Figure;
+    public Entity Model;
 
     /// <summary>The clip ranges of the shown model, shared by every figure that plays the same set on the same table.</summary>
     public BlobAssetReference<FigureClips> Clips;
@@ -115,7 +115,7 @@ public struct SquadFigure : IBufferElementData
     /// <summary>False until the first update records the position, so a spawn does not run.</summary>
     public bool Primed;
 
-    public readonly bool HasOtherModel => Other.Model.Figure != Entity.Null;
+    public readonly bool HasOtherModel => Other.Model.Root != Entity.Null;
 
     /// <summary>Whether the model <paramref name="member"/> calls for now, given whether the squad is <paramref name="emplaced"/>, is not the one shown.</summary>
     public readonly bool NeedsOtherModel(in SquadMember member, bool emplaced)
@@ -132,8 +132,8 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Shows the other model; it is placed and posed afresh, as a figure not yet shown.</summary>
     public void SwapModel()
     {
-        var shown = new FigureModel { Figure = Figure, Clips = Clips, Height = Height };
-        Figure = Other.Model.Figure;
+        var shown = new FigureModel { Root = Model, Clips = Clips, Height = Height };
+        Model = Other.Model.Root;
         Clips = Other.Model.Clips;
         Height = Other.Model.Height;
         Other.Model = shown;

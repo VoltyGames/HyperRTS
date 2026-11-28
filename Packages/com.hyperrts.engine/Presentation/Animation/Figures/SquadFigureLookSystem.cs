@@ -72,11 +72,11 @@ namespace HyperRTS.Presentation.Animation.Figures
                 for (var i = 0; i < figures.Length; i++)
                 {
                     ref var figure = ref figures.ElementAt(i);
-                    figure.Look = squad.Variety.Roll(number.Value, i, Pool(renderers, figure.Figure), taken);
-                    Resize(figure.Figure, figure.Look.Scale);
+                    figure.Look = squad.Variety.Roll(number.Value, i, Pool(renderers, figure.Model), taken);
+                    Resize(figure.Model, figure.Look.Scale);
                     if (figure.HasOtherModel)
                     {
-                        Resize(figure.Other.Model.Figure, figure.Look.Scale);
+                        Resize(figure.Other.Model.Root, figure.Look.Scale);
                     }
                 }
 

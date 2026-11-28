@@ -48,11 +48,11 @@ namespace HyperRTS.Presentation.Animation.Figures
                 var figures = em.GetBuffer<SquadFigure>(squad);
                 for (var i = 0; i < figures.Length; i++)
                 {
-                    var model = figures[i].Figure;
+                    var model = figures[i].Model;
                     figureParts[model] = new FigurePart { Root = squad, Index = i, Model = model };
                     if (figures[i].HasOtherModel)
                     {
-                        var other = figures[i].Other.Model.Figure;
+                        var other = figures[i].Other.Model.Root;
                         figureParts[other] = new FigurePart { Root = squad, Index = i, Model = other };
                     }
                 }
