@@ -44,14 +44,15 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
 
     /// <summary>
     /// A corpse of <paramref name="model"/>'s renderers listed on <paramref name="source"/>, a squad or its prefab,
-    /// copied to the corpse's world place in its owner's colours and the figure's look.
+    /// copied to the corpse's world place in its owner's colours, the figure's look and the gear of its
+    /// <paramref name="action"/>.
     /// </summary>
-    public Entity Create(Entity source, Entity model, Corpse corpse, byte owner, in FigureLook look)
+    public Entity Create(Entity source, Entity model, Corpse corpse, byte owner, in FigureLook look, MemberAction action)
     {
         var parts = new NativeList<Entity>(Allocator.Temp);
         foreach (var renderer in entities.GetBuffer<FigureRenderer>(source))
         {
-            if (renderer.Model == model)
+            if (renderer.Model == model && !GearHidden(renderer.Part, action))
             {
                 parts.Add(renderer.Part);
             }
@@ -66,6 +67,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
             entities.SetComponentData(copy, LocalTransform.FromMatrix(corpse.World));
             entities.SetComponentData(copy, new LocalToWorld { Value = corpse.World });
             look.Dress(entities, part, copy);
+            ShowGear(part, copy, action);
             copies.Add(copy);
         }
 
@@ -80,6 +82,22 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
         }
 
         return root;
+    }
+
+    private bool GearHidden(Entity part, MemberAction action) =>
+        entities.HasBuffer<GearMesh>(part) && entities.GetBuffer<GearMesh>(part)[(int)action].Hidden;
+
+    // A copy from the squad's prefab starts at the gear of no action.
+    private void ShowGear(Entity part, Entity copy, MemberAction action)
+    {
+        if (!entities.HasBuffer<GearMesh>(part))
+        {
+            return;
+        }
+
+        var drawn = entities.GetComponentData<MaterialMeshInfo>(copy);
+        drawn.Mesh = entities.GetBuffer<GearMesh>(part)[(int)action].Mesh;
+        entities.SetComponentData(copy, drawn);
     }
 
     // The squad's own figures went with its ghost, so they wait to be copied from its prefab and fall on from where
@@ -120,7 +138,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
             HandedOver = shown.Falling && shown.HandedOver,
             HideAt = shown.Falling ? shown.HideAt : now + waiting.DieHold,
         };
-        var root = Create(waiting.Prefab, model.Figure, corpse, waiting.Owner, shown.Look);
+        var root = Create(waiting.Prefab, model.Figure, corpse, waiting.Owner, shown.Look, shown.Action);
         var direction = new float3(shown.BlastDirection.x, 0f, shown.BlastDirection.y);
         var fall = new PlayingClip { Value = clips.Fall(shown.Posture, death, direction, shown.World).Packed(start) };
         using var group = entities.GetBuffer<LinkedEntityGroup>(root).ToNativeArray(Allocator.Temp);

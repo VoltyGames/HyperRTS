@@ -1,3 +1,4 @@
+using HyperRTS.Simulation.Common.Infantry;
 using Unity.Mathematics;
 
 namespace HyperRTS.Simulation.Buildings;
@@ -11,4 +12,5 @@ public struct BuildingSpec
     public float Power;
     public bool RememberedInFog;
     public bool OpenFootprint;
+    public MemberAction BuildAction;
 }

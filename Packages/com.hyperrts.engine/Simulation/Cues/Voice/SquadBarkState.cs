@@ -38,7 +38,7 @@ public struct SquadBarkState : IComponentData
 
             living++;
             covered += member.Cover != CoverKind.None ? 1 : 0;
-            digging |= member.Action == MemberAction.Dig;
+            digging |= member.Action != MemberAction.None;
         }
 
         var now = new SquadBarkState

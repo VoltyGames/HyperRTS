@@ -45,8 +45,8 @@ public struct SquadFigure : IBufferElementData
     /// <summary>True while the upper body plays its fire clip.</summary>
     public bool Firing;
 
-    /// <summary>True while both halves of the body play the dig clip.</summary>
-    public bool Digging;
+    /// <summary>The action both halves of the body play the clip of, and its gear shows for; None for none.</summary>
+    public MemberAction Action;
 
     /// <summary>True on the frame its weapon fired, which restarts the fire clip.</summary>
     public bool Shot;
@@ -162,9 +162,9 @@ public struct SquadFigure : IBufferElementData
         ClipEdits++;
     }
 
-    /// <summary>Whether the clips played were chosen for another posture, firing or digging than these.</summary>
-    public readonly bool PoseDiffers(Posture posture, bool firing, bool digging) =>
-        Firing != firing || Posture != posture || Digging != digging;
+    /// <summary>Whether the clips played were chosen for another posture, firing or action than these.</summary>
+    public readonly bool PoseDiffers(Posture posture, bool firing, MemberAction action) =>
+        Firing != firing || Posture != posture || Action != action;
 
     /// <summary>Times its own speed that <paramref name="clip"/> plays so its feet keep to the ground at the figure's speed.</summary>
     public readonly float RateFor(in ClipRange clip)

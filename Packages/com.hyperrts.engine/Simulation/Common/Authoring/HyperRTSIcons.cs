@@ -96,6 +96,7 @@ public static class HyperRTSIcons
     public const string SpawnEffectAuthoring = Dir + "SpawnEffectAuthoring.png";
     public const string SquadAuthoring = Dir + "SquadAuthoring.png";
     public const string FigureBodyAuthoring = Dir + "FigureBodyAuthoring.png";
+    public const string FigureGearAuthoring = Dir + "FigureGearAuthoring.png";
     public const string SquadFiguresAuthoring = Dir + "SquadFiguresAuthoring.png";
     public const string StatusEffectAuthoring = Dir + "StatusEffectAuthoring.png";
     public const string StealthAuthoring = Dir + "StealthAuthoring.png";

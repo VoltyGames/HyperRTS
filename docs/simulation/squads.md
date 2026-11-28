@@ -4,7 +4,7 @@
 
 A squad is one unit made of several soldiers. This page covers how they take damage, move, suppress, retreat, get
 replaced and use cover. Weapons are in [weapons](weapons.md) and damage in [combat](combat.md); how members are drawn is in
-[squad figures](../presentation/animation.md#squad-figures).
+[squad figures](../presentation/squad-figures.md).
 
 ## Squads and members
 
@@ -38,6 +38,10 @@ always the sum of its living members'. A dead member keeps its place in the buff
   are. `SquadFootingCheck` asserts both every tick in the squad and Traffic tests.
 - **Crushing.** A squad with a `Crushable` (baked from `UnitAuthoring.crush`) is run over by an enemy vehicle `Crusher` of at least that size, on neither the air nor the naval layer, moving faster than `Crusher.Pace`. `Crusher.Crushes` holds that rule for both `CrushSystem` and steering. `CrushSystem` queues one `DamageEvent` per living member under the hull, aimed with `DamageEvent.Aimed` and credited to the crusher's owner, so deaths and cues follow the normal path. `RightOfWay.IsCrushing` makes the pair ignore each other in steering, hull clearance and the overlap push, so the crusher drives on at speed. Allies are never crushed.
 - **Stats.** A change to the squad's max health rescales the members.
+- **Work.** A squad building a site spreads its members along the site's long side (`SquadWork`), and each member
+  within `DigRange` of its place takes the site's `BuildingAuthoring.buildAction` as its replicated
+  `SquadMember.Action`: `Dig`, `Stack`, `Carry` or `Lay`. Figures play that action's clip and gear, and the HUD and
+  barks treat every action as work.
 - **Weapon teams.** A squad that is `Deployable` is a weapon team ([deploying](weapons.md#deploying)). Members with
   `takesCrewPlace` walk to their `crewOffset` while `Emplaced`, take `crewPosture` and use no cover; the rest keep
   the ring. `designation` and an upgraded weapon's `WeaponStats.designation` show on member cards.

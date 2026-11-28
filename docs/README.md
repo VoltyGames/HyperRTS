@@ -36,7 +36,8 @@ What a player sees and touches, on clients only. [Interaction, input, audio and 
 | Page | Covers |
 | --- | --- |
 | [HUD](presentation/hud.md) | HUD, cursors, unit overlays |
-| [Animation](presentation/animation.md) | Bone and vertex animation, machines, motion rig, squad figures |
+| [Animation](presentation/animation.md) | Bone and vertex animation, machines, motion rig |
+| [Squad figures](presentation/squad-figures.md) | Infantry drawn as bone-animated soldiers: clips, looks, action gear, deaths |
 | [Rendering](presentation/rendering.md) | Team colour, build reveal, visibility, fog of war, flags, shaders |
 | [Destruction](presentation/destruction.md) | Damage stages, falling trees, wrecks, debris, building sections |
 | [Environment](presentation/environment.md) | Atmosphere, wind, water, field fires, ambient life |

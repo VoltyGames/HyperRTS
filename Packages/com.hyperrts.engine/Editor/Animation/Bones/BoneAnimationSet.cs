@@ -59,6 +59,9 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
 
         [Tooltip("Empty for a skinned mesh. Else the socket a plain mesh, such as a weapon, sits at, its origin on the socket's node.")]
         public string socket;
+
+        [Tooltip("Empty for none. Else the socket a plain mesh also bakes at, as <Set>_<Part>_Slung, where it rides while the hands hold action gear, such as a rifle slung on the back.")]
+        public string sling;
     }
 
     [Serializable]
@@ -128,6 +131,8 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
 
     public string MeshPath(Part part) => $"{Folder}/{name}_{part.name}.asset";
 
+    public string SlungMeshPath(Part part) => $"{Folder}/{name}_{part.name}_Slung.asset";
+
     /// <summary>Samples every clip on the rig and writes the generated assets; returns their paths.</summary>
     [ContextMenu("Bake")]
     public List<string> Bake()
@@ -142,7 +147,10 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
 
         Directory.CreateDirectory(Folder);
         using var posed = new BoneRig(rig, skeleton, upperRoot, rootBone, sockets);
-        var meshes = parts.Select(part => MakeMesh(posed, part)).ToList();
+        var slung = parts.Where(part => !string.IsNullOrEmpty(part.sling)).ToList();
+        var paths = parts.Select(MeshPath).Concat(slung.Select(SlungMeshPath)).ToList();
+        var meshes = parts.Select(part => MakeMesh(posed, part, part.socket))
+            .Concat(slung.Select(part => MakeMesh(posed, part, part.sling))).ToList();
         var bones = posed.BoneNames();
         var pose = BoneFrames.Sample(posed, plans);
 
@@ -153,10 +161,10 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
             Write(pose.Texture(bones.Count), TexturePath),
             Write(table, TablePath),
         };
-        for (var i = 0; i < parts.Count; i++)
+        for (var i = 0; i < meshes.Count; i++)
         {
-            meshes[i].name = $"{name}_{parts[i].name}";
-            written.Add(Write(meshes[i], MeshPath(parts[i])));
+            meshes[i].name = Path.GetFileNameWithoutExtension(paths[i]);
+            written.Add(Write(meshes[i], paths[i]));
         }
 
         AssetDatabase.SaveAssets();
@@ -188,14 +196,14 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         EditorUtility.SetDirty(this);
     }
 
-    private Mesh MakeMesh(BoneRig posed, Part part)
+    private Mesh MakeMesh(BoneRig posed, Part part, string socketName)
     {
         var model = part.model != null ? part.model : rig;
         Func<string, Mesh> build = node => posed.Meshes.SkinnedMesh(model, node);
-        if (!string.IsNullOrEmpty(part.socket))
+        if (!string.IsNullOrEmpty(socketName))
         {
-            var socket = sockets.Find(candidate => candidate.name == part.socket)
-                ?? throw new InvalidOperationException($"Bone set '{name}' part '{part.name}' names socket '{part.socket}', which the set lacks.");
+            var socket = sockets.Find(candidate => candidate.name == socketName)
+                ?? throw new InvalidOperationException($"Bone set '{name}' part '{part.name}' names socket '{socketName}', which the set lacks.");
             build = node => posed.Meshes.AttachedMesh(model, node, socket.node);
         }
 
@@ -248,6 +256,12 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         if (empty != null)
         {
             throw new InvalidOperationException($"Bone set '{name}' has a part without a name or nodes.");
+        }
+
+        var loose = parts.Find(part => !string.IsNullOrEmpty(part.sling) && string.IsNullOrEmpty(part.socket));
+        if (loose != null)
+        {
+            throw new InvalidOperationException($"Bone set '{name}' part '{loose.name}' has a sling but no socket: only gear on a socket slings.");
         }
 
         var missing = clips.Find(clip => clip.source == null || string.IsNullOrEmpty(clip.name));

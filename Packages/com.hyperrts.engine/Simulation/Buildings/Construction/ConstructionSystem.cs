@@ -58,6 +58,7 @@ namespace HyperRTS.Simulation.Buildings.Construction
                 DeltaTime = SystemAPI.Time.DeltaTime,
                 Relations = SystemAPI.GetSingleton<OwnerRelations>(),
                 SiteLookup = SystemAPI.GetComponentLookup<ConstructionProgress>(false),
+                SiteWorkLookup = SystemAPI.GetComponentLookup<SiteWork>(true),
                 ProducibleLookup = SystemAPI.GetComponentLookup<Producible>(true),
                 Reach = _reach,
                 OwnerLookup = SystemAPI.GetComponentLookup<Owner>(true),
@@ -86,6 +87,7 @@ namespace HyperRTS.Simulation.Buildings.Construction
             public float DeltaTime;
             public OwnerRelations Relations;
             public ComponentLookup<ConstructionProgress> SiteLookup;
+            [ReadOnly] public ComponentLookup<SiteWork> SiteWorkLookup;
             [ReadOnly] public ComponentLookup<Producible> ProducibleLookup;
             public TargetReach Reach;
             [ReadOnly] public NavGrid Grid;
@@ -127,7 +129,7 @@ namespace HyperRTS.Simulation.Buildings.Construction
                 }
 
                 working.ValueRW = true;
-                Dig(builderEntity, site);
+                SendToWork(builderEntity, site);
                 if (!Advance(site, builder.Rate * Crew(builderEntity)))
                 {
                     return;
@@ -224,8 +226,8 @@ namespace HyperRTS.Simulation.Buildings.Construction
             private int Crew(Entity builder) =>
                 CrewLookup.TryGetBuffer(builder, out var members) ? new SquadRoster(members).CountLiving() : 1;
 
-            /// <summary>Sends a squad's members to dig along the site's long side.</summary>
-            private void Dig(Entity builder, Entity site)
+            /// <summary>Sends a squad's members along the site's long side to do its work.</summary>
+            private void SendToWork(Entity builder, Entity site)
             {
                 if (!WorkLookup.HasComponent(builder) || !ObstacleLookup.TryGetComponent(site, out var obstacle))
                 {
@@ -240,6 +242,7 @@ namespace HyperRTS.Simulation.Buildings.Construction
                     Along = math.normalizesafe(along, new float2(1f, 0f)),
                     Length = obstacle.Size.x,
                     HalfWidth = obstacle.Size.y * 0.5f,
+                    Action = SiteWorkLookup[site].Action,
                     Progress = SiteLookup[site].Value,
                 };
                 WorkLookup.SetComponentEnabled(builder, true);

@@ -18,6 +18,7 @@ internal sealed class OrderStep : StagingStep
     public string attack;
     public float[] attackGround;
     public string ability;
+    public string place;
     public JsonNode command;
     public bool? stop;
     public int? argument;
@@ -28,6 +29,7 @@ internal sealed class OrderStep : StagingStep
     private float2? _point;
     private string _target;
     private int _argument;
+    private string _place;
 
     public override IEnumerable<string> Uses => _target == null ? new[] { units } : [units, _target];
 
@@ -39,6 +41,7 @@ internal sealed class OrderStep : StagingStep
             ("attack", attack != null),
             ("attackGround", attackGround != null),
             ("ability", ability != null),
+            ("place", place != null),
             ("command", command != null),
             ("stop", stop != null));
         RejectExtras(action);
@@ -59,20 +62,29 @@ internal sealed class OrderStep : StagingStep
             case "stop":
                 _type = stop == true ? CommandType.Stop : throw new InvalidOperationException("has 'stop' false; leave the key out instead");
                 return;
+            case "place":
+                _type = CommandType.PlaceBuilding;
+                _place = place;
+                _point = at != null ? Point(at, "at") : throw new InvalidOperationException("has 'place' without 'at'");
+                return;
         }
 
-        // Abilities go by the hash of their name, as the command card sends them.
-        var isAbility = action == "ability";
+        CheckRaw(action == "ability");
+    }
+
+    // Abilities go by the hash of their name, as the command card sends them.
+    private void CheckRaw(bool isAbility)
+    {
         _type = isAbility ? CommandType.UseAbility : ReadCommand();
         _argument = isAbility ? EntityInfo.TypeIdFromName(ability) : argument ?? 0;
         _point = at == null ? null : Point(at, "at");
         _target = target;
     }
 
-    // Only abilities and raw commands take a point, a target or an argument beside their action.
+    // Only abilities and raw commands take a point, a target or an argument beside their action; a placement takes a point.
     private void RejectExtras(string action)
     {
-        var hasExtras = at != null || target != null || argument != null;
+        var hasExtras = action == "place" ? target != null || argument != null : at != null || target != null || argument != null;
         if (hasExtras && action is not ("ability" or "command"))
         {
             throw new InvalidOperationException($"has 'at', 'target' or 'argument', which '{action}' doesn't take");
@@ -86,6 +98,11 @@ internal sealed class OrderStep : StagingStep
 
         var player = run.FindPlayer(run.FindGroup(units).Owner);
         var command = new PlayerCommand { Type = _type, Argument = _argument };
+        if (_place != null)
+        {
+            command.Prefab = SpawnStep.FindPrefab(entityManager, _place);
+        }
+
         if (_point.HasValue)
         {
             command.Position = run.GroundPoint(_point.Value);

@@ -48,7 +48,7 @@ namespace HyperRTS.Presentation.Animation.Figures
 
                 var shots = hasPoses && member.Weapon < poses.Length ? poses[member.Weapon].Shots : (byte)0;
                 var moving = FigureState.Idle;
-                var activity = new FigureActivity(false, false);
+                var activity = new FigureActivity(false, MemberAction.None);
                 if (member.Alive)
                 {
                     activity = Observe(ref figure, member, place.Position, shots, squad, out moving);
@@ -69,7 +69,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             figure.Observe(feet, shots, DeltaTime);
             var firing = figure.Shots.Within(hold);
             moving = squad.Moving(figure.Speed, figure.State, Now - figure.StateSince);
-            return new FigureActivity(firing, IsDigging(member, moving, firing));
+            return new FigureActivity(firing, Working(member, moving, firing));
         }
 
         private void Animate(Entity root, ref SquadFigure figure, FigureState next, in SquadMember member,
@@ -80,10 +80,10 @@ namespace HyperRTS.Presentation.Animation.Figures
                 Show(root, ref figure, next, member, activity, squad);
             }
             else if (next != FigureState.Die && next != FigureState.Hidden
-                && (figure.PoseDiffers(member.Posture, activity.Firing, activity.Digging)
+                && (figure.PoseDiffers(member.Posture, activity.Firing, activity.Action)
                     || activity.Firing && figure.Shot))
             {
-                Pose(ref figure, next, member.Posture, activity.Firing, activity.Digging);
+                Pose(ref figure, next, member.Posture, activity);
             }
 
             if (next is FigureState.Walk or FigureState.Run && figure.Retune(Now))
@@ -123,14 +123,14 @@ namespace HyperRTS.Presentation.Animation.Figures
                 return;
             }
 
-            Pose(ref figure, next, member.Posture, activity.Firing, activity.Digging);
+            Pose(ref figure, next, member.Posture, activity);
         }
 
-        // A standing member at its place on a site digs unless it is firing.
-        private static bool IsDigging(in SquadMember member, FigureState moving, bool firing)
+        // A standing member at its place on a site works unless it is firing.
+        private static MemberAction Working(in SquadMember member, FigureState moving, bool firing)
         {
             var standing = member.Posture == Posture.Stand && moving == FigureState.Idle;
-            return standing && !firing && member.Action == MemberAction.Dig;
+            return standing && !firing ? member.Action : MemberAction.None;
         }
 
         private ClipRange DieClip(in SquadFigure figure, in SquadMember member)
@@ -141,15 +141,16 @@ namespace HyperRTS.Presentation.Animation.Figures
         }
 
         // The legs follow motion and posture; the upper body fires over them or keeps their clip, in step with them.
-        private void Pose(ref SquadFigure figure, FigureState moving, Posture posture, bool firing,
-            bool digging)
+        private void Pose(ref SquadFigure figure, FigureState moving, Posture posture, in FigureActivity activity)
         {
+            var firing = activity.Firing;
+            var working = activity.Action != MemberAction.None;
             figure.Posture = posture;
             figure.Firing = firing;
-            figure.Digging = digging;
+            figure.Action = activity.Action;
             ref var clips = ref figure.Clips.Value;
-            var lower = digging ? clips.Action(MemberAction.Dig) : clips.Lower(posture, moving);
-            var upper = digging ? clips.Action(MemberAction.Dig) : clips.Upper(posture, moving, firing);
+            var lower = working ? clips.Action(activity.Action) : clips.Lower(posture, moving);
+            var upper = working ? clips.Action(activity.Action) : clips.Upper(posture, moving, firing);
             var lowerChanged = !figure.Lower.SameAs(lower);
             if (lowerChanged)
             {

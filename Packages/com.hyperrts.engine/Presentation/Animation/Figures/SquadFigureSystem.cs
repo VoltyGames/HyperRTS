@@ -61,8 +61,16 @@ namespace HyperRTS.Presentation.Animation.Figures
                 Uppers = SystemAPI.GetComponentTypeHandle<UpperClip>(),
                 LowerFades = SystemAPI.GetComponentTypeHandle<LowerFade>(),
                 UpperFades = SystemAPI.GetComponentTypeHandle<UpperFade>(),
-            }.ScheduleParallel(_parts, squads);
-            state.Dependency = JobHandle.CombineDependencies(hide, parts);
+                Gear = new FigureGearChunk
+                {
+                    Meshes = SystemAPI.GetBufferTypeHandle<GearMesh>(true),
+                    Shown = SystemAPI.GetComponentTypeHandle<GearShown>(),
+                    Drawn = SystemAPI.GetComponentTypeHandle<MaterialMeshInfo>(),
+                    Hidden = SystemAPI.GetComponentTypeHandle<HiddenBy>(),
+                },
+            }.ScheduleParallel(_parts, hide);
+            // After the hides, which write the same parts' meshes and reasons.
+            state.Dependency = parts;
         }
     }
 }

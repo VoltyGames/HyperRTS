@@ -7,7 +7,7 @@ namespace HyperRTS.Editor.Validation.Rules.Units;
 
 /// <summary>
 /// A squad has a figure for each of its members, each figure shows at most one other model (an upgraded one or an
-/// emplaced one, not both), and every figure body lists meshes it can draw.
+/// emplaced one, not both), and every figure body and gear renderer lists meshes it can draw.
 /// </summary>
 public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
 {
@@ -27,13 +27,13 @@ public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
                 issues.Error(squad, $"{squad.name} figure {i} has both an upgraded and an emplaced figure; keep one.");
             }
 
-            CheckBodies(squad, figure.root, issues);
-            CheckBodies(squad, figure.upgradedRoot, issues);
-            CheckBodies(squad, figure.emplacedRoot, issues);
+            CheckMeshLists(squad, figure.root, issues);
+            CheckMeshLists(squad, figure.upgradedRoot, issues);
+            CheckMeshLists(squad, figure.emplacedRoot, issues);
         }
     }
 
-    private static void CheckBodies(SquadFiguresAuthoring squad, Transform model, ValidationIssues issues)
+    private static void CheckMeshLists(SquadFiguresAuthoring squad, Transform model, ValidationIssues issues)
     {
         if (model == null)
         {
@@ -46,6 +46,15 @@ public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
             if (problem != null)
             {
                 issues.Error(squad, $"{squad.name} figure body '{body.Figure}' {problem}.");
+            }
+        }
+
+        foreach (var gear in model.GetComponentsInChildren<FigureGearAuthoring>(true))
+        {
+            var problem = gear.Problem();
+            if (problem != null)
+            {
+                issues.Error(squad, $"{squad.name} figure gear '{gear.Figure}' {problem}.");
             }
         }
     }

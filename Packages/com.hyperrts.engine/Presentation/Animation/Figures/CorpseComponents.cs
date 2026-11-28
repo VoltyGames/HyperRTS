@@ -115,6 +115,9 @@ public struct ShownFigure : ICleanupBufferElementData
     public bool ShowsOther;
     public FigureLook Look;
 
+    /// <summary>The action whose gear it shows.</summary>
+    public MemberAction Action;
+
     public static ShownFigure Create(in SquadFigure figure, in SquadMember member, in float4x4 world)
     {
         var falling = figure.State == FigureState.Die;
@@ -131,6 +134,7 @@ public struct ShownFigure : ICleanupBufferElementData
             HandedOver = figure.HandedOver,
             ShowsOther = figure.ShowsOther,
             Look = figure.Look,
+            Action = figure.Action,
         };
     }
 }

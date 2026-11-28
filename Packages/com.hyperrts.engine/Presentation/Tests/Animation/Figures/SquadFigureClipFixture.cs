@@ -77,7 +77,10 @@ public abstract class SquadFigureClipFixture
         set.walk = Postures("Walk", "CrouchWalk", "ProneCrawl");
         set.run = Postures("Run", "CrouchWalk", "ProneCrawl");
         set.fire = Postures("Fire", "CrouchFire", "ProneFire");
-        set.actions.Add(new ActionClip { action = MemberAction.Dig, clip = "Dig" });
+        foreach (var action in new[] { MemberAction.Dig, MemberAction.Stack, MemberAction.Carry, MemberAction.Lay })
+        {
+            set.actions.Add(new ActionClip { action = action, clip = "Dig" });
+        }
         set.shotDeath = Postures("Die", "CrouchDie", "ProneDie");
         set.blastFrontDeath = Postures("DieBlast_Front", "CrouchDie", "ProneDie");
         set.blastBackDeath = Postures("DieBlast_Back", "CrouchDie", "ProneDie");

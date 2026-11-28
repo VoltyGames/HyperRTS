@@ -48,7 +48,7 @@ public sealed class SquadMemberCard
             return "squad.dead";
         }
 
-        if (member.Action == MemberAction.Dig)
+        if (member.Action != MemberAction.None)
         {
             return "squad.digging";
         }

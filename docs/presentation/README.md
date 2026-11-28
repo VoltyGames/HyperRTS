@@ -69,7 +69,8 @@ handles Escape itself sets `FrontEndOwnsCancel` and calls `MatchView.CancelInter
 | Page | Covers |
 | --- | --- |
 | [HUD and overlays](hud.md) | HUD panels, command card, cursors, ground markers and health bars |
-| [Animation](animation.md) | Bone and vertex animation, machines, motion rig, squad figures |
+| [Animation](animation.md) | Bone and vertex animation, machines, motion rig |
+| [Squad figures](squad-figures.md) | Infantry drawn as bone-animated soldiers: clips, looks, action gear, deaths |
 | [Rendering](rendering.md) | Team colour, visibility, fog of war, shader conventions |
 | [Destruction](destruction.md) | Damage stages, falling trees, wrecks, debris, building sections |
 | [Environment](environment.md) | Atmosphere, fog, wind, water, field fires, ambient life |
@@ -84,7 +85,7 @@ Unity Physics moves things that are only looked at, never gameplay, in `Presenta
 physics world 1 (`PhysicsGroup.WorldIndex`) in presented worlds; a body joins it with that `PhysicsWorldIndex` and
 `PhysicsGroup.BodyFilter`. `PhysicsStartSystem` steps the main physics world once, which a custom group needs, then
 switches it off, and on a `-nographics` client switches `PhysicsGroup` off too. Its only dynamic bodies are the
-ragdolls of dying squad figures (see [squad figures](animation.md#deaths-and-ragdolls)).
+ragdolls of dying squad figures (see [squad figures](squad-figures.md#deaths-and-ragdolls)).
 
 What they land on carries `PhysicsGroup.GroundFilter`, which meets bodies only:
 

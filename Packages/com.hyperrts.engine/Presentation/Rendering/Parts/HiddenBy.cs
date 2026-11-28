@@ -7,7 +7,7 @@ namespace HyperRTS.Presentation.Rendering.Parts;
 
 /// <summary>Why a mesh isn't drawn; a mesh draws only while it has no reason.</summary>
 [Flags]
-public enum HideReason : byte
+public enum HideReason : ushort
 {
     Fog = 1 << 0,
     Inside = 1 << 1,
@@ -29,6 +29,9 @@ public enum HideReason : byte
 
     /// <summary>A garrison part whose passengers aren't aboard.</summary>
     Garrison = 1 << 7,
+
+    /// <summary>A figure's gear for an action it isn't doing.</summary>
+    Gear = 1 << 8,
 }
 
 /// <summary>

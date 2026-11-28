@@ -104,6 +104,7 @@ public static class SpawnTestKit
                 Complete = settings.Complete,
                 Power = settings.Power,
                 RememberedInFog = true,
+                BuildAction = settings.BuildAction,
             });
             return building;
         }

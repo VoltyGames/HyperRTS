@@ -125,7 +125,8 @@ internal sealed class SpawnStep : StagingStep
         throw new InvalidOperationException($"has no ground material '{ground}'; known: {string.Join(", ", Enum.GetNames(typeof(SurfaceMaterial)))}");
     }
 
-    private static Entity FindPrefab(EntityManager entityManager, string name)
+    /// <summary>The spawnable prefab whose display name is <paramref name="name"/>; fails naming near matches.</summary>
+    public static Entity FindPrefab(EntityManager entityManager, string name)
     {
         var names = new Dictionary<string, Entity>(StringComparer.OrdinalIgnoreCase);
         foreach (var prefab in SpawnCheat.Prefabs(entityManager))

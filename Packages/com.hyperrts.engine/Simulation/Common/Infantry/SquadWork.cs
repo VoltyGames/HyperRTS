@@ -9,16 +9,25 @@ public enum MemberAction : byte
 {
     None,
     Dig,
+
+    /// <summary>Stacks filled bags or blocks into a wall.</summary>
+    Stack,
+
+    /// <summary>Carries a load to where it is needed.</summary>
+    Carry,
+
+    /// <summary>Lays a line out along the ground, such as wire.</summary>
+    Lay,
 }
 
 /// <summary>
-/// Enabled while a squad raises a building in reach of it: the members spread along the site's long side and dig.
-/// The construction system writes it each frame and the member system reads it.
+/// Enabled while a squad raises a building in reach of it: the members spread along the site's long side and do the
+/// building's work there. The construction system writes it each frame and the member system reads it.
 /// </summary>
 [GhostEnabledBit]
 public struct SquadWork : IComponentData, IEnableableComponent
 {
-    /// <summary>Metres from the footprint's edge to a digging member.</summary>
+    /// <summary>Metres from the footprint's edge to a working member.</summary>
     public const float Standoff = 0.9f;
 
     /// <summary>Share of the site's length the crew spreads over.</summary>
@@ -32,6 +41,9 @@ public struct SquadWork : IComponentData, IEnableableComponent
 
     /// <summary>Half the site's width.</summary>
     [GhostField(SendData = false)] public float HalfWidth;
+
+    /// <summary>What a member does once at its place on the site.</summary>
+    [GhostField(SendData = false)] public MemberAction Action;
 
     /// <summary>0 to 1: how far the site is built, sent so the HUD can show it.</summary>
     [GhostField(Quantization = 100)] public float Progress;

@@ -8,7 +8,8 @@ namespace HyperRTS.Presentation.Animation.Figures;
 
 /// <summary>
 /// Each part takes its figure's clip change itself, so the clip components are written only in chunks with a part
-/// whose figure changed and every write stays on the part's own entity.
+/// whose figure changed and every write stays on the part's own entity. An action change comes with a clip change,
+/// so the gear follows it here.
 /// </summary>
 [BurstCompile]
 internal struct SquadFigureClipJob : IJobChunk
@@ -20,6 +21,7 @@ internal struct SquadFigureClipJob : IJobChunk
     public ComponentTypeHandle<UpperClip> Uppers;
     public ComponentTypeHandle<LowerFade> LowerFades;
     public ComponentTypeHandle<UpperFade> UpperFades;
+    public FigureGearChunk Gear;
 
     public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
     {
@@ -57,6 +59,7 @@ internal struct SquadFigureClipJob : IJobChunk
             uppers[i] = upper;
             lowerFades[i] = lowerFade;
             upperFades[i] = upperFade;
+            Gear.Show(chunk, i, figure.Action);
         }
     }
 

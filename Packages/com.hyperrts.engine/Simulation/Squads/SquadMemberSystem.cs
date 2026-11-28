@@ -142,6 +142,7 @@ namespace HyperRTS.Simulation.Squads
                 var crewing = Deployable.IsEmplaced(Deployables, entity);
                 var living = new SquadRoster(members).CountFreeLiving(crewing);
                 var working = WorkLookup.HasEnabled(entity);
+                var action = working ? WorkLookup[entity].Action : MemberAction.None;
                 var reach = speed * Rules.CatchUp * DeltaTime;
                 var rank = 0;
                 for (var i = 0; i < members.Length; i++)
@@ -170,7 +171,7 @@ namespace HyperRTS.Simulation.Squads
                     member.Offset = length <= reach ? member.Slot : member.Offset + gap / length * reach;
                     // A straight walk between two clear places can still cross a wall corner or a passing hull.
                     member.Offset = placed ? ground.Place(member.Offset) : member.Offset;
-                    member.Action = working && length <= Rules.DigRange ? MemberAction.Dig : MemberAction.None;
+                    member.Action = working && length <= Rules.DigRange ? action : MemberAction.None;
                     members[i] = member;
                     rank += crewed ? 0 : 1;
                 }

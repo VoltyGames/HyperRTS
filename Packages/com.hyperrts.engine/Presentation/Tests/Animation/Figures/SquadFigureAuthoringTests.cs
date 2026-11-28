@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 namespace HyperRTS.Presentation.Tests.Animation.Figures;
 
-/// <summary>Resolving each figure's clips from its set and its own table when the squad is baked, and checking its body.</summary>
+/// <summary>Resolving each figure's clips from its set and its own table when the squad is baked, and checking its body and gear.</summary>
 public class SquadFigureAuthoringTests
 {
     private GameObject _root;
@@ -76,7 +76,7 @@ public class SquadFigureAuthoringTests
     }
 
     [Test]
-    public void Check_FailsOnABodyWithNoMeshesNamingItsFigure()
+    public void Check_FailsOnABodyOrGearWithoutMeshesNamingItsFigure()
     {
         var figure = AddFigure(0);
         var body = figure.Find("Body").gameObject.AddComponent<FigureBodyAuthoring>();
@@ -84,6 +84,12 @@ public class SquadFigureAuthoringTests
         var failure = Assert.Throws<InvalidOperationException>(body.Check);
         StringAssert.Contains("Figure 0/Body", failure.Message);
         StringAssert.Contains("no meshes", failure.Message);
+
+        var gear = figure.Find("Weapon").gameObject.AddComponent<FigureGearAuthoring>();
+        gear.gear.Add(new ActionMesh { action = MemberAction.Lay });
+        failure = Assert.Throws<InvalidOperationException>(gear.Check);
+        StringAssert.Contains("Figure 0/Weapon", failure.Message);
+        StringAssert.Contains("no mesh for action Lay", failure.Message);
     }
 
     // A figure with a body and a weapon sharing one table.

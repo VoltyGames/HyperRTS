@@ -1,5 +1,6 @@
 using HyperRTS.Simulation.Buildings.Placement;
 using HyperRTS.Simulation.Common.Authoring;
+using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.GameEntities;
 using HyperRTS.Simulation.Navigation.Agents;
 using HyperRTS.Simulation.Navigation.Areas;
@@ -41,6 +42,9 @@ public class BuildingAuthoring : GameEntityAuthoring
     [Tooltip("Placed by dragging a line of segments, for walls. Footprint X is each segment's length.")]
     public bool placedInLines;
 
+    [Tooltip("What a squad's members do at the site while they build it, which picks their clip and gear.")]
+    public MemberAction buildAction = MemberAction.Dig;
+
     [Header("Worn ground")]
     [Tooltip("Metres of trodden mud round the footprint, laid in ragged overlapping patches once the building is built and seen, for the rest of the match; 0 for none. Trenches never get it.")]
     [Min(0f)]
@@ -68,6 +72,7 @@ public class BuildingAuthoring : GameEntityAuthoring
                 Power = authoring.power,
                 RememberedInFog = authoring.rememberedInFog,
                 OpenFootprint = authoring.openFootprint,
+                BuildAction = authoring.buildAction,
             });
             if (authoring.placementSurface != PlacementSurface.Land)
             {

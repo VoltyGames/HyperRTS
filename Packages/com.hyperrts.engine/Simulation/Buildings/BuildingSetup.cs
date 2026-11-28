@@ -22,6 +22,7 @@ public static class BuildingSetup
 
         NavSetup.AddObstacle(writer, spec.Footprint, spec.OpenFootprint);
         writer.Add(new ConstructionProgress { Value = spec.Complete ? 1f : 0f });
+        writer.Add(new SiteWork { Action = spec.BuildAction });
         writer.SetEnabled<ConstructionProgress>(!spec.Complete);
         writer.Add(new Offline { Reasons = spec.Complete ? OfflineReason.None : OfflineReason.UnderConstruction });
         writer.SetEnabled<Offline>(!spec.Complete);

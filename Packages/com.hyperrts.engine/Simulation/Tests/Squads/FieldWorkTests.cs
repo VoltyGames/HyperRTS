@@ -12,8 +12,8 @@ using Unity.Mathematics;
 namespace HyperRTS.Simulation.Tests.Squads;
 
 /// <summary>
-/// Squads building a field work: progress for each living member, members spread along the site and dig, and the
-/// site's cover spots count only once it is built.
+/// Squads building a field work: progress for each living member, members spread along the site and do its kind of
+/// work, and the site's cover spots count only once it is built.
 /// </summary>
 public class FieldWorkTests : SquadFixture
 {
@@ -27,8 +27,9 @@ public class FieldWorkTests : SquadFixture
         return World.MakeBuilder(squad);
     }
 
-    private Entity Site(float3 position) =>
-        World.SpawnBuilding(1, position, Footprint, new TestBuilding { Complete = false, BuildTime = BuildTime });
+    private Entity Site(float3 position, MemberAction work = MemberAction.Dig) =>
+        World.SpawnBuilding(1, position, Footprint,
+            new TestBuilding { Complete = false, BuildTime = BuildTime, BuildAction = work });
 
     private Entity Dig(Entity squad, Entity site)
     {
@@ -65,11 +66,12 @@ public class FieldWorkTests : SquadFixture
         Assert.IsFalse(World.IsEnabled<BuildWork>(squad));
     }
 
-    [Test]
-    public void Members_SpreadAlongOneSideOfTheSite_AndDig()
+    [TestCase(MemberAction.Dig)]
+    [TestCase(MemberAction.Lay)]
+    public void Members_SpreadAlongOneSideOfTheSite_AndDoItsWork(MemberAction work)
     {
         var squad = Squad(float3.zero, 4);
-        var site = Dig(squad, Site(new float3(10f, 0f, 0f)));
+        var site = Dig(squad, Site(new float3(10f, 0f, 0f), work));
 
         World.Run(6f);
 
@@ -79,7 +81,7 @@ public class FieldWorkTests : SquadFixture
         {
             var at = member.Position(place);
             xs.Add(at.x);
-            Assert.AreEqual(MemberAction.Dig, member.Action);
+            Assert.AreEqual(work, member.Action);
             Assert.AreEqual(Posture.Stand, member.Posture);
             // The far members stand clamped to the squad's reach, so only the side is exact.
             Assert.That(at.z - World.GetPosition(site).z, Is.InRange(0.8f, SquadWork.Standoff + Footprint.y * 0.5f + 0.05f));

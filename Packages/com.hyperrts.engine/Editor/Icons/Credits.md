@@ -60,7 +60,7 @@ The SVGs in `Components/Source/` are glyphs from [game-icons.net](https://game-i
 [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/) (CC BY 3.0). Icons made by Lorc,
 Delapouite, Skoll, Sbed, HeavenlyDog, Caro Asercion and DarkZaitzev. The black background square is removed so only
 the white glyph remains; the **Component icons** generator draws each glyph on its module's coloured tile. Each
-file is named after the component it marks. `FigureBodyAuthoring.svg` is drawn for the engine, not taken from the set.
+file is named after the component it marks. `FigureBodyAuthoring.svg` and `FigureGearAuthoring.svg` are drawn for the engine, not taken from the set.
 
 | Component | Glyph | Author |
 | --- | --- | --- |
