@@ -6,6 +6,7 @@ using HyperRTS.Simulation.Combat.Damage;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Common.Buildings;
 using HyperRTS.Simulation.Common.Combat;
+using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.Common.Players;
 using HyperRTS.Simulation.Destruction;
 using HyperRTS.Simulation.Production;
@@ -112,9 +113,12 @@ internal static class MatchCheats
     public static void Repair(EntityManager entityManager, NativeArray<Entity> units) =>
         Hit(entityManager, units, unit => -entityManager.GetComponentData<Health>(unit).Max);
 
-    /// <summary>Kills <paramref name="units"/> through the damage system, so deaths play out as in a fight.</summary>
+    /// <summary>
+    /// Kills <paramref name="units"/> through the damage system, so deaths play out as in a fight. A squad takes one
+    /// hit per member, since a hit lands on one member only.
+    /// </summary>
     public static void Destroy(EntityManager entityManager, NativeArray<Entity> units) =>
-        Damage(entityManager, units, LethalDamage);
+        Hit(entityManager, units, _ => LethalDamage, perMember: true);
 
     /// <summary>Ends every ability cooldown of <paramref name="units"/>, a charging strategic asset's too.</summary>
     public static void ReadyAbilities(EntityManager entityManager, NativeArray<Entity> units)
@@ -141,7 +145,8 @@ internal static class MatchCheats
     public static void Damage(EntityManager entityManager, NativeArray<Entity> units, float amount) =>
         Hit(entityManager, units, _ => amount);
 
-    private static void Hit(EntityManager entityManager, NativeArray<Entity> units, Func<Entity, float> amount)
+    private static void Hit(EntityManager entityManager, NativeArray<Entity> units, Func<Entity, float> amount,
+        bool perMember = false)
     {
         using var queue = entityManager.CreateEntityQuery(typeof(DamageQueue));
         if (!queue.TryGetSingletonEntity<DamageQueue>(out var events))
@@ -154,7 +159,14 @@ internal static class MatchCheats
         {
             var position = entityManager.GetComponentData<LocalTransform>(unit).Position;
             var hit = DamageEvent.Direct(unit, position, Entity.Null, Owner.Neutral, amount(unit));
-            hits.Add(entityManager.HasBuffer<Section>(unit) ? hit.ReachingAllSections() : hit);
+            hit = entityManager.HasBuffer<Section>(unit) ? hit.ReachingAllSections() : hit;
+            var times = perMember && entityManager.HasBuffer<SquadMember>(unit)
+                ? entityManager.GetBuffer<SquadMember>(unit, true).Length
+                : 1;
+            for (var i = 0; i < times; i++)
+            {
+                hits.Add(hit);
+            }
         }
     }
 }

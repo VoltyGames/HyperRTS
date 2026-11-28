@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Common.Combat;
+using HyperRTS.Simulation.Common.Infantry;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -21,6 +22,32 @@ internal sealed class StagingGroup(string name, byte owner, List<Entity> units)
     public IReadOnlyList<Entity> Members => _units;
 
     public List<Entity> Alive(EntityManager entityManager) => _units.FindAll(unit => IsAlive(entityManager, unit));
+
+    /// <summary>The group's count with nothing left alive, for a run whose world is gone.</summary>
+    public StagingReport.Group Count() => new() { name = Name, total = Total };
+
+    /// <summary>How many of the units live, and how many members their squads have left of their places.</summary>
+    public StagingReport.Group Count(EntityManager entityManager)
+    {
+        var count = Count();
+        foreach (var unit in _units)
+        {
+            if (!IsAlive(entityManager, unit))
+            {
+                continue;
+            }
+
+            count.alive++;
+            if (entityManager.HasBuffer<SquadMember>(unit))
+            {
+                var roster = entityManager.GetBuffer<SquadMember>(unit, true);
+                count.living += new SquadRoster(roster).CountLiving();
+                count.members += roster.Length;
+            }
+        }
+
+        return count;
+    }
 
     /// <summary>The middle of the live units on the ground plane; false when none is left.</summary>
     public bool TryGetCentre(EntityManager entityManager, out float2 centre)

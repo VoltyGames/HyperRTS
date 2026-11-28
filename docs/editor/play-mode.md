@@ -95,10 +95,10 @@ reopens the scene that was open before. It returns at once; poll `play stage_sta
 when the match is not live after 120 s, when the run still goes after an hour, or with "Play ended early" when Play
 quits by itself. A contact sheet that fails is noted in the report's `ended` line and the report is still written.
 
-`Logs/Stagings/<name>/`, named after the file without its extension, is cleared at the start of a run and then holds `report.json`, the shots, one folder per
+`Logs/Stagings/<name>/` (the file's name without its extension) is cleared at the start of a run and then holds `report.json`, the shots, one folder per
 frames burst, the sample TSVs and `sheet.png`, a contact sheet of all shots and up to six evenly spaced frames of each
 burst, three or four tiles across and unlabelled; the report lists its tiles in order. The report gives each step's
-outcome, how many units of each group are alive, every console error (message and first stack line, with counts), the
+outcome, each group's live units and squad members, every console error (message and first stack line, with counts), the
 camera's largest move and turn from its first sample, and how the run ended. A step that fails is recorded and the
 run goes on, except a `spawn`, whose failure ends the run with its message (a wrong prefab name lists the near matches).
 
@@ -132,7 +132,7 @@ the file, naming its path. Steps run by `at`, and in file order at the same time
 | `frames` | `name`, `seconds`, `fps` | A burst through `FrameCapture` into `<name>/`; the Recorder fixes the time step, so game time runs at `fps` during it |
 | `clip` | `name`, `seconds`, `fps` | A ProRes 422 HQ `<name>.mov` with the game's sound through `FrameCapture`, timed like a burst: a master to cut and encode for sharing, since the Recorder's own H.264 is soft. The Recorder renders the sound beside each frame, so it stays in step however slowly frames come |
 | `sample` | `what` (`camera` or a group), `seconds` | Writes `<what>.tsv`, a row per rendered frame: camera pose, or each unit's position and health. A squad adds `<what>_figures.tsv`, a row per figure: motion, posture, speed and clip rows |
-| `destroy` | a group | Kills it through the damage system |
+| `destroy` | a group | Kills it through the damage system, squads whole |
 | `damage` | `units`, `amount` | Damages it through the damage system |
 | `ready` | a group | Ends its ability cooldowns, so a power that charges for minutes, such as a strategic asset, fires at once |
 | `speed` | a number | Game speed of a single-player match |

@@ -73,6 +73,12 @@ public sealed class StagingReport
         public string name;
         public int alive;
         public int total;
+
+        /// <summary>Living members of the group's live squads; 0 with <see cref="members"/> when it holds no squad.</summary>
+        public int living;
+
+        /// <summary>Members the group's live squads have places for.</summary>
+        public int members;
     }
 
     [Serializable]

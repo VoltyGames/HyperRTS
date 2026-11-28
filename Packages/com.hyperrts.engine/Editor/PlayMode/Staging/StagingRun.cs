@@ -155,8 +155,7 @@ internal sealed class StagingRun
         var worldKept = PlayWorld.TryGetAuthoritative(out var entityManager);
         foreach (var group in _groups.Values)
         {
-            var alive = worldKept ? group.Alive(entityManager).Count : 0;
-            Report.groups.Add(new StagingReport.Group { name = group.Name, alive = alive, total = group.Total });
+            Report.groups.Add(worldKept ? group.Count(entityManager) : group.Count());
         }
 
         Report.consoleErrors.AddRange(_console.Issues);
