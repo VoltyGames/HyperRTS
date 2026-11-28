@@ -35,7 +35,10 @@ namespace HyperRTS.Presentation.Animation.Figures
             {
                 var source = em.GetComponentData<GearMeshSource>(entity);
                 var meshes = em.GetBuffer<GearMesh>(source.Part);
-                meshes[(int)source.Action] = new GearMesh { Mesh = em.GetComponentData<MaterialMeshInfo>(entity).Mesh };
+                meshes[(int)source.Action] = new GearMesh
+                {
+                    Mesh = em.GetComponentData<MaterialMeshInfo>(entity).Mesh, Bone = source.Bone, Bounds = source.Bounds,
+                };
             }
 
             using var parts = _parts.ToEntityArray(Allocator.Temp);

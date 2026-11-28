@@ -1,6 +1,7 @@
 using HyperRTS.Presentation.Rendering.Parts;
 using HyperRTS.Simulation.Common.Infantry;
 using Unity.Entities;
+using Unity.Mathematics;
 using Unity.Rendering;
 
 namespace HyperRTS.Presentation.Animation.Figures;
@@ -14,6 +15,12 @@ public struct GearMesh : IBufferElementData
 
     /// <summary>Draws nothing for this action.</summary>
     public bool Hidden;
+
+    /// <summary>The bone that carries most of the mesh, whose skin puts it in the hand.</summary>
+    public int Bone;
+
+    /// <summary>The mesh's bounds in its bind pose, which a dropped copy draws with.</summary>
+    public AABB Bounds;
 
     /// <summary>Sets a part to draw this entry; the caller turns its mesh on while nothing else hides it.</summary>
     public readonly void Draw(ref MaterialMeshInfo drawn, ref HiddenBy hidden)
@@ -39,4 +46,6 @@ public struct GearMeshSource : IComponentData
 {
     public Entity Part;
     public MemberAction Action;
+    public int Bone;
+    public AABB Bounds;
 }

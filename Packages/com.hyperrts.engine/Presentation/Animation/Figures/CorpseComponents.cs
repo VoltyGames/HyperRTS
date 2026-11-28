@@ -46,6 +46,14 @@ public struct Corpse : IComponentData
 
     /// <summary>Metres the figure reaches from a body, padding the bodies into the copies' render bounds.</summary>
     public float Reach;
+
+    /// <summary>The copy drawing the weapon the figure holds, which leaves its hand when the ragdoll starts; null for none.</summary>
+    public Entity Weapon;
+
+    /// <summary>What the weapon copy draws, and the seed its fall draws from.</summary>
+    public GearMesh WeaponGear;
+
+    public uint WeaponSeed;
 }
 
 /// <summary>A ragdoll body of a <see cref="Corpse"/>, in the order of its ragdoll's bodies.</summary>

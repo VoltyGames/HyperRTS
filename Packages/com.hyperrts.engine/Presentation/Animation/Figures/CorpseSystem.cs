@@ -35,6 +35,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         private RenderSwitch _switch;
         private CorpseBodies _bodies;
         private CorpseCopies _copies;
+        private WeaponDrops _weapons;
         private CorpseDeathCues _deaths;
         private FallenFigures _fallen;
         private EntityQuery _newSquads;
@@ -49,6 +50,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             _switch = new RenderSwitch(ref CheckedStateRef);
             _bodies = new CorpseBodies(EntityManager);
             _copies = new CorpseCopies(EntityManager, _budget);
+            _weapons = new WeaponDrops(EntityManager);
             _deaths = new CorpseDeathCues(ref CheckedStateRef, EntityManager);
             _fallen = new FallenFigures(EntityManager);
             _newSquads = SystemAPI.QueryBuilder().WithAll<SquadFigures, EntityInfo, SpawnNumber, Owner>().WithNone<SquadEnd>().Build();
@@ -178,7 +180,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                 };
                 var owner = EntityManager.GetComponentData<Owner>(handover.Squad).Value;
                 var root = _copies.Create(handover.Squad, figure.Figure, corpse, owner, figure.Look, figure.Action);
-                _bodies.StartRagdoll(root, slot, _slots, _now);
+                StartRagdoll(root, slot);
                 _switch.Update(ref CheckedStateRef);
                 _switch.SetBranch(handover.Squad, figure.Figure, HideReason.Figure, true);
                 figure.State = FigureState.Hidden;
@@ -231,8 +233,14 @@ namespace HyperRTS.Presentation.Animation.Figures
             if (_budget.Left > 0 && TryTakeSlot(ref corpse.Clips.Value.Ragdoll, corpse.World.c3.xyz, out var slot))
             {
                 _budget.Left--;
-                _bodies.StartRagdoll(root, slot, _slots, _now);
+                StartRagdoll(root, slot);
             }
+        }
+
+        private void StartRagdoll(Entity root, int slot)
+        {
+            _bodies.StartRagdoll(root, slot, _slots, _now);
+            _weapons.Drop(root, _slots, _now);
         }
 
         private bool Settled(Entity root, in Corpse corpse)

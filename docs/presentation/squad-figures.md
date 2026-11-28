@@ -80,6 +80,14 @@ that kills hundreds spreads its cost over frames.
   on `boneBodies`) and keeps the copies' render bounds round the bodies. Once every body is under `restSpeed` for
   `restTime`, or after `settleTime`, the bodies go and the slot keeps the last pose. The corpse and its slot go as a
   fallen figure does.
+- The weapon leaves the hand with the ragdoll. The corpse's weapon is the copy of the gear part that draws in the
+  hand while the figure does no action, whose `GearMesh` entry for the death action names its main bone and bind
+  bounds (read from the mesh at bake). At the handover `WeaponDrops` gives that copy one shared pose slot of identity
+  skins, so it draws as modelled, and a `FallingWeapon` moves it as one rigid piece (`FallingWeaponSystem`, no
+  physics): from the carrying bone's pose, a short toss to one side and a spin under gravity, to the corpse's ground
+  height, lying turned only about the vertical. It then stays still. Its toss, spin and heading come from
+  `FigureLook.Seed`, so every client agrees. It hides, fades and goes with its corpse, and a figure with no weapon,
+  one hidden by its action, or no ragdoll drops nothing.
 - The client never sees the last member die: the ghost goes the tick it does, often with every member in one blast. Each
   squad keeps a cleanup `SquadEnd` and a `ShownFigure` per figure (place, posture, fall). Every squad's death plays a
   death cue, sound or not (`CueWriter`), so when the ghost goes and a seen death cue naming its `SpawnNumber` (kept on

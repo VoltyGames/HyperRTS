@@ -114,7 +114,10 @@ public class FigureGearAuthoring : AuthoringBehaviour
                 var source = CreateAdditionalEntity(TransformUsageFlags.None, true);
                 AddComponent(source, new RenderMeshUnmanaged(entry.mesh, renderer.sharedMaterial));
                 AddComponent(source, new MaterialMeshInfo());
-                AddComponent(source, new GearMeshSource { Part = part, Action = entry.action });
+                AddComponent(source, new GearMeshSource
+                {
+                    Part = part, Action = entry.action, Bone = entry.MainBone(), Bounds = entry.Bounds(),
+                });
             }
         }
     }

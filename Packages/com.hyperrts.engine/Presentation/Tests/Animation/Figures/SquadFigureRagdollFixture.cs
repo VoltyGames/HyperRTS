@@ -57,6 +57,7 @@ public abstract class SquadFigureRagdollFixture : SquadFigureFixture
         _made.Add(camera);
         _later.Add(_kit.World.CreateSystem<CorpseSystem>());
         _later.Add(_kit.World.CreateSystem<CorpsePoseSystem>());
+        _later.Add(_kit.World.CreateSystem<FallingWeaponSystem>());
         _later.Add(_kit.World.CreateSystem<PoseSlotSystem>());
     }
 

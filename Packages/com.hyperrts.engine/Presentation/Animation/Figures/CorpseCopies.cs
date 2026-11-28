@@ -73,6 +73,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
 
         entities.GetBuffer<LinkedEntityGroup>(root).AddRange(copies.AsArray().Reinterpret<LinkedEntityGroup>());
         corpse.Slot = -1;
+        AssignWeapon(parts.AsArray(), copies.AsArray(), action, look.Seed, ref corpse);
         corpse.Reach = math.cmax(entities.GetComponentData<RenderBounds>(copies[1]).Value.Extents);
         entities.SetComponentData(root, corpse);
         entities.AddComponentData(root, new TeamColorSource { Owner = owner });
@@ -82,6 +83,21 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
         }
 
         return root;
+    }
+
+    // The weapon is the gear part that draws in the hand while the figure does no action; copies[0] is the root.
+    private void AssignWeapon(NativeArray<Entity> parts, NativeArray<Entity> copies, MemberAction action, uint seed, ref Corpse corpse)
+    {
+        corpse.Weapon = Entity.Null;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (entities.HasBuffer<GearMesh>(parts[i]) && !entities.GetBuffer<GearMesh>(parts[i])[(int)MemberAction.None].Hidden)
+            {
+                corpse.Weapon = copies[i + 1];
+                corpse.WeaponGear = entities.GetBuffer<GearMesh>(parts[i])[(int)action];
+                corpse.WeaponSeed = seed;
+            }
+        }
     }
 
     private bool GearHidden(Entity part, MemberAction action) =>
