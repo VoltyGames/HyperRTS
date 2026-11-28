@@ -62,7 +62,7 @@ is an error. `deployedModel` is a child (a gun on its tripod) shown while the sq
 
 A dead member's figure plays its fall (the shot fall, or the blast fall for the side the blast came from) and stays
 down for at least `dieHold`. Past it, a fallen figure or corpse goes at once when it is out of the camera's view, and
-while more than `fallenCap` lie on show, the first fallen fade out over `SquadFigures.FadeTime` (`FallenFigures`,
+while more than `DetailBudget.FallenAt` the effects quality allows lie on show, the first fallen fade out over `SquadFigures.FadeTime` (`FallenFigures`,
 through the fog's `RevealFade` dither). When the bone set has a ragdoll, `CorpseSystem` decides at the handover, `handoverTime` into the fall:
 a figure within `cameraDistance` of the camera, with a pose slot free, becomes a `Corpse`; the rest keep their fall.
 A frame makes and hands over at most `DetailBudget.CorpsesPerFrameAt` corpses, nearest the camera first, so a blast

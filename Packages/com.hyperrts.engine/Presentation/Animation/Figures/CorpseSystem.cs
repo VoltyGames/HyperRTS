@@ -176,7 +176,6 @@ namespace HyperRTS.Presentation.Animation.Figures
                     HandedOver = true,
                     HideAt = figure.HideAt,
                     HeldUntil = figure.StateSince + squad.DieHold,
-                    FallenCap = squad.FallenCap,
                 };
                 var owner = EntityManager.GetComponentData<Owner>(handover.Squad).Value;
                 var root = _copies.Create(handover.Squad, figure.Figure, corpse, owner, figure.Look, figure.Action);

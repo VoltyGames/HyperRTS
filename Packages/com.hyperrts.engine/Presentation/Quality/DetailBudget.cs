@@ -3,7 +3,7 @@ using HyperRTS.Simulation.Common;
 namespace HyperRTS.Presentation.Quality;
 
 /// <summary>
-/// Particle share, ragdoll count and corpses a frame per effect level. Low thins particles, keeps loops near the
+/// Particle share, ragdoll count, corpses a frame and fallen on show per effect level. Low thins particles, keeps loops near the
 /// camera and has no ragdolls; only High adds flash lights.
 /// </summary>
 public static class DetailBudget
@@ -35,5 +35,16 @@ public static class DetailBudget
         DetailLevel.Low => 8,
         DetailLevel.Medium => 16,
         _ => 24,
+    };
+
+    /// <summary>
+    /// Most fallen figures and corpses lying on show in view at <paramref name="level"/>; past their hold the first
+    /// fallen over it fade.
+    /// </summary>
+    public static int FallenAt(DetailLevel level) => level switch
+    {
+        DetailLevel.Low => 20,
+        DetailLevel.Medium => 30,
+        _ => 40,
     };
 }

@@ -153,7 +153,6 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
             HandedOver = shown.Falling && shown.HandedOver,
             HideAt = shown.Falling ? shown.HideAt : float.PositiveInfinity,
             HeldUntil = start + setup.DieHold,
-            FallenCap = setup.FallenCap,
         };
         var root = Create(waiting.Prefab, model.Figure, corpse, waiting.Owner, shown.Look, shown.Action);
         var direction = new float3(shown.BlastDirection.x, 0f, shown.BlastDirection.y);

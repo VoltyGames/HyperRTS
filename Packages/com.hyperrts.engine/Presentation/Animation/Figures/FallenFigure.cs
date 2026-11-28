@@ -18,7 +18,6 @@ internal struct FallenFigure : IComparable<FallenFigure>
     /// <summary>Clock time it hides at; infinite while it may stay.</summary>
     public float HideAt;
 
-    public int FallenCap;
 
     public readonly bool Staying => float.IsPositiveInfinity(HideAt);
 

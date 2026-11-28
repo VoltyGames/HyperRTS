@@ -103,7 +103,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         }
 
         var writer = new EntityWriter(_em, squad);
-        var setup = new SquadFigures { RunSpeed = 3f, DieHold = DieHold, FallenCap = 40 };
+        var setup = new SquadFigures { RunSpeed = 3f, DieHold = DieHold };
         SquadFiguresAuthoring.AddSquad(writer, setup, figures);
         return squad;
     }

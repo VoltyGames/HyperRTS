@@ -45,7 +45,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                     Fallen.Add(new FallenFigure
                     {
                         Squad = entity, Figure = i, Position = world.c3.xyz, HeldUntil = figure.StateSince + squad.DieHold,
-                        HideAt = figure.HideAt, FallenCap = squad.FallenCap,
+                        HideAt = figure.HideAt,
                     });
                 }
 

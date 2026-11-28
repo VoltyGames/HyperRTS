@@ -23,7 +23,6 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
             Fallen.Add(new FallenFigure
             {
                 Corpse = root, Position = corpse.World.c3.xyz, HeldUntil = corpse.HeldUntil, HideAt = corpse.HideAt,
-                FallenCap = corpse.FallenCap,
             });
         }
     }
@@ -43,7 +42,7 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
             if (fallen.Staying && now >= fallen.HeldUntil)
             {
                 var seen = budget.InView(fallen.Position);
-                if (!seen || staying > fallen.FallenCap)
+                if (!seen || staying > budget.FallenCap)
                 {
                     fallen.HideAt = seen ? now + SquadFigures.FadeTime : now;
                     staying--;

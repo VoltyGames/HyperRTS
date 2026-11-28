@@ -9,7 +9,10 @@ using UnityEngine;
 
 namespace HyperRTS.Presentation.Animation.Figures;
 
-/// <summary>The corpses a frame may make, the figures waiting for them and the camera that orders and sees them.</summary>
+/// <summary>
+/// The corpses a frame may make, the fallen that may lie on show, the figures waiting for corpses and the camera that
+/// orders and sees them.
+/// </summary>
 internal sealed class CorpseBudget : IDisposable
 {
     public NativeList<CorpseHandover> Handovers = new(Allocator.Persistent);
@@ -18,6 +21,7 @@ internal sealed class CorpseBudget : IDisposable
     public Camera Camera;
     public float3 CameraPosition;
     public int Left;
+    public int FallenCap;
 
     public void Begin()
     {
@@ -29,6 +33,7 @@ internal sealed class CorpseBudget : IDisposable
         }
 
         Left = DetailBudget.CorpsesPerFrameAt(PresentationQuality.Current.Effects);
+        FallenCap = DetailBudget.FallenAt(PresentationQuality.Current.Effects);
     }
 
     // Without a camera every figure is as near as any other.

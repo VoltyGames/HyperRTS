@@ -15,7 +15,7 @@ namespace HyperRTS.Presentation.Tests.Animation.Figures;
 
 /// <summary>
 /// Squads of four five-part figures dying together: a blast wiping 300 comes a frame's budget at a time, nearest the
-/// camera first, and side by side each death cue names its own squad.
+/// camera first, side by side each death cue names its own squad, and past the fallen cap the first fallen go.
 /// </summary>
 public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
 {
@@ -111,6 +111,31 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
         Advance(1f);
         using var after = Corpses();
         Assert.LessOrEqual(after.Length, fallen.Length, "the neighbour leaves no corpses");
+    }
+
+    [Test]
+    public void FallenOverTheCap_TheFirstFallenGoFirst()
+    {
+        // Above the first row of squads, so every corpse is in view and only the cap lets one go.
+        _camera.transform.position = new Vector3(-27f, 80f, -40f);
+        _camera.transform.LookAt(new Vector3(-27f, 0f, 0f));
+        var cap = DetailBudget.FallenAt(PresentationQuality.Current.Effects);
+        var perFrame = DetailBudget.CorpsesPerFrameAt(PresentationQuality.Current.Effects) / 4;
+        Update();
+        Wipe(0, 1);
+        Advance(1f);
+        using var firstFallen = Corpses();
+        var first = firstFallen.ToArray();
+        var squads = cap / 4 + 1;
+        for (var i = 1; i < squads; i += perFrame)
+        {
+            Wipe(i, math.min(i + perFrame, squads));
+        }
+
+        Advance(DieHold + SquadFigures.FadeTime);
+        using var left = Corpses();
+        Assert.AreEqual(cap, left.Length, "the rest are within the cap");
+        Assert.IsFalse(first.Any(corpse => _em.Exists(corpse)), "the first fallen went first");
     }
 
     private void PlaceFirstTwo(float apart)

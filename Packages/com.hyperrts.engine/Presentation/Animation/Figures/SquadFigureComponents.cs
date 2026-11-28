@@ -17,9 +17,6 @@ public struct SquadFigures : IComponentData
     /// <summary>Least seconds a fallen figure lies on show before it may go.</summary>
     public float DieHold;
 
-    /// <summary>Most fallen figures of every squad on show; past their hold the oldest over it fade.</summary>
-    public int FallenCap;
-
     /// <summary>Seconds a fallen figure over the cap takes to fade out.</summary>
     public const float FadeTime = 1.5f;
 

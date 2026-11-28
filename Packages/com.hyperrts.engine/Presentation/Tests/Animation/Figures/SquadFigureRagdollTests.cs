@@ -60,25 +60,6 @@ public class SquadFigureRagdollTests : SquadFigureRagdollFixture
         Assert.AreEqual(0, FallenShown());
     }
 
-    [Test]
-    public void FallenOverTheCap_TheFirstFallenFadesOut()
-    {
-        var squad = _em.GetComponentData<SquadFigures>(_squad);
-        squad.FallenCap = 1;
-        _em.SetComponentData(_squad, squad);
-        Update();
-        SetLiving(3);
-        Advance(1f);
-        SetLiving(2);
-        Advance(DieHold);
-        Assert.AreEqual(2, FallenShown(), "the first fades before it goes");
-
-        Advance(SquadFigures.FadeTime);
-        Assert.AreEqual(1, FallenShown());
-        Advance(DieHold);
-        Assert.AreEqual(1, FallenShown(), "the last is within the cap");
-    }
-
     // Fallen figures still drawn on the squad, and corpses.
     private int FallenShown()
     {
