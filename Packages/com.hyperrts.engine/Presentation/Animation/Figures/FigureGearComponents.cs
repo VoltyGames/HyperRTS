@@ -32,6 +32,17 @@ public struct GearMesh : IBufferElementData
 
         hidden.Set(HideReason.Gear, Hidden);
     }
+
+    /// <summary>Sets <paramref name="part"/> to draw this entry, outside a job.</summary>
+    public readonly void Draw(EntityManager entities, Entity part)
+    {
+        var drawn = entities.GetComponentData<MaterialMeshInfo>(part);
+        var hidden = entities.GetComponentData<HiddenBy>(part);
+        Draw(ref drawn, ref hidden);
+        entities.SetComponentData(part, drawn);
+        entities.SetComponentData(part, hidden);
+        entities.SetComponentEnabled<MaterialMeshInfo>(part, hidden.Reasons == 0);
+    }
 }
 
 /// <summary>The action whose <see cref="GearMesh"/> a figure part draws now.</summary>

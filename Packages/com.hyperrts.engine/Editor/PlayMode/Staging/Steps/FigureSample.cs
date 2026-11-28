@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.IO;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Simulation.Common.Infantry;
@@ -30,7 +29,7 @@ internal sealed class FigureSample(string path)
             var figure = figures[i];
             var once = figure.OneShot.Plays(now) ? figure.OneShot.Clip.StartRow : -1;
             _writer.WriteLine(string.Join('\t', head, index, i, figure.State, members[i].Posture, figure.Posture,
-                Format(figure.Speed), figure.Lower.StartRow, Format(figure.LowerRate), figure.Upper.StartRow, once,
+                SampleActivity.Format(figure.Speed), figure.Lower.StartRow, SampleActivity.Format(figure.LowerRate), figure.Upper.StartRow, once,
                 figure.Action, figure.Firing ? 1 : 0, figure.ClipEdits));
         }
     }
@@ -43,6 +42,4 @@ internal sealed class FigureSample(string path)
         writer.WriteLine("frame\ttime\tunit\tfigure\tstate\tposture\tshown\tspeed\tlower\trate\tupper\tonce\taction\tfiring\tedits");
         return writer;
     }
-
-    private static string Format(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

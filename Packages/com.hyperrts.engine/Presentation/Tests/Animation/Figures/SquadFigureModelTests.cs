@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using HyperRTS.Presentation.Animation.Bones;
 using HyperRTS.Presentation.Animation.Figures;
-using HyperRTS.Presentation.Rendering.Parts;
 using HyperRTS.Simulation.Combat.Deploy;
 using HyperRTS.Simulation.Common.Infantry;
 using NUnit.Framework;
@@ -120,11 +119,6 @@ public class SquadFigureModelTests : SquadFigureFixture
 
         _em.AddBuffer<GearMesh>(part).AddRange(new NativeArray<GearMesh>(gear, Allocator.Temp));
         _em.AddComponentData(part, new GearShown { Action = MemberAction.None });
-        var drawn = _em.GetComponentData<MaterialMeshInfo>(part);
-        var hidden = _em.GetComponentData<HiddenBy>(part);
-        gear[(int)MemberAction.None].Draw(ref drawn, ref hidden);
-        _em.SetComponentData(part, drawn);
-        _em.SetComponentData(part, hidden);
-        _em.SetComponentEnabled<MaterialMeshInfo>(part, hidden.Reasons == 0);
+        gear[(int)MemberAction.None].Draw(_em, part);
     }
 }

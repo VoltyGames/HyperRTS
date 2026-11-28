@@ -13,7 +13,7 @@ public struct SquadBarkState : IComponentData
     public SuppressionLevel Level;
     public bool Retreating;
     public bool Covered;
-    public bool Digging;
+    public bool Working;
     public int Living;
 
     /// <summary>Keeps this squad from barking again too soon.</summary>
@@ -28,7 +28,7 @@ public struct SquadBarkState : IComponentData
     {
         var living = 0;
         var covered = 0;
-        var digging = false;
+        var working = false;
         foreach (var member in members)
         {
             if (!member.Alive)
@@ -38,13 +38,13 @@ public struct SquadBarkState : IComponentData
 
             living++;
             covered += member.Cover != CoverKind.None ? 1 : 0;
-            digging |= member.Action != MemberAction.None;
+            working |= member.Action != MemberAction.None;
         }
 
         var now = new SquadBarkState
         {
             Known = true, Level = rules.Level(suppression.Value), Retreating = retreating,
-            Covered = covered * 2 > living, Digging = digging, Living = living, Quiet = Quiet,
+            Covered = covered * 2 > living, Working = working, Living = living, Quiet = Quiet,
         };
         var slot = Known ? Strongest(now) : CueSlot.None;
         this = now;
@@ -68,7 +68,7 @@ public struct SquadBarkState : IComponentData
             return CueSlot.Reinforced;
         }
 
-        if (now.Digging && !Digging)
+        if (now.Working && !Working)
         {
             return CueSlot.DigIn;
         }

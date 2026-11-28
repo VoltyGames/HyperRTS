@@ -89,5 +89,5 @@ internal sealed class SampleActivity : StagingActivity
         _writer.WriteLine($"{head}\t{Format(pose.position.x)}\t{Format(pose.position.y)}\t{Format(pose.position.z)}\t{Format(angles.x)}\t{Format(angles.y)}\t{Format(angles.z)}");
     }
 
-    private static string Format(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+    internal static string Format(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

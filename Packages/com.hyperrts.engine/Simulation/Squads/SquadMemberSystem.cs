@@ -169,7 +169,7 @@ namespace HyperRTS.Simulation.Squads
                     var length = member.WalkToSlot(reach);
                     // A straight walk between two clear places can still cross a wall corner or a passing hull.
                     member.Offset = placed ? ground.Place(member.Offset) : member.Offset;
-                    member.Action = working && length <= Rules.DigRange ? action : MemberAction.None;
+                    member.Action = length <= Rules.DigRange ? action : MemberAction.None;
                     members[i] = member;
                     rank += crewed ? 0 : 1;
                 }

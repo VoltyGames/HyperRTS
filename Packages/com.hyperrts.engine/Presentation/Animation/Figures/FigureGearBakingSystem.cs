@@ -44,12 +44,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             using var parts = _parts.ToEntityArray(Allocator.Temp);
             foreach (var part in parts)
             {
-                var drawn = em.GetComponentData<MaterialMeshInfo>(part);
-                var hidden = em.GetComponentData<HiddenBy>(part);
-                em.GetBuffer<GearMesh>(part)[(int)MemberAction.None].Draw(ref drawn, ref hidden);
-                em.SetComponentData(part, drawn);
-                em.SetComponentData(part, hidden);
-                em.SetComponentEnabled<MaterialMeshInfo>(part, hidden.Reasons == 0);
+                em.GetBuffer<GearMesh>(part)[(int)MemberAction.None].Draw(em, part);
             }
         }
     }
