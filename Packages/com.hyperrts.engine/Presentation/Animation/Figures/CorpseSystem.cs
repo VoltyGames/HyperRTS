@@ -107,6 +107,11 @@ namespace HyperRTS.Presentation.Animation.Figures
         {
             using var corpses = _corpses.ToEntityArray(Allocator.Temp);
             _fallen.AddCorpses(corpses);
+            if (_fallen.Fallen.IsEmpty)
+            {
+                return;
+            }
+
             _switch.Update(ref CheckedStateRef);
             _fallen.Retire(_budget, ref _switch, _now);
         }

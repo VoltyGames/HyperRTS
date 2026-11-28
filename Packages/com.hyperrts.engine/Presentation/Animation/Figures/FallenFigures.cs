@@ -29,11 +29,16 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
 
     public void Retire(CorpseBudget budget, ref RenderSwitch renders, float now)
     {
-        Fallen.Sort();
         var staying = 0;
         foreach (var fallen in Fallen)
         {
             staying += fallen.Staying ? 1 : 0;
+        }
+
+        // Only the cap needs the first fallen first.
+        if (staying > budget.FallenCap)
+        {
+            Fallen.Sort();
         }
 
         for (var i = 0; i < Fallen.Length; i++)
@@ -62,14 +67,7 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
         var reveal = now >= fallen.HideAt ? 1f : (fallen.HideAt - now) / SquadFigures.FadeTime;
         if (fallen.Corpse != Entity.Null)
         {
-            var corpse = entities.GetComponentData<Corpse>(fallen.Corpse);
-            corpse.HideAt = fallen.HideAt;
-            entities.SetComponentData(fallen.Corpse, corpse);
-            foreach (var copy in entities.GetBuffer<LinkedEntityGroup>(fallen.Corpse).ToNativeArray(Allocator.Temp))
-            {
-                Reveal(copy.Value, reveal);
-            }
-
+            ApplyCorpse(fallen, reveal);
             return;
         }
 
@@ -93,6 +91,21 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
             renders.SetBranch(fallen.Squad, figure.Figure, HideReason.Figure, true);
             figure.State = FigureState.Hidden;
             figure.StateSince = now;
+        }
+    }
+
+    private void ApplyCorpse(in FallenFigure fallen, float reveal)
+    {
+        var corpse = entities.GetComponentData<Corpse>(fallen.Corpse);
+        if (corpse.HideAt != fallen.HideAt)
+        {
+            corpse.HideAt = fallen.HideAt;
+            entities.SetComponentData(fallen.Corpse, corpse);
+        }
+
+        foreach (var copy in entities.GetBuffer<LinkedEntityGroup>(fallen.Corpse, true))
+        {
+            Reveal(copy.Value, reveal);
         }
     }
 
