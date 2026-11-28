@@ -9,8 +9,6 @@ internal struct WaitingFall : IComparable<WaitingFall>
     public ShownFigure Shown;
     public Entity Prefab;
     public SquadFigure Baked;
-    public float DieHold;
-    public int FallenCap;
     public byte Owner;
     public float Since;
     public float Distance;

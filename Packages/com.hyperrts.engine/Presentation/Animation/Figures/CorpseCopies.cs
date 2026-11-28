@@ -122,15 +122,13 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
     {
         using var shown = entities.GetBuffer<ShownFigure>(squad).ToNativeArray(Allocator.Temp);
         using var figures = entities.GetBuffer<SquadFigure>(prefab).ToNativeArray(Allocator.Temp);
-        var setup = entities.GetComponentData<SquadFigures>(prefab);
         for (var i = 0; i < shown.Length; i++)
         {
             if (shown[i].Shown)
             {
                 _budget.Waiting.Add(new WaitingFall
                 {
-                    Shown = shown[i], Prefab = prefab, Baked = figures[i], DieHold = setup.DieHold,
-                    FallenCap = setup.FallenCap, Owner = end.Owner, Since = now,
+                    Shown = shown[i], Prefab = prefab, Baked = figures[i], Owner = end.Owner, Since = now,
                 });
             }
         }
@@ -145,6 +143,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
         ref var clips = ref model.Clips.Value;
         var start = shown.Falling ? shown.FallStart : now;
         var death = shown.Falling ? shown.Death : DeathCause.Shot;
+        var setup = entities.GetComponentData<SquadFigures>(waiting.Prefab);
         var corpse = new Corpse
         {
             Clips = model.Clips,
@@ -153,8 +152,8 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
             HandoverAt = start + clips.Ragdoll.Tuning.handoverTime,
             HandedOver = shown.Falling && shown.HandedOver,
             HideAt = shown.Falling ? shown.HideAt : float.PositiveInfinity,
-            HeldUntil = start + waiting.DieHold,
-            FallenCap = waiting.FallenCap,
+            HeldUntil = start + setup.DieHold,
+            FallenCap = setup.FallenCap,
         };
         var root = Create(waiting.Prefab, model.Figure, corpse, waiting.Owner, shown.Look, shown.Action);
         var direction = new float3(shown.BlastDirection.x, 0f, shown.BlastDirection.y);

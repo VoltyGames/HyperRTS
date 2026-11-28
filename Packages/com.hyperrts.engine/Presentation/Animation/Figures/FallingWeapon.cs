@@ -7,9 +7,9 @@ namespace HyperRTS.Presentation.Animation.Figures;
 /// <summary>
 /// A weapon that left its dead figure's hand, drawn as one rigid piece: it flies from the hand to a landing a short
 /// way aside, spinning to lie flat, then stays. Client only, with no physics; it is a pure function of the
-/// figure's look seed and the handover.
+/// figure's look seed and the handover. It disables once it lies still, so it costs nothing more.
 /// </summary>
-public struct FallingWeapon : IComponentData
+public struct FallingWeapon : IComponentData, IEnableableComponent
 {
     private const float Gravity = 9.81f;
     private const float FullTurn = 2f * math.PI;
@@ -40,9 +40,6 @@ public struct FallingWeapon : IComponentData
     public float3 Pivot;
 
     public float Scale;
-
-    /// <summary>True once it lies still, so it costs nothing more.</summary>
-    public bool Landed;
 
     /// <summary>
     /// A weapon leaving the hand of a figure standing at <paramref name="figure"/>, carried by the bone whose skin is

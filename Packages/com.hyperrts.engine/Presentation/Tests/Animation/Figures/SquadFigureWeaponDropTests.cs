@@ -29,7 +29,7 @@ public class SquadFigureWeaponDropTests : SquadFigureRagdollFixture
         var place = _em.GetComponentData<LocalTransform>(weapon);
         var center = place.Position + math.mul(place.Rotation, falling.Pivot * place.Scale);
         var ground = _em.GetComponentData<Corpse>(corpse).World.c3.y;
-        Assert.IsTrue(falling.Landed);
+        Assert.IsFalse(_em.IsComponentEnabled<FallingWeapon>(weapon), "still once landed");
         Assert.AreEqual(ground + WeaponBounds.Extents.y * place.Scale, center.y, 1e-3f);
         Assert.AreEqual(1f, math.mul(place.Rotation, math.up()).y, 1e-3f, "lies flat");
         Assert.GreaterOrEqual(math.distance(center.xz, start.xz), 0.4f);

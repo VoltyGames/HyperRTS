@@ -26,16 +26,12 @@ namespace HyperRTS.Presentation.Animation.Figures
         {
             public float Now;
 
-            private void Execute(ref FallingWeapon weapon, ref LocalTransform transform, ref LocalToWorld world)
+            private void Execute(ref FallingWeapon weapon, EnabledRefRW<FallingWeapon> flying, ref LocalTransform transform,
+                ref LocalToWorld world)
             {
-                if (weapon.Landed)
-                {
-                    return;
-                }
-
                 transform = weapon.Place(Now);
                 world.Value = transform.ToMatrix();
-                weapon.Landed = weapon.Lands(Now);
+                flying.ValueRW = !weapon.Lands(Now);
             }
         }
     }
