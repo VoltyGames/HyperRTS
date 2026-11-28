@@ -114,8 +114,8 @@ internal static class MatchCheats
         Hit(entityManager, units, unit => -entityManager.GetComponentData<Health>(unit).Max);
 
     /// <summary>
-    /// Kills <paramref name="units"/> through the damage system, so deaths play out as in a fight. A squad takes one
-    /// hit per member, since a hit lands on one member only.
+    /// Kills <paramref name="units"/> through the damage system, so deaths play out as in a fight. A squad takes a
+    /// hit aimed at each living member, since a hit lands on one member only.
     /// </summary>
     public static void Destroy(EntityManager entityManager, NativeArray<Entity> units) =>
         Hit(entityManager, units, _ => LethalDamage, perMember: true);
@@ -160,12 +160,19 @@ internal static class MatchCheats
             var position = entityManager.GetComponentData<LocalTransform>(unit).Position;
             var hit = DamageEvent.Direct(unit, position, Entity.Null, Owner.Neutral, amount(unit));
             hit = entityManager.HasBuffer<Section>(unit) ? hit.ReachingAllSections() : hit;
-            var times = perMember && entityManager.HasBuffer<SquadMember>(unit)
-                ? entityManager.GetBuffer<SquadMember>(unit, true).Length
-                : 1;
-            for (var i = 0; i < times; i++)
+            if (!perMember || !entityManager.HasBuffer<SquadMember>(unit))
             {
                 hits.Add(hit);
+                continue;
+            }
+
+            var members = entityManager.GetBuffer<SquadMember>(unit, true);
+            for (var i = 0; i < members.Length; i++)
+            {
+                if (members[i].Alive)
+                {
+                    hits.Add(hit.Aimed(i));
+                }
             }
         }
     }

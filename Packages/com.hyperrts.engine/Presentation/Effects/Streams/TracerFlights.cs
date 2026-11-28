@@ -27,7 +27,6 @@ public sealed class TracerFlights(EffectPool pool)
         var state = _idle.Count > 0 ? _idle.Pop() : new StreamState();
         state.Key = _launched++;
         state.Use(rig);
-        state.From = state.To = cue.Position;
         _flying.Add(new Flight(state, cue.Position, cue.Direction, cue.Radius, rig.tracerSpeed));
     }
 
@@ -44,8 +43,7 @@ public sealed class TracerFlights(EffectPool pool)
                 continue;
             }
 
-            flight.State.Stop();
-            _idle.Push(flight.State);
+            Release(flight);
             _flying.RemoveAt(i);
         }
     }
@@ -55,11 +53,16 @@ public sealed class TracerFlights(EffectPool pool)
     {
         foreach (var flight in _flying)
         {
-            flight.State.Stop();
-            _idle.Push(flight.State);
+            Release(flight);
         }
 
         _flying.Clear();
+    }
+
+    private void Release(in Flight flight)
+    {
+        flight.State.Stop();
+        _idle.Push(flight.State);
     }
 
     private struct Flight(StreamState state, Vector3 start, Vector3 direction, float length, float speed)
