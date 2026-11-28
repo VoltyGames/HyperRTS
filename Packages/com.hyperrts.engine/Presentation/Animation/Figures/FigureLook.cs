@@ -22,7 +22,7 @@ public struct FigureLook
 
     public readonly int Mesh(DynamicBuffer<BodyMesh> pool) => pool[Pick % pool.Length].Mesh;
 
-    public readonly FabricTint Fabric => new() { Value = Tint };
+    public readonly FabricTint Fabric => FabricTint.Create(Tint.x, Tint.y);
 
     public readonly GrimeLevels Grime => new() { Value = new float4(Dust, 0f, 0f, 0f) };
 

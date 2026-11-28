@@ -36,16 +36,14 @@ half2 TeamMasks(float2 uv0, float objectY)
 // quite the same shade. Untinted renderers skip it.
 half3 ApplyFabricTint(half3 albedo, half fabric)
 {
-    float2 tint = _FabricTint;
+    float4 tint = _FabricTint;
     if (fabric <= 0.0 || !any(tint))
     {
         return albedo;
     }
 
-    float angle = tint.y * TWO_PI;
-    float turnCos = cos(angle);
     float3 grey = float3(0.57735, 0.57735, 0.57735);
-    float3 turned = albedo * turnCos + cross(grey, albedo) * sin(angle) + grey * dot(grey, albedo) * (1.0 - turnCos);
+    float3 turned = albedo * (1.0 - tint.z) + cross(grey, albedo) * tint.y + grey * dot(grey, albedo) * tint.z;
     return lerp(albedo, half3(saturate(turned * (1.0 + tint.x))), fabric);
 }
 

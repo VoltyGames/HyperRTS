@@ -24,7 +24,7 @@ Shader "HyperRTS/LitTeam"
 
         [HideInInspector] _Grime("Grime (dust, mud, wet, soot)", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrimeBand("Grime Band (ground y in object space, mud top, dust top above it, m)", Vector) = (0, 0.7, 1.6, 0)
-        [HideInInspector] _FabricTint("Fabric Tint (value share, hue turn)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _FabricTint("Fabric Tint (value share, turn sine, one minus turn cosine)", Vector) = (0, 0, 0, 0)
 
         [Header(Detail)]
         [Toggle(_DETAIL)] _Detail("Detail Maps (world scale, fade with camera distance)", Float) = 0

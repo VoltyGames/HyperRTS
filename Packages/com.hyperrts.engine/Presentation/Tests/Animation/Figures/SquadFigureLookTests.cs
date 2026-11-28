@@ -96,7 +96,7 @@ public class SquadFigureLookTests : SquadFigureFixture
 
     private float Scale(Entity part) => _em.GetComponentData<LocalTransform>(part).Scale;
 
-    private float2 Tint(Entity part) => _em.GetComponentData<FabricTint>(part).Value;
+    private float4 Tint(Entity part) => _em.GetComponentData<FabricTint>(part).Value;
 
     private float Dust(Entity part) => _em.GetComponentData<GrimeLevels>(part).Value.x;
 }
