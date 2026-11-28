@@ -27,7 +27,7 @@ pick and its start come from the figure's `FigureLook.Seed` (its squad's spawn n
 (`FigureIdle`), so every client and a replay agree and nothing is replicated.
 
 A halted figure that isn't working plays a whole-body clip once (`FigureOneShot`) when its replicated state changes:
-a hit on a living member (`hit`, by posture), taking or leaving cover while crouched (`cover.enter`, `cover.exit`), a
+a hit on a living member (`hit`, by posture), a
 posture change (`postureChanges`) and, while crouched, a rise in its squad's `Suppression` (`duck`), then not again for some seconds, so a squad under steady fire keeps fighting. Moving cuts it
 short, since the clips play in place. A crouched member in cover loops a `cover.idle` pick, or `cover.peek` while its squad
 has suppression, and fires with the crouch clips. The squad records each figure's clips, and every figure part (`FigurePart`, added at bake) picks

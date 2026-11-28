@@ -45,17 +45,11 @@ public struct PostureChangeClips
 [Serializable]
 public struct CoverClips
 {
-    [Tooltip("Played once on taking cover.")]
-    public string enter;
-
     [Tooltip("Loop in cover while its squad is under no fire; a figure picks one and picks again after a while.")]
     public List<string> idle;
 
     [Tooltip("Loops in cover while its squad is under fire, looking for the shooter.")]
     public string peek;
-
-    [Tooltip("Played once on leaving cover.")]
-    public string exit;
 }
 
 /// <summary>The whole-body clip a member plays while it does an action.</summary>
@@ -244,9 +238,7 @@ public class FigureClipSet : ScriptableObject
         root.CrouchToStand = Once(Find(table, "postureChanges crouchToStand", postureChanges.crouchToStand));
         root.ToProne = Once(Find(table, "postureChanges toProne", postureChanges.toProne));
         root.FromProne = Once(Find(table, "postureChanges fromProne", postureChanges.fromProne));
-        root.CoverEnter = Once(Find(table, "cover enter", cover.enter));
         root.CoverPeek = Find(table, "cover peek", cover.peek);
-        root.CoverExit = Once(Find(table, "cover exit", cover.exit));
     }
 
     // A clip played once holds its last row rather than looping, whatever the table says.

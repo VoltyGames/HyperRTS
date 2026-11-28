@@ -12,10 +12,10 @@ namespace HyperRTS.Presentation.Tests.Animation.Figures;
 public class SquadFigureIdleTests : SquadFigureFixture
 {
     private const int Relaxed = 0;
-    private const int Alt = 300;
-    private const int Aim = 310;
-    private const int Cower = 320;
-    private const int CoverAlt = 330;
+    private const int Alt = 280;
+    private const int Aim = 290;
+    private const int Cower = 300;
+    private const int CoverAlt = 310;
     private const float Alert = 4f;
 
     // The standing lists hold two relaxed clips, one alert and one pinned.
@@ -119,6 +119,6 @@ public class SquadFigureIdleTests : SquadFigureFixture
         Update();
         Advance(1f);
 
-        Assert.Contains((int)Lower(0).Value.x, new[] { 270, CoverAlt });
+        Assert.Contains((int)Lower(0).Value.x, new[] { 260, CoverAlt });
     }
 }

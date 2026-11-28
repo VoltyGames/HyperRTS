@@ -4,8 +4,7 @@ using HyperRTS.Simulation.Common.Infantry;
 namespace HyperRTS.Presentation.Animation.Figures;
 
 /// <summary>
-/// The whole-body clip a halted figure plays once over its pose (a hit, a duck, a posture change, taking or leaving
-/// cover), and what it last saw of its member and squad to start one.
+/// The whole-body clip a halted figure plays once over its pose (a hit, a duck, a posture change), and what it last saw of its member and squad to start one.
 /// </summary>
 public struct FigureOneShot
 {
@@ -21,7 +20,6 @@ public struct FigureOneShot
     public float Until;
 
     public float Health;
-    public CoverKind Cover;
     public float Suppression;
 
     /// <summary>Clock time from which it may duck again.</summary>
@@ -39,7 +37,6 @@ public struct FigureOneShot
     {
         var clip = react && !Plays(now) ? Change(ref clips, member, shown, suppression, now) : default;
         Health = member.Health;
-        Cover = member.Cover;
         Suppression = suppression;
         if (!react)
         {
@@ -54,7 +51,7 @@ public struct FigureOneShot
         }
     }
 
-    // A hit comes first, then cover, then the posture, then a duck; none leaves the range empty.
+    // A hit comes first, then the posture, then a duck; none leaves the range empty.
     private ClipRange Change(ref FigureClips clips, in SquadMember member, Posture shown, float suppression, float now)
     {
         if (member.Health < Health)
@@ -63,16 +60,6 @@ public struct FigureOneShot
         }
 
         var crouched = member.Posture == Posture.Crouch;
-        if (Cover == CoverKind.None && member.Cover != CoverKind.None && crouched)
-        {
-            return clips.CoverEnter;
-        }
-
-        if (Cover != CoverKind.None && member.Cover == CoverKind.None && shown == Posture.Crouch)
-        {
-            return clips.CoverExit;
-        }
-
         if (member.Posture != shown)
         {
             return clips.PostureChange(shown, member.Posture);

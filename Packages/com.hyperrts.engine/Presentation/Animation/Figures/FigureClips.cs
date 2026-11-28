@@ -65,9 +65,7 @@ public struct FigureClips
     public ClipRange CrouchToStand;
     public ClipRange ToProne;
     public ClipRange FromProne;
-    public ClipRange CoverEnter;
     public ClipRange CoverPeek;
-    public ClipRange CoverExit;
 
     /// <summary>The table's bones and ragdoll, which a dying figure becomes after its handover.</summary>
     public Ragdoll Ragdoll;

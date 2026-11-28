@@ -57,7 +57,7 @@ public abstract class SquadFigureClipFixture
             "Idle", "Walk", "Run", "Fire", "Die", "DieBlast_Front", "DieBlast_Back", "DieBlast_Left", "DieBlast_Right",
             "Dig", "CrouchIdle", "CrouchWalk", "CrouchFire", "ProneIdle", "ProneCrawl", "ProneFire", "ProneDie", "CrouchDie",
             "HitBack", "KneelHit", "ProneHit", "Duck", "KneelFromStand", "KneelToStand", "CrouchToProne", "ProneToCrouch",
-            "CoverEnter", "CoverIdle", "CoverPeek", "CoverExit", "IdleAlt", "IdleAim", "Cower", "CoverIdleAlt",
+            "CoverIdle", "CoverPeek", "IdleAlt", "IdleAim", "Cower", "CoverIdleAlt",
         };
         for (var i = 0; i < names.Length; i++)
         {
@@ -93,7 +93,7 @@ public abstract class SquadFigureClipFixture
         {
             standToCrouch = "KneelFromStand", crouchToStand = "KneelToStand", toProne = "CrouchToProne", fromProne = "ProneToCrouch",
         };
-        set.cover = new CoverClips { enter = "CoverEnter", idle = ["CoverIdle"], peek = "CoverPeek", exit = "CoverExit" };
+        set.cover = new CoverClips { idle = ["CoverIdle"], peek = "CoverPeek" };
         return set;
     }
 

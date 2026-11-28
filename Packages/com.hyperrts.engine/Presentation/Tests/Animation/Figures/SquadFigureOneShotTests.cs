@@ -56,27 +56,20 @@ public class SquadFigureOneShotTests : SquadFigureFixture
     }
 
     [Test]
-    public void CrouchedMemberInCover_EntersIdlesDucksPeeksAndExits()
+    public void CrouchedMemberInCover_IdlesDucksAndPeeks()
     {
         Member(0, posture: Posture.Crouch);
         Update();
 
         _em.GetBuffer<SquadMember>(_squad).ElementAt(0).Cover = CoverKind.Heavy;
         Update();
-        Assert.IsTrue(Plays(Lower(0), Range(260, false)), "takes cover");
-
-        Advance(Clip / 10f);
-        Assert.IsTrue(Plays(Lower(0), Range(270, true)), "idles in cover");
+        Assert.IsTrue(Plays(Lower(0), Range(260, true)), "idles in cover");
 
         _em.SetComponentData(_squad, new Suppression { Value = 0.3f });
         Update();
         Assert.IsTrue(Plays(Lower(0), Range(210, false)), "ducks as fire lands");
 
         Advance(Clip / 10f);
-        Assert.IsTrue(Plays(Lower(0), Range(280, true)), "peeks while under fire");
-
-        _em.GetBuffer<SquadMember>(_squad).ElementAt(0).Cover = CoverKind.None;
-        Update();
-        Assert.IsTrue(Plays(Lower(0), Range(290, false)), "leaves cover");
+        Assert.IsTrue(Plays(Lower(0), Range(270, true)), "peeks while under fire");
     }
 }
