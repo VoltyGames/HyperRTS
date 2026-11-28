@@ -63,6 +63,9 @@ public struct Weapon
 
     public WeaponRole Role;
 
+    /// <summary>Every this many shots shows a tracer; 0 shows none.</summary>
+    public byte TracerEvery;
+
     /// <summary>
     /// Half angle in radians of the cone it fires into, about the heading its unit deployed at or else its facing;
     /// 0 fires all round.

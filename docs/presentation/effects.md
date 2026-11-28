@@ -25,12 +25,23 @@ than cuts.
 
 | Authoring | Plays |
 | --- | --- |
-| `EntityEffectsAuthoring` | A rig per cue slot. Fire plays at a `muzzle` socket |
+| `EntityEffectsAuthoring` | A rig per cue slot. Fire plays at a `muzzle` socket; a `tracer` rig streaks from the muzzle to where an instant-hit round lands |
 | `ImpactAuthoring` | A rig per surface material where a weapon's shots land, and the marks they leave on open ground |
 | `HitMaterialAuthoring` | Sets what an entity is made of, for hits on it |
 | `LoopEffectsAuthoring` | Rigs that stream while shown, such as exhaust or smoke |
 | `EffectTrailAuthoring` | A rig along a projectile's path |
 | `MotionDustAuthoring`, `RotorWashAuthoring` | Dust by ground material and speed, or under a low rotorcraft |
+
+### Tracers
+
+An instant-hit weapon with `tracerEvery` above 0 (set on its `WeaponStats`) marks every Nth shot as a tracer. The simulation raises a
+`Tracer` cue for it, from the muzzle along the shot, its `Radius` the length to where the round landed or the target
+stood. Only a weapon with a tracer rig on its entity raises one, so other weapons add no cues.
+
+`EffectPlaybackSystem` hands the cue to `TracerFlights`, which streams the rig's stream graphs (a recipe layer with a
+rate, as for a trail) from the muzzle to the end at the rig's `tracerSpeed`, one stream per tracer, and stops it on
+arrival. A tracer is presentation only: it carries no state and never changes the hit. A streak is the layer's own
+length, which with the rate per metre makes a short bright dash that moves with the stream.
 
 Rigs play through [cues](../simulation/support.md#cues), on the client, only for cues it can see.
 

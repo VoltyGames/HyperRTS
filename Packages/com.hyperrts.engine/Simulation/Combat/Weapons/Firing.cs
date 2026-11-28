@@ -22,4 +22,7 @@ public struct Firing
 
     /// <summary>Fires out of a port, so every round leaves from <see cref="Place"/>.</summary>
     public bool Ported;
+
+    /// <summary>This volley's hitscan round shows a tracer.</summary>
+    public bool Tracer;
 }

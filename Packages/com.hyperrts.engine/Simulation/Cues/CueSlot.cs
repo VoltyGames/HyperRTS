@@ -56,6 +56,12 @@ public enum CueSlot : byte
     /// <summary>A strike on its way, at its target with its blast radius; every player sees it through fog.</summary>
     Warning = 19,
 
+    /// <summary>
+    /// A hitscan round's streak, from its muzzle along <see cref="CueEvent.Direction"/> for <see cref="CueEvent.Radius"/>
+    /// metres; <see cref="CueEvent.Variant"/> is the weapon's pose index.
+    /// </summary>
+    Tracer = 20,
+
     /// <summary>First value a game may use for its own slots; the engine never defines one from here up.</summary>
     GameFirst = 128,
 }

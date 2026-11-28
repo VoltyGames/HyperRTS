@@ -104,4 +104,39 @@ public class WeaponCueTests : CueFixture
         Assert.AreEqual(1, fired.Count, "the mount doesn't borrow the primary's cue");
         Assert.AreEqual(0, fired[0].Variant);
     }
+
+    [Test]
+    public void Tracer_PlaysOnEveryThirdShot_FromTheMuzzleToTheHit()
+    {
+        var heard = Fight(tracerEvery: 3);
+
+        var shots = heard.FindAll(cue => cue.Slot == CueSlot.Fire).Count;
+        var tracers = heard.FindAll(cue => cue.Slot == CueSlot.Tracer);
+        Assert.GreaterOrEqual(shots, 6);
+        Assert.AreEqual(shots / 3, tracers.Count, "the 3rd, 6th and so on");
+        var end = tracers[0].Position + tracers[0].Direction * tracers[0].Radius;
+        Assert.That(math.distance(new float3(6f, 0f, 0f), end), Is.LessThan(1f));
+    }
+
+    [Test]
+    public void WeaponWithoutATracerInterval_PlaysNone()
+    {
+        var heard = Fight(tracerEvery: 0);
+
+        Assert.Greater(heard.FindAll(cue => cue.Slot == CueSlot.Fire).Count, 0);
+        Assert.AreEqual(0, heard.FindAll(cue => cue.Slot == CueSlot.Tracer).Count);
+    }
+
+    private List<CueEvent> Fight(byte tracerEvery)
+    {
+        var gun = World.AddWeapon(World.SpawnUnit(1, float3.zero), new TestWeapon { Range = 10f, Damage = 1f });
+        var weapon = World.Primary(gun);
+        weapon.TracerEvery = tracerEvery;
+        World.SetPrimary(gun, weapon);
+        var effects = EntityEffectsAuthoring.Add(World.Writer(gun));
+        EntityEffectsAuthoring.Set(effects, CueSlot.Fire, _rig, float3.zero);
+        EntityEffectsAuthoring.Set(effects, CueSlot.Tracer, _rig, float3.zero);
+        World.SpawnUnit(2, new float3(6f, 0f, 0f), new TestUnit { MaxHealth = 1000f });
+        return World.QueuedOver(4f);
+    }
 }

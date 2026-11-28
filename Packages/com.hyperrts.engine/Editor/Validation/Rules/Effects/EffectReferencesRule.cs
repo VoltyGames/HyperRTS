@@ -76,12 +76,14 @@ public sealed class EffectReferencesRule : IAuthoringRule
     private static IEnumerable<EffectReference> EntityReferences(EntityEffectsAuthoring effects)
     {
         yield return EffectReference.ForRig("Fire", effects.fire, false).WithSocket("muzzle socket", effects.muzzle);
+        yield return EffectReference.ForRig("Tracer", effects.tracer, false);
         yield return EffectReference.ForRig("Death", effects.death, false);
         yield return EffectReference.ForRig("Ability", effects.ability, false);
         for (var i = 0; i < effects.mountFire.Count; i++)
         {
             var mount = effects.mountFire[i];
             yield return EffectReference.ForRig($"Mount fire {i + 1}", mount.rig, false).WithSocket("muzzle socket", mount.muzzle);
+            yield return EffectReference.ForRig($"Mount tracer {i + 1}", mount.tracer, false);
         }
     }
 }

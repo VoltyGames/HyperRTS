@@ -1,4 +1,5 @@
 using HyperRTS.Presentation.Common;
+using HyperRTS.Presentation.Effects.Streams;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Common.Prefabs;
 using HyperRTS.Simulation.Common.Systems;
@@ -21,6 +22,7 @@ namespace HyperRTS.Presentation.Effects.Rig
         private TypeCatalog<EffectSet> _catalog;
         private EffectPool _pool;
         private CueVisibility _visibility;
+        private TracerFlights _tracers;
 
         protected override void OnCreate()
         {
@@ -29,6 +31,7 @@ namespace HyperRTS.Presentation.Effects.Rig
                 EffectSet.Read);
             _pool = World.GetOrCreateSystemManaged<EffectPoolSystem>().Pool;
             _visibility = new CueVisibility(ref CheckedStateRef);
+            _tracers = new TracerFlights(_pool);
             RequireForUpdate<PrefabRegistry>();
             RequireForUpdate<CueQueue>();
         }
@@ -49,12 +52,20 @@ namespace HyperRTS.Presentation.Effects.Rig
                 {
                     PlayImpact(cue, registry, terrain, hasTerrain);
                 }
+                else if (cue.Slot == CueSlot.Tracer)
+                {
+                    _tracers.Launch(FindRig(cue, registry), cue);
+                }
                 else
                 {
                     _pool.Play(FindRig(cue, registry), cue.Position, EffectPose.Facing(cue.Direction));
                 }
             }
+
+            _tracers.Advance(SystemAPI.Time.DeltaTime);
         }
+
+        protected override void OnStopRunning() => _tracers.Clear();
 
         private GameObject FindRig(in CueEvent effect, in PrefabRegistry registry)
         {

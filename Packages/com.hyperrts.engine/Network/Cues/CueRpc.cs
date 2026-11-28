@@ -67,7 +67,7 @@ public struct CueRpc : IRpcCommand
     // A battle fires and lands far more shots than anything else, and losing one of them goes unnoticed.
     private static int Priority(CueSlot slot) => slot switch
     {
-        CueSlot.Fire => 2,
+        CueSlot.Fire or CueSlot.Tracer => 2,
         CueSlot.Impact => 1,
         _ => 0,
     };

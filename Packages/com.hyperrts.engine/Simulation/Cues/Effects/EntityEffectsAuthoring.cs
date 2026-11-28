@@ -22,6 +22,9 @@ public class EntityEffectsAuthoring : AuthoringBehaviour
     [Tooltip("Child transform the fire rig plays at; none plays it at the root.")]
     public Transform muzzle;
 
+    [Tooltip("A streak from the muzzle to where an instant-hit round lands, on the shots its weapon's Tracer Every picks.")]
+    public GameObject tracer;
+
     [Tooltip("On death, where it dies (explosion, collapse dust).")]
     public GameObject death;
 
@@ -43,6 +46,9 @@ public class EntityEffectsAuthoring : AuthoringBehaviour
 
         [Tooltip("Child transform the rig plays at; none plays it at the root.")]
         public Transform muzzle;
+
+        [Tooltip("The weapon's tracer, as the unit's own.")]
+        public GameObject tracer;
     }
 
     public static DynamicBuffer<EntityEffect> Add(EntityWriter writer) =>
@@ -66,6 +72,7 @@ public class EntityEffectsAuthoring : AuthoringBehaviour
             var effects = Add(writer);
             var muzzle = Socket(this, authoring.transform, authoring.muzzle);
             Set(effects, CueSlot.Fire, authoring.fire, muzzle);
+            Set(effects, CueSlot.Tracer, authoring.tracer, default);
             Set(effects, CueSlot.Death, authoring.death, default);
             Set(effects, CueSlot.Ability, authoring.ability, default);
             Set(effects, CueSlot.Warning, authoring.warning, default);
@@ -74,6 +81,7 @@ public class EntityEffectsAuthoring : AuthoringBehaviour
                 var mount = authoring.mountFire[i];
                 Set(effects, CueSlot.Fire, mount.rig,
                     Socket(this, authoring.transform, mount.muzzle), (byte)(i + 1));
+                Set(effects, CueSlot.Tracer, mount.tracer, default, (byte)(i + 1));
             }
         }
     }
