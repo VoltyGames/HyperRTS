@@ -48,7 +48,9 @@ public struct SquadFigure : IBufferElementData
     /// <summary>The action both halves of the body play the clip of, and its gear shows for; None for none.</summary>
     public MemberAction Action;
 
-    /// <summary>True on the frame its weapon fired, which restarts the fire clip.</summary>
+    public FigureOneShot OneShot;
+
+    /// <summary>True on the frame its weapon fired, which restarts the fire clip once it has played out.</summary>
     public bool Shot;
 
     /// <summary>The clip the legs play now, and when it started on the clock, which the upper body follows when it plays the same.</summary>
@@ -77,12 +79,12 @@ public struct SquadFigure : IBufferElementData
     public bool UpperPlayed;
     public bool Retimed;
 
-    /// <summary>Start and rate of the upper body's clip when it was switched.</summary>
+    /// <summary>Start and rate of the upper body's clip when it was last switched.</summary>
     public float UpperStart;
 
     public float UpperRate;
 
-    /// <summary>Clock time a dying figure hides at.</summary>
+    /// <summary>Clock time a fallen figure hides at, once the corpse system lets it go; infinite until then.</summary>
     public float HideAt;
 
     /// <summary>True once a dying figure's handover time has passed, whether it became a ragdoll or keeps its fall clip.</summary>
@@ -132,6 +134,7 @@ public struct SquadFigure : IBufferElementData
         Other.Model = shown;
         ShowsOther = !ShowsOther;
         State = FigureState.Unset;
+        OneShot.Until = 0f;
         Lower = default;
         Upper = default;
         LowerRate = 1f;
@@ -150,8 +153,12 @@ public struct SquadFigure : IBufferElementData
     {
         LowerPlayed = lower;
         UpperPlayed = upper;
-        UpperStart = upperStart;
-        UpperRate = upperRate;
+        if (upper)
+        {
+            UpperStart = upperStart;
+            UpperRate = upperRate;
+        }
+
         ClipEdits++;
     }
 
@@ -161,10 +168,6 @@ public struct SquadFigure : IBufferElementData
         Retimed = true;
         ClipEdits++;
     }
-
-    /// <summary>Whether the clips played were chosen for another posture, firing or action than these.</summary>
-    public readonly bool PoseDiffers(Posture posture, bool firing, MemberAction action) =>
-        Firing != firing || Posture != posture || Action != action;
 
     /// <summary>Times its own speed that <paramref name="clip"/> plays so its feet keep to the ground at the figure's speed.</summary>
     public readonly float RateFor(in ClipRange clip)
@@ -236,8 +239,11 @@ public struct SquadFigure : IBufferElementData
         LastPosition = position;
     }
 
-    /// <summary>The state this figure moves to: a dead member's figure dies then hides, a living one's shows <paramref name="living"/>.</summary>
-    public readonly FigureState Next(bool alive, FigureState living, float now)
+    /// <summary>
+    /// The state this figure moves to: a dead member's figure dies and stays down until the corpse system hides it, a
+    /// living one's shows <paramref name="living"/>.
+    /// </summary>
+    public readonly FigureState Next(bool alive, FigureState living)
     {
         if (alive)
         {
@@ -250,12 +256,7 @@ public struct SquadFigure : IBufferElementData
             return FigureState.Hidden;
         }
 
-        if (State != FigureState.Die)
-        {
-            return FigureState.Die;
-        }
-
-        return now >= HideAt ? FigureState.Hidden : FigureState.Die;
+        return FigureState.Die;
     }
 
     /// <summary>Whether this dying figure reaches its handover from the fall clip at <paramref name="now"/>.</summary>

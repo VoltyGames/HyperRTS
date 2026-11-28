@@ -68,12 +68,52 @@ float3x4 BoneMatrixAt(uint bone, float3 frame)
     return matrices;
 }
 
+// The rotation of a rigid skinning matrix as a quaternion (x, y, z, w).
+float4 RotationQuaternion(float3x4 m)
+{
+    float trace = m._m00 + m._m11 + m._m22;
+    if (trace > 0.0)
+    {
+        float s = sqrt(trace + 1.0) * 2.0;
+        return float4(m._m21 - m._m12, m._m02 - m._m20, m._m10 - m._m01, 0.25 * s * s) / s;
+    }
+    if (m._m00 > m._m11 && m._m00 > m._m22)
+    {
+        float s = sqrt(1.0 + m._m00 - m._m11 - m._m22) * 2.0;
+        return float4(0.25 * s * s, m._m01 + m._m10, m._m02 + m._m20, m._m21 - m._m12) / s;
+    }
+    if (m._m11 > m._m22)
+    {
+        float s = sqrt(1.0 + m._m11 - m._m00 - m._m22) * 2.0;
+        return float4(m._m01 + m._m10, 0.25 * s * s, m._m12 + m._m21, m._m02 - m._m20) / s;
+    }
+    float s = sqrt(1.0 + m._m22 - m._m00 - m._m11) * 2.0;
+    return float4(m._m02 + m._m20, m._m12 + m._m21, 0.25 * s * s, m._m10 - m._m01) / s;
+}
+
+// Blends two rigid skinning matrices: rotations by normalized lerp the short way round, translations linearly, so
+// limbs keep their length mid-fade as a matrix lerp would not.
+float3x4 BlendRigid(float3x4 from, float3x4 to, float t)
+{
+    float4 a = RotationQuaternion(from);
+    float4 b = RotationQuaternion(to);
+    float4 q = normalize(lerp(a, dot(a, b) < 0.0 ? -b : b, t));
+    float3 moved = lerp(float3(from._m03, from._m13, from._m23), float3(to._m03, to._m13, to._m23), t);
+    float xx = q.x * q.x, yy = q.y * q.y, zz = q.z * q.z;
+    float xy = q.x * q.y, xz = q.x * q.z, yz = q.y * q.z;
+    float wx = q.w * q.x, wy = q.w * q.y, wz = q.w * q.z;
+    return float3x4(
+        float4(1.0 - 2.0 * (yy + zz), 2.0 * (xy - wz), 2.0 * (xz + wy), moved.x),
+        float4(2.0 * (xy + wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz - wx), moved.y),
+        float4(2.0 * (xz - wy), 2.0 * (yz + wx), 1.0 - 2.0 * (xx + yy), moved.z));
+}
+
 float3x4 BonePose(uint bone, BoneSide side)
 {
     float3x4 pose = BoneMatrixAt(bone, side.frame);
     if (side.shown < 1.0)
     {
-        pose = lerp(BoneMatrixAt(bone, side.old), pose, side.shown);
+        pose = BlendRigid(BoneMatrixAt(bone, side.old), pose, side.shown);
     }
     return pose;
 }

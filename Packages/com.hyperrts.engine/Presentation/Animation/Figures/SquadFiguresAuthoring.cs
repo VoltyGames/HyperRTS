@@ -60,9 +60,13 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
     [Min(0.3f)]
     public float runSpeed = 3f;
 
-    [Tooltip("Seconds a dropped figure stays down before it hides.")]
+    [Tooltip("Least seconds a fallen figure lies on show. Past it, it goes once out of the camera's view, or fades while more than the fallen cap lie on show.")]
     [Min(0f)]
     public float dieHold = 3f;
+
+    [Tooltip("Most fallen figures of every squad, ragdolls or not, that lie on show in view; past their hold the oldest over it fade.")]
+    [Min(0)]
+    public int fallenCap = 40;
 
     [Header("Variety")]
     [Tooltip("Smallest and largest uniform scale a figure takes about its feet, so soldiers differ in height.")]
@@ -97,6 +101,7 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
     {
         RunSpeed = runSpeed,
         DieHold = dieHold,
+        FallenCap = fallenCap,
         Variety = new FigureVariety
         {
             Scale = scaleRange, ValueShift = valueShift, HueShift = hueShift, Dust = dustRange,

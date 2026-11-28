@@ -12,9 +12,16 @@ with `BoneAnimatedAuthoring` renderers sharing one `BoneClipTable`. Figure i sho
 (`SquadFiguresRule`).
 
 Each figure has a `FigureClipSet` that picks clips from the table by name: legs and fire per posture, a whole-body clip
-per `MemberAction` and deaths per posture. Every entry is required: an unset one or a missing name fails the bake and
-nothing falls back. `SquadFigureSystem` plays them; a clip with a `groundSpeed` plays at the figure's speed over that,
-so feet don't slide. The squad records each figure's clips, and every figure part (`FigurePart`, added at bake) picks
+per `MemberAction`, the cover clips, the clips played once, and deaths per posture. Every entry is required: an unset
+one or a missing name fails the bake and nothing falls back. `SquadFigureSystem` plays them; a clip with a
+`groundSpeed` plays at the figure's speed over that, so feet don't slide. A shot while the fire clip still plays lets
+it run on, and one after it ends plays it again.
+
+A halted figure that isn't working plays a whole-body clip once (`FigureOneShot`) when its replicated state changes:
+a hit on a living member (`hit`, by posture), taking or leaving cover while crouched (`cover.enter`, `cover.exit`), a
+posture change (`postureChanges`) and, while crouched, a rise in its squad's `Suppression` (`duck`). Moving cuts it
+short, since the clips play in place. A crouched member in cover loops `cover.idle`, or `cover.peek` while its squad
+has suppression, and fires with the crouch clips. The squad records each figure's clips, and every figure part (`FigurePart`, added at bake) picks
 up a change itself, so only chunks with a changed part are written. `SquadFigurePlacementSystem` stands each figure on the ground under its own feet (`NavGround.Footing`), so a squad on a slope neither sinks nor floats, and turns a figure to its weapon's `WeaponPose` yaw while it fires (a
 launcher or an extra weapon aims on its own; a hull-fixed rifle turns the squad), else to its cover heading, else to
 the squad's facing.
@@ -45,8 +52,10 @@ is an error. `deployedModel` is a child (a gun on its tripod) shown while the sq
 
 ## Deaths and ragdolls
 
-A dead member's figure plays its fall (the shot fall, or the blast fall for the side the blast came from) and hides
-after `dieHold`. When the bone set has a ragdoll, `CorpseSystem` decides at the handover, `handoverTime` into the fall:
+A dead member's figure plays its fall (the shot fall, or the blast fall for the side the blast came from) and stays
+down for at least `dieHold`. Past it, a fallen figure or corpse goes at once when it is out of the camera's view, and
+while more than `fallenCap` lie on show, the first fallen fade out over `SquadFigures.FadeTime` (`FallenFigures`,
+through the fog's `RevealFade` dither). When the bone set has a ragdoll, `CorpseSystem` decides at the handover, `handoverTime` into the fall:
 a figure within `cameraDistance` of the camera, with a pose slot free, becomes a `Corpse`; the rest keep their fall.
 A frame makes and hands over at most `DetailBudget.CorpsesPerFrameAt` corpses, nearest the camera first, so a blast
 that kills hundreds spreads its cost over frames.
@@ -61,8 +70,8 @@ that kills hundreds spreads its cost over frames.
   away from the blast and `blastLift` up.
 - `CorpsePoseSystem` writes each bone into the slot as its body moved since the handover (bones without a body ride
   on `boneBodies`) and keeps the copies' render bounds round the bodies. Once every body is under `restSpeed` for
-  `restTime`, or after `settleTime`, the bodies go and the slot keeps the last pose. The corpse and its slot go at the
-  figure's hide time.
+  `restTime`, or after `settleTime`, the bodies go and the slot keeps the last pose. The corpse and its slot go as a
+  fallen figure does.
 - The client never sees the last member die: the ghost goes the tick it does, often with every member in one blast. Each
   squad keeps a cleanup `SquadEnd` and a `ShownFigure` per figure (place, posture, fall). Every squad's death plays a
   death cue, sound or not (`CueWriter`), so when the ghost goes and a seen death cue naming its `SpawnNumber` (kept on

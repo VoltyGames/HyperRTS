@@ -36,6 +36,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         private CorpseBodies _bodies;
         private CorpseCopies _copies;
         private CorpseDeathCues _deaths;
+        private FallenFigures _fallen;
         private EntityQuery _newSquads;
         private EntityQuery _goneSquads;
         private EntityQuery _corpses;
@@ -49,6 +50,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             _bodies = new CorpseBodies(EntityManager);
             _copies = new CorpseCopies(EntityManager, _budget);
             _deaths = new CorpseDeathCues(ref CheckedStateRef, EntityManager);
+            _fallen = new FallenFigures(EntityManager);
             _newSquads = SystemAPI.QueryBuilder().WithAll<SquadFigures, EntityInfo, SpawnNumber, Owner>().WithNone<SquadEnd>().Build();
             _goneSquads = SystemAPI.QueryBuilder().WithAll<SquadEnd>().WithNone<SquadFigures>().Build();
             _corpses = SystemAPI.QueryBuilder().WithAll<Corpse>().Build();
@@ -58,6 +60,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         {
             _budget.Dispose();
             _bodies.Dispose();
+            _fallen.Dispose();
         }
 
         protected override void OnUpdate()
@@ -81,17 +84,29 @@ namespace HyperRTS.Presentation.Animation.Figures
 
             HandOverFigures();
             UpdateCorpses();
+            RetireFallen();
         }
 
         private void Scan()
         {
             _budget.Handovers.Clear();
+            _fallen.Fallen.Clear();
             new CorpseScanJob
             {
                 Now = _now,
                 Places = SystemAPI.GetComponentLookup<LocalToWorld>(true),
                 Handovers = _budget.Handovers,
+                Fallen = _fallen.Fallen,
             }.Run();
+        }
+
+        // After the corpses that hid this frame are gone, so they don't count.
+        private void RetireFallen()
+        {
+            using var corpses = _corpses.ToEntityArray(Allocator.Temp);
+            _fallen.AddCorpses(corpses);
+            _switch.Update(ref CheckedStateRef);
+            _fallen.Retire(_budget, ref _switch, _now);
         }
 
         // A ghost also goes when its squad walks into fog, so only one its death cue named leaves corpses.
@@ -144,6 +159,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                 var figure = EntityManager.GetBuffer<SquadFigure>(handover.Squad)[handover.Figure];
                 var world = handover.World;
                 ref var ragdoll = ref figure.Clips.Value.Ragdoll;
+                var squad = EntityManager.GetComponentData<SquadFigures>(handover.Squad);
                 if (_budget.Left <= 0 || !TryTakeSlot(ref ragdoll, world.c3.xyz, out var slot))
                 {
                     continue;
@@ -157,6 +173,8 @@ namespace HyperRTS.Presentation.Animation.Figures
                     Throw = ragdoll.Tuning.Throw(handover.Member.Death, handover.Member.BlastDirection),
                     HandedOver = true,
                     HideAt = figure.HideAt,
+                    HeldUntil = figure.StateSince + squad.DieHold,
+                    FallenCap = squad.FallenCap,
                 };
                 var owner = EntityManager.GetComponentData<Owner>(handover.Squad).Value;
                 var root = _copies.Create(handover.Squad, figure.Figure, corpse, owner, figure.Look, figure.Action);

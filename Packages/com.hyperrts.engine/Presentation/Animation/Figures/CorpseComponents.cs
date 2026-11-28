@@ -36,7 +36,13 @@ public struct Corpse : IComponentData
 
     public float SlowSince;
 
+    /// <summary>Clock time it hides at, once it may go; infinite until then.</summary>
     public float HideAt;
+
+    /// <summary>Clock time its hold ends, and the squad's cap of fallen figures on show, as on its squad.</summary>
+    public float HeldUntil;
+
+    public int FallenCap;
 
     /// <summary>Metres the figure reaches from a body, padding the bodies into the copies' render bounds.</summary>
     public float Reach;

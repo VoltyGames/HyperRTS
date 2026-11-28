@@ -26,6 +26,37 @@ public struct PostureClips
     };
 }
 
+/// <summary>The whole-body clips played once as a halted figure moves between postures.</summary>
+[Serializable]
+public struct PostureChangeClips
+{
+    public string standToCrouch;
+    public string crouchToStand;
+
+    [Tooltip("Played going prone from standing or crouching.")]
+    public string toProne;
+
+    [Tooltip("Played getting up from prone, standing or crouching.")]
+    public string fromProne;
+}
+
+/// <summary>The whole-body clips of a crouched member holding cover.</summary>
+[Serializable]
+public struct CoverClips
+{
+    [Tooltip("Played once on taking cover.")]
+    public string enter;
+
+    [Tooltip("Loops in cover while its squad is under no fire.")]
+    public string idle;
+
+    [Tooltip("Loops in cover while its squad is under fire, looking for the shooter.")]
+    public string peek;
+
+    [Tooltip("Played once on leaving cover.")]
+    public string exit;
+}
+
 /// <summary>The whole-body clip a member plays while it does an action.</summary>
 [Serializable]
 public struct ActionClip
@@ -37,7 +68,7 @@ public struct ActionClip
 }
 
 /// <summary>
-/// Which bone clip a squad figure plays for each posture, motion, action and death. Every entry is required, so a
+/// Which bone clip a squad figure plays for each posture, motion, action, cover, reaction and death. Every entry is required, so a
 /// missing one fails the bake naming this set and the entry.
 /// </summary>
 [CreateAssetMenu(menuName = HyperRTSMenu.Animation + "Figure Clip Set", fileName = "FigureClipSet")]
@@ -61,6 +92,18 @@ public class FigureClipSet : ScriptableObject
     [Header("Whole body")]
     [Tooltip("The clip for each member action except None.")]
     public List<ActionClip> actions = [];
+
+    [Header("Played once")]
+    [Tooltip("Clips played once when a living member takes a hit, by posture.")]
+    public PostureClips hit;
+
+    [Tooltip("Clip played once by a crouched member when fire on its squad grows.")]
+    public string duck;
+
+    public PostureChangeClips postureChanges;
+
+    [Header("Cover")]
+    public CoverClips cover;
 
     [Header("Deaths")]
     [Tooltip("Clips played once when a shot drops the figure, by posture.")]
@@ -102,6 +145,7 @@ public class FigureClipSet : ScriptableObject
             var legRanges = builder.Allocate(ref root.Legs, Postures.Length * FigureClips.Motions);
             var fireRanges = builder.Allocate(ref root.Fire, Postures.Length);
             var fallRanges = builder.Allocate(ref root.Falls, Postures.Length * FigureClips.FallKinds);
+            var hitRanges = builder.Allocate(ref root.Hits, Postures.Length);
             foreach (var posture in Postures)
             {
                 var at = (int)posture;
@@ -110,6 +154,7 @@ public class FigureClipSet : ScriptableObject
                 legRanges[at * FigureClips.Motions + 2] = Find(table, "run", posture, run);
                 fireRanges[at] = Find(table, "fire", posture, fire);
                 fireRanges[at].Loop = false;
+                hitRanges[at] = Once(Find(table, "hit", posture, hit));
                 fallRanges[at * FigureClips.FallKinds] = Find(table, "shotDeath", posture, shotDeath);
                 foreach (BlastSide side in Enum.GetValues<BlastSide>())
                 {
@@ -118,6 +163,7 @@ public class FigureClipSet : ScriptableObject
             }
 
             FillActions(table, builder.Allocate(ref root.Actions, Enum.GetValues<MemberAction>().Length));
+            FillOnce(table, ref root);
             Ragdoll.Build(builder, ref root.Ragdoll, table);
             return builder.CreateBlobAssetReference<FigureClips>(Allocator.Persistent);
         }
@@ -144,6 +190,26 @@ public class FigureClipSet : ScriptableObject
 
             actionClips[(int)action] = Find(table, $"action {action}", actions[entry].clip);
         }
+    }
+
+    private void FillOnce(BoneClipTable table, ref FigureClips root)
+    {
+        root.Duck = Once(Find(table, "duck", duck));
+        root.StandToCrouch = Once(Find(table, "postureChanges standToCrouch", postureChanges.standToCrouch));
+        root.CrouchToStand = Once(Find(table, "postureChanges crouchToStand", postureChanges.crouchToStand));
+        root.ToProne = Once(Find(table, "postureChanges toProne", postureChanges.toProne));
+        root.FromProne = Once(Find(table, "postureChanges fromProne", postureChanges.fromProne));
+        root.CoverEnter = Once(Find(table, "cover enter", cover.enter));
+        root.CoverIdle = Find(table, "cover idle", cover.idle);
+        root.CoverPeek = Find(table, "cover peek", cover.peek);
+        root.CoverExit = Once(Find(table, "cover exit", cover.exit));
+    }
+
+    // A clip played once holds its last row rather than looping, whatever the table says.
+    private static ClipRange Once(ClipRange range)
+    {
+        range.Loop = false;
+        return range;
     }
 
     private ClipRange Find(BoneClipTable table, string entry, Posture posture, PostureClips clips) =>

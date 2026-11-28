@@ -28,7 +28,7 @@ always the sum of its living members'. A dead member keeps its place in the buff
 - **Upgrades.** A member may name an `upgradedWeapon`, normally a research-gated extra weapon. While that mount is
   enabled (`MountUnlockSystem`) the member carries it instead of its base weapon.
 - **Slots.** Members walk toward a slot: a wedge along the heading while the squad moves, a ring when it halts, never
-  past `SquadRules.MaxSpread`. They close at a share of the squad's speed, so a straggler runs. Squads inside a
+  past `SquadRules.MaxSpread`. A new squad's members start at their first slots. They close at a share of the squad's speed, so a straggler runs. Squads inside a
   container don't walk.
 - **Footing.** `SquadGround` keeps formation slots, and where members get to on the way, off the hulls of allied
   vehicles round the squad (one `SpatialIndex.QueryHulls` per squad), each moving straight out to its nearer side,

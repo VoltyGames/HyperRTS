@@ -25,7 +25,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         public NativeQueue<FigureHide>.ParallelWriter Hides;
 
         private void Execute(Entity entity, ref SquadFigures squad, DynamicBuffer<SquadFigure> figures,
-            in DynamicBuffer<SquadMember> members, in LocalToWorld place)
+            in DynamicBuffer<SquadMember> members, in LocalToWorld place, in Suppression suppression)
         {
             var hasPoses = Poses.TryGetBuffer(entity, out var poses);
             var count = math.min(figures.Length, members.Length);
@@ -48,40 +48,42 @@ namespace HyperRTS.Presentation.Animation.Figures
 
                 var shots = hasPoses && member.Weapon < poses.Length ? poses[member.Weapon].Shots : (byte)0;
                 var moving = FigureState.Idle;
-                var activity = new FigureActivity(false, MemberAction.None);
+                var activity = default(FigureActivity);
                 if (member.Alive)
                 {
-                    activity = Observe(ref figure, member, place.Position, shots, squad, out moving);
+                    figure.Observe(place.Position + new float3(figure.Offset.x, 0f, figure.Offset.y), shots, DeltaTime);
+                    activity = Observe(ref figure, member, squad, suppression.Value, out moving);
                 }
 
-                var next = figure.Next(member.Alive, moving, Now);
-                Animate(entity, ref figure, next, member, activity, squad);
+                var next = figure.Next(member.Alive, moving);
+                Animate(entity, ref figure, next, member, activity);
 
                 figures[i] = figure;
             }
         }
 
-        private FigureActivity Observe(ref SquadFigure figure, in SquadMember member, float3 squadPosition, byte shots,
-            in SquadFigures squad, out FigureState moving)
+        private FigureActivity Observe(ref SquadFigure figure, in SquadMember member, in SquadFigures squad,
+            float suppression, out FigureState moving)
         {
-            var feet = squadPosition + new float3(figure.Offset.x, 0f, figure.Offset.y);
             var hold = figure.Clips.Value.FireHold(member.Posture);
-            figure.Observe(feet, shots, DeltaTime);
             var firing = figure.Shots.Within(hold);
             moving = squad.Moving(figure.Speed, figure.State, Now - figure.StateSince);
-            return new FigureActivity(firing, Working(member, moving, firing));
+            var action = Working(member, moving, firing);
+            // A walking figure would slide through a clip played in place.
+            var react = figure.State == FigureState.Idle && moving == FigureState.Idle && action == MemberAction.None;
+            figure.OneShot.Watch(ref figure.Clips.Value, member, figure.Posture, suppression, react, Now);
+            var covered = member.Cover != CoverKind.None && member.Posture == Posture.Crouch;
+            return new FigureActivity(firing, action, covered, suppression > 0f);
         }
 
         private void Animate(Entity root, ref SquadFigure figure, FigureState next, in SquadMember member,
-            in FigureActivity activity, in SquadFigures squad)
+            in FigureActivity activity)
         {
             if (next != figure.State)
             {
-                Show(root, ref figure, next, member, activity, squad);
+                Show(root, ref figure, next, member, activity);
             }
-            else if (next != FigureState.Die && next != FigureState.Hidden
-                && (figure.PoseDiffers(member.Posture, activity.Firing, activity.Action)
-                    || activity.Firing && figure.Shot))
+            else if (next != FigureState.Die && next != FigureState.Hidden)
             {
                 Pose(ref figure, next, member.Posture, activity);
             }
@@ -105,7 +107,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         }
 
         private void Show(Entity root, ref SquadFigure figure, FigureState next, in SquadMember member,
-            in FigureActivity activity, in SquadFigures squad)
+            in FigureActivity activity)
         {
             var hidden = next == FigureState.Hidden;
             Hides.Enqueue(new FigureHide { Root = root, Branch = figure.Figure, Hide = hidden });
@@ -118,7 +120,7 @@ namespace HyperRTS.Presentation.Animation.Figures
 
             if (next == FigureState.Die)
             {
-                figure.HideAt = Now + squad.DieHold;
+                figure.HideAt = float.PositiveInfinity;
                 Fall(ref figure, DieClip(figure, member));
                 return;
             }
@@ -141,25 +143,31 @@ namespace HyperRTS.Presentation.Animation.Figures
         }
 
         // The legs follow motion and posture; the upper body fires over them or keeps their clip, in step with them.
+        // A shot while the fire clip still plays lets it run on, since a restart would fade from the clip's own pose.
         private void Pose(ref SquadFigure figure, FigureState moving, Posture posture, in FigureActivity activity)
         {
-            var firing = activity.Firing;
-            var working = activity.Action != MemberAction.None;
             figure.Posture = posture;
-            figure.Firing = firing;
+            figure.Firing = activity.Firing;
             figure.Action = activity.Action;
-            ref var clips = ref figure.Clips.Value;
-            var lower = working ? clips.Action(activity.Action) : clips.Lower(posture, moving);
-            var upper = working ? clips.Action(activity.Action) : clips.Upper(posture, moving, firing);
+            var once = figure.OneShot.Plays(Now);
+            Pick(ref figure, moving, activity, once, out var lower, out var upper);
             var lowerChanged = !figure.Lower.SameAs(lower);
             if (lowerChanged)
             {
                 figure.Lower = lower;
-                figure.LowerRate = figure.RateFor(lower);
+                figure.LowerRate = once ? 1f : figure.RateFor(lower);
                 figure.LowerStart = figure.StartTime(lower, Now, figure.LowerRate);
             }
 
-            var upperChanged = figure.Shot && firing || !figure.Upper.SameAs(upper);
+            var sameUpper = figure.Upper.SameAs(upper);
+            var fireRuns = sameUpper && Now < figure.UpperStart + upper.FrameCount / upper.Fps;
+            var refire = figure.Shot && activity.Firing && !once && !upper.Loop && !fireRuns;
+            var upperChanged = !sameUpper || refire;
+            if (!lowerChanged && !upperChanged)
+            {
+                return;
+            }
+
             figure.Upper = upper;
             var upperStart = figure.LowerStart;
             var upperRate = figure.LowerRate;
@@ -170,6 +178,30 @@ namespace HyperRTS.Presentation.Animation.Figures
             }
 
             figure.MarkPlayed(lowerChanged, upperChanged, upperStart, upperRate);
+        }
+
+        // A clip played once covers the whole body, then an action, then cover while it holds fire.
+        private static void Pick(ref SquadFigure figure, FigureState moving, in FigureActivity activity, bool once,
+            out ClipRange lower, out ClipRange upper)
+        {
+            ref var clips = ref figure.Clips.Value;
+            if (once)
+            {
+                lower = upper = figure.OneShot.Clip;
+            }
+            else if (activity.Action != MemberAction.None)
+            {
+                lower = upper = clips.Action(activity.Action);
+            }
+            else if (activity.Covered && !activity.Firing && moving == FigureState.Idle)
+            {
+                lower = upper = activity.UnderFire ? clips.CoverPeek : clips.CoverIdle;
+            }
+            else
+            {
+                lower = clips.Lower(figure.Posture, moving);
+                upper = clips.Upper(figure.Posture, moving, activity.Firing);
+            }
         }
 
         private void Fall(ref SquadFigure figure, in ClipRange clip)

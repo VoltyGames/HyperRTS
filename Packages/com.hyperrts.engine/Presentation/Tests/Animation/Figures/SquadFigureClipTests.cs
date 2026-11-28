@@ -90,7 +90,7 @@ public class SquadFigureClipTests : SquadFigureFixture
     }
 
     [Test]
-    public void FireClip_PlaysOncePerShotAndTheFigureKeepsFiringForItsLength()
+    public void FireClip_RunsOnThroughAShotAndRestartsOnOneAfterItEnds()
     {
         Update();
         _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
@@ -98,12 +98,15 @@ public class SquadFigureClipTests : SquadFigureFixture
         var first = Upper(0).Value.w;
 
         Advance(FireLength / 2f);
-        Assert.IsTrue(Plays(Upper(0), Range(30, false)), "still firing before the clip ends");
-        Assert.AreEqual(first, Upper(0).Value.w, "a clip that is not shot again plays on");
-
         _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
         Update();
-        Assert.Greater(Upper(0).Value.w, first, "another shot restarts the clip");
+        Assert.IsTrue(Plays(Upper(0), Range(30, false)));
+        Assert.AreEqual(first, Upper(0).Value.w, "a shot inside the clip lets it run on, so it doesn't snap");
+
+        Advance(FireLength * 0.6f);
+        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Update();
+        Assert.Greater(Upper(0).Value.w, first, "a shot after the clip ended plays it again");
 
         Advance(FireLength);
         Assert.IsTrue(Plays(Upper(0), Range(0, true)));

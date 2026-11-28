@@ -29,7 +29,7 @@ public readonly struct BoneTexture
     public float4x4 Pose(int bone, in BoneSide side)
     {
         var pose = Skin(bone, side.Frame);
-        return side.Shown < 1f ? Lerp(Skin(bone, side.Old), pose, side.Shown) : pose;
+        return side.Shown < 1f ? BlendRigid(Skin(bone, side.Old), pose, side.Shown) : pose;
     }
 
     private float4x4 Skin(int bone, float3 frame) =>
@@ -40,6 +40,13 @@ public readonly struct BoneTexture
         var at = row * _width + bone * 3;
         var rows = new float4x4((float4)_texels[at], (float4)_texels[at + 1], (float4)_texels[at + 2], new float4(0f, 0f, 0f, 1f));
         return math.transpose(rows);
+    }
+
+    // Rotation and translation apart, as BlendRigid in the shader, so limbs keep their length mid-fade.
+    private static float4x4 BlendRigid(in float4x4 from, in float4x4 to, float t)
+    {
+        var turn = math.nlerp(new quaternion(new float3x3(from)), new quaternion(new float3x3(to)), t);
+        return new float4x4(turn, math.lerp(from.c3.xyz, to.c3.xyz, t));
     }
 
     private static float4x4 Lerp(in float4x4 from, in float4x4 to, float t) => new(

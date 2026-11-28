@@ -76,6 +76,9 @@ public struct SquadMember : IBufferElementData
     /// <summary>Server only: the offset it walks toward.</summary>
     [GhostField(SendData = false)] public float2 Slot;
 
+    /// <summary>Server only: false until its first slot, which a new squad's members start at instead of walking out to.</summary>
+    [GhostField(SendData = false)] public bool Placed;
+
     /// <summary>
     /// Protection it has now: from its spot once it stands there, or light from every side on a concealing cell
     /// (woods, tall crops) with no spot. None while it walks.
@@ -148,6 +151,24 @@ public struct SquadMember : IBufferElementData
 
     public static byte PackHeading(float2 direction) =>
         (byte)((int)math.round(math.atan2(direction.y, direction.x) * (256f / (math.PI * 2f))) & 255);
+
+    /// <summary>
+    /// Walks <see cref="Offset"/> up to <paramref name="reach"/> metres toward <see cref="Slot"/>, or starts it there
+    /// on its first slot, and returns how far the slot was.
+    /// </summary>
+    public float WalkToSlot(float reach)
+    {
+        if (!Placed)
+        {
+            Offset = Slot;
+            Placed = true;
+        }
+
+        var gap = Slot - Offset;
+        var length = math.length(gap);
+        Offset = length <= reach ? Slot : Offset + gap / length * reach;
+        return length;
+    }
 
     /// <summary>Stops holding a spot, so it walks to its slot again.</summary>
     public void LeaveSpot()

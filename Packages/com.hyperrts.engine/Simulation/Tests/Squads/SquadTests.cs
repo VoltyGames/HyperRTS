@@ -38,6 +38,7 @@ public class SquadTests : SquadFixture
         {
             var member = members[i];
             member.Offset = new float2(xs[i], 0f);
+            member.Placed = true;
             members[i] = member;
         }
     }
@@ -154,29 +155,29 @@ public class SquadTests : SquadFixture
     }
 
     [Test]
-    public void HaltedMembers_WalkToARingAroundTheSquad()
+    public void NewSquad_StartsAtItsRingAndAMemberPushedOffWalksBack()
     {
         var squad = World.SpawnArmedSquad(float3.zero, 0, 0, 0, 0);
-        var members = World.Buffer<SquadMember>(squad);
-        for (var i = 0; i < 4; i++)
-        {
-            var member = members[i];
-            member.Offset = float2.zero;
-            members[i] = member;
-        }
-
-        World.Tick();
-        Assert.Less(math.length(World.Buffer<SquadMember>(squad)[0].Offset), 0.5f, "a member walks, not jumps");
-
-        World.Run(2f);
-
         var rules = World.Singleton<SquadRules>();
+        World.Tick();
         for (var i = 0; i < 4; i++)
         {
             var offset = World.Buffer<SquadMember>(squad)[i].Offset;
-            Assert.AreEqual(0f, math.distance(offset, rules.SpreadSlot(i, 4)), 0.05f);
-            Assert.LessOrEqual(math.length(offset), rules.MaxSpread);
+            Assert.AreEqual(0f, math.distance(offset, rules.SpreadSlot(i, 4)), 0.05f, "starts at its place");
         }
+
+        var members = World.Buffer<SquadMember>(squad);
+        var pushed = members[0];
+        pushed.Offset = float2.zero;
+        members[0] = pushed;
+        World.Tick();
+        Assert.Less(math.length(World.Buffer<SquadMember>(squad)[0].Offset), 0.5f, "a placed member walks, not jumps");
+
+        World.Run(2f);
+
+        var back = World.Buffer<SquadMember>(squad)[0].Offset;
+        Assert.AreEqual(0f, math.distance(back, rules.SpreadSlot(0, 4)), 0.05f);
+        Assert.LessOrEqual(math.length(back), rules.MaxSpread);
     }
 
     [Test]

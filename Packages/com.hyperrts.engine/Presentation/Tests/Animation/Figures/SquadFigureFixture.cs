@@ -92,6 +92,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         _em.AddComponentData(squad, new SpawnNumber { Value = SquadNumber });
         _em.AddComponentData(squad, new Owner { Value = 1 });
         _em.AddBuffer<WeaponPose>(squad).Add(default);
+        _em.AddComponentData(squad, default(Suppression));
         var members = _em.AddBuffer<SquadMember>(squad);
         for (var i = 0; i < count; i++)
         {
@@ -99,7 +100,7 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         }
 
         var writer = new EntityWriter(_em, squad);
-        var setup = new SquadFigures { RunSpeed = 3f, DieHold = DieHold };
+        var setup = new SquadFigures { RunSpeed = 3f, DieHold = DieHold, FallenCap = 40 };
         SquadFiguresAuthoring.AddSquad(writer, setup, figures);
         return squad;
     }

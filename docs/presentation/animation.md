@@ -33,7 +33,9 @@ pose differs from the skeleton's fails the bake. Upper-body bones are written re
 frame, so the shader sets the upper body's clip on the hips of the legs' clip, and firing over a walk keeps the torso
 on the walking hips.
 
-The material turns on `_BONES`. `BoneAnimatedAuthoring` on a renderer bakes the start clip, render bounds and a
+A clip switch fades from the pose shown at the switch over the material's `_BoneFadeTime`, blending each bone's
+rotation (normalized quaternion lerp) and translation apart, so limbs keep their length; skinning matrices must be
+rigid. The material turns on `_BONES`. `BoneAnimatedAuthoring` on a renderer bakes the start clip, render bounds and a
 `PoseSlot` of -1. Game code plays a clip with `PlayingClip.Switch` using `SystemAPI.Time.ElapsedTime`, so pause and
 replay speed apply. Bone and rigid clip renderers carry Entities Graphics' `PerVertexMotionVectors_Tag`, so LitTeam's
 motion vector pass draws them every frame and poses each vertex at `_LastClipTime` as well as `_ClipTime`: upscalers

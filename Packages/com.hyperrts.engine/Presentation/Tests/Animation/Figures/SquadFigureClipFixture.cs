@@ -48,7 +48,7 @@ public abstract class SquadFigureClipFixture
         return clips;
     }
 
-    // Every clip the set names, ten rows apart from the offset; the falls play once and the rest loop.
+    // Every clip the set names in this order, ten rows apart from the offset; the falls play once and the rest loop.
     public static BoneClipTable Table(int offset)
     {
         var table = ScriptableObject.CreateInstance<BoneClipTable>();
@@ -56,13 +56,14 @@ public abstract class SquadFigureClipFixture
         {
             "Idle", "Walk", "Run", "Fire", "Die", "DieBlast_Front", "DieBlast_Back", "DieBlast_Left", "DieBlast_Right",
             "Dig", "CrouchIdle", "CrouchWalk", "CrouchFire", "ProneIdle", "ProneCrawl", "ProneFire", "ProneDie", "CrouchDie",
+            "HitBack", "KneelHit", "ProneHit", "Duck", "KneelFromStand", "KneelToStand", "CrouchToProne", "ProneToCrouch",
+            "CoverEnter", "CoverIdle", "CoverPeek", "CoverExit",
         };
-        var rows = new[] { 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170 };
         for (var i = 0; i < names.Length; i++)
         {
             table.clips.Add(new NamedClip
             {
-                name = names[i], startRow = offset + rows[i], frameCount = 10, fps = 10f, loop = !names[i].Contains("Die"),
+                name = names[i], startRow = offset + i * 10, frameCount = 10, fps = 10f, loop = !names[i].Contains("Die"),
             });
         }
 
@@ -86,6 +87,13 @@ public abstract class SquadFigureClipFixture
         set.blastBackDeath = Postures("DieBlast_Back", "CrouchDie", "ProneDie");
         set.blastLeftDeath = Postures("DieBlast_Left", "CrouchDie", "ProneDie");
         set.blastRightDeath = Postures("DieBlast_Right", "CrouchDie", "ProneDie");
+        set.hit = Postures("HitBack", "KneelHit", "ProneHit");
+        set.duck = "Duck";
+        set.postureChanges = new PostureChangeClips
+        {
+            standToCrouch = "KneelFromStand", crouchToStand = "KneelToStand", toProne = "CrouchToProne", fromProne = "ProneToCrouch",
+        };
+        set.cover = new CoverClips { enter = "CoverEnter", idle = "CoverIdle", peek = "CoverPeek", exit = "CoverExit" };
         return set;
     }
 

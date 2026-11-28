@@ -13,8 +13,14 @@ public struct SquadFigures : IComponentData
     /// <summary>Horizontal speed in m/s from which figures run instead of walk.</summary>
     public float RunSpeed;
 
-    /// <summary>Seconds a dropped figure shows its die clip before it hides.</summary>
+    /// <summary>Least seconds a fallen figure lies on show before it may go.</summary>
     public float DieHold;
+
+    /// <summary>Most fallen figures of every squad on show; past their hold the oldest over it fade.</summary>
+    public int FallenCap;
+
+    /// <summary>Seconds a fallen figure over the cap takes to fade out.</summary>
+    public const float FadeTime = 1.5f;
 
     /// <summary>The deployed weapon's model, a child of the unit shown while it is set up; null for none.</summary>
     public Entity DeployedModel;

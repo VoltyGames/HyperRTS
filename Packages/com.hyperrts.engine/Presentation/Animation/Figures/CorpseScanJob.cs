@@ -9,18 +9,18 @@ using Unity.Transforms;
 
 namespace HyperRTS.Presentation.Animation.Figures
 {
-    /// <summary>Records where each squad is and lists the figures that reached their handover.</summary>
+    /// <summary>Records where each squad is and lists its fallen figures and those that reached their handover.</summary>
     [BurstCompile]
-    [WithAll(typeof(SquadFigures))]
     internal partial struct CorpseScanJob : IJobEntity
     {
         public float Now;
         [ReadOnly] public ComponentLookup<LocalToWorld> Places;
         public NativeList<CorpseHandover> Handovers;
+        public NativeList<FallenFigure> Fallen;
 
         private void Execute(Entity entity, DynamicBuffer<SquadFigure> figures, in DynamicBuffer<SquadMember> members,
             DynamicBuffer<ShownFigure> shown, ref SquadEnd end, in EntityInfo info, in SpawnNumber number,
-            in Owner owner)
+            in Owner owner, in SquadFigures squad)
         {
             end.TypeId = info.TypeId;
             end.SpawnNumber = number.Value;
@@ -38,6 +38,15 @@ namespace HyperRTS.Presentation.Animation.Figures
                 {
                     figure.HandedOver = true;
                     Handovers.Add(new CorpseHandover { Squad = entity, Figure = i, Member = members[i], World = world });
+                }
+
+                if (figure.State == FigureState.Die)
+                {
+                    Fallen.Add(new FallenFigure
+                    {
+                        Squad = entity, Figure = i, Position = world.c3.xyz, HeldUntil = figure.StateSince + squad.DieHold,
+                        HideAt = figure.HideAt, FallenCap = squad.FallenCap,
+                    });
                 }
 
                 shown[i] = ShownFigure.Create(figure, members[i], world);

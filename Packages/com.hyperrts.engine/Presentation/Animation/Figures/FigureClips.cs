@@ -39,6 +39,19 @@ public struct FigureClips
     /// <summary>By posture then the shot fall and the four blast falls.</summary>
     public BlobArray<ClipRange> Falls;
 
+    /// <summary>By posture; each plays once when a living member takes a hit.</summary>
+    public BlobArray<ClipRange> Hits;
+
+    public ClipRange Duck;
+    public ClipRange StandToCrouch;
+    public ClipRange CrouchToStand;
+    public ClipRange ToProne;
+    public ClipRange FromProne;
+    public ClipRange CoverEnter;
+    public ClipRange CoverIdle;
+    public ClipRange CoverPeek;
+    public ClipRange CoverExit;
+
     /// <summary>The table's bones and ragdoll, which a dying figure becomes after its handover.</summary>
     public Ragdoll Ragdoll;
 
@@ -63,6 +76,24 @@ public struct FigureClips
     {
         var clip = Fire[(int)posture];
         return clip.FrameCount / clip.Fps;
+    }
+
+    public ClipRange Hit(Posture posture) => Hits[(int)posture];
+
+    /// <summary>The clip played once going from <paramref name="from"/> to another posture, <paramref name="to"/>.</summary>
+    public ClipRange PostureChange(Posture from, Posture to)
+    {
+        if (to == Posture.Prone)
+        {
+            return ToProne;
+        }
+
+        if (from == Posture.Prone)
+        {
+            return FromProne;
+        }
+
+        return to == Posture.Crouch ? StandToCrouch : CrouchToStand;
     }
 
     /// <summary>The whole-body clip for what a member does where it stands.</summary>

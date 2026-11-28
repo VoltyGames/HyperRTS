@@ -12,11 +12,11 @@ using UnityEngine;
 
 namespace HyperRTS.Presentation.Tests.Animation.Figures;
 
-/// <summary>Dying figures: the fall, the blast fall from the member's death cause, and hiding.</summary>
+/// <summary>Dying figures: the fall, the blast fall from the member's death cause, and hiding a squad that spawns hurt.</summary>
 public class SquadFigureDeathTests : SquadFigureFixture
 {
     [Test]
-    public void DroppedFigure_PlaysDieThenHides()
+    public void DroppedFigure_PlaysDieAndStaysDownForTheCorpseSystem()
     {
         Update();
         SetLiving(3);
@@ -24,14 +24,12 @@ public class SquadFigureDeathTests : SquadFigureFixture
 
         Assert.AreEqual(FigureState.Die, State(3));
         Assert.IsTrue(Plays(Lower(3), Range(40, false)));
+
+        Advance(DieHold * 2f);
+
+        Assert.AreEqual(FigureState.Die, State(3));
         Assert.IsTrue(Drawn(3));
-
-        Advance(DieHold);
-
-        Assert.AreEqual(FigureState.Hidden, State(3));
-        Assert.IsFalse(Drawn(3));
         Assert.AreEqual(FigureState.Idle, State(2));
-        Assert.IsTrue(Drawn(2));
     }
 
     [Test]

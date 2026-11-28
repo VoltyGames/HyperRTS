@@ -1,5 +1,7 @@
 using HyperRTS.Presentation.Animation.Bones;
 using HyperRTS.Presentation.Animation.Figures;
+using System.Collections.Generic;
+using NUnit.Framework;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -12,7 +14,13 @@ namespace HyperRTS.Presentation.Tests.Animation.Figures;
 /// <summary>A squad fixture whose figures have two-bone ragdolls, a camera and the corpse systems.</summary>
 public abstract class SquadFigureRagdollFixture : SquadFigureFixture
 {
-    private const int RigRows = 180;
+    private const int RigRows = 300;
+
+    /// <summary>The main camera, looking at the squad.</summary>
+    protected Camera _camera;
+
+    // The open scene's cameras, off while the fixture's camera is the main one.
+    private readonly List<Camera> _sceneCameras = [];
 
     /// <summary>
     /// Gives every figure a two-bone ragdoll (lower hips, upper spine) on a readable bone texture of
@@ -41,12 +49,42 @@ public abstract class SquadFigureRagdollFixture : SquadFigureFixture
         }
 
         DrawPartsWith(RigMaterial());
+        TakeMainCamera();
         var camera = new GameObject("Corpse Camera") { tag = "MainCamera" };
-        camera.AddComponent<Camera>().transform.position = new Vector3(0f, 10f, -10f);
+        _camera = camera.AddComponent<Camera>();
+        _camera.transform.position = new Vector3(0f, 10f, -10f);
+        _camera.transform.LookAt(Vector3.zero);
         _made.Add(camera);
         _later.Add(_kit.World.CreateSystem<CorpseSystem>());
         _later.Add(_kit.World.CreateSystem<CorpsePoseSystem>());
         _later.Add(_kit.World.CreateSystem<PoseSlotSystem>());
+    }
+
+    [TearDown]
+    public void GiveBackSceneCameras()
+    {
+        foreach (var camera in _sceneCameras)
+        {
+            if (camera != null)
+            {
+                camera.enabled = true;
+            }
+        }
+
+        _sceneCameras.Clear();
+    }
+
+    // Camera.main would find the open scene's camera first, so turning the fixture's would change nothing.
+    private void TakeMainCamera()
+    {
+        foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude))
+        {
+            if (camera.enabled)
+            {
+                camera.enabled = false;
+                _sceneCameras.Add(camera);
+            }
+        }
     }
 
     /// <summary>Gives every figure <paramref name="count"/> more parts, as a soldier's kit and weapon; call before <see cref="UseRagdolls"/>.</summary>
