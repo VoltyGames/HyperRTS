@@ -278,7 +278,7 @@ public struct OrderResolver
 
     private bool CanTakeCover(Entity unit, Entity target, in OwnerRelations relations)
     {
-        if (target == Entity.Null || !_squads.HasBuffer(unit))
+        if (!_squads.HasBuffer(unit))
         {
             return false;
         }

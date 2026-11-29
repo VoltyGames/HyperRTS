@@ -82,8 +82,7 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
             if (rules.Faces(spot.Facing, heading))
             {
                 found = true;
-                var color = spot.Kind == CoverKind.Heavy ? style.heavyCover : style.lightCover;
-                Add(spot.Position, SpotRadius, color);
+                Add(spot.Position, SpotRadius, SpotColor(spot.Kind, style));
             }
         }
 
@@ -109,10 +108,12 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
         cover.Choose(center, _near);
         foreach (var index in _near)
         {
-            Add(cover.Position(index), SpotRadius,
-                buffer[index].Kind == CoverKind.Heavy ? style.heavyCover : style.lightCover);
+            Add(cover.Position(index), SpotRadius, SpotColor(buffer[index].Kind, style));
         }
     }
+
+    private static Color SpotColor(CoverKind kind, OverlayStyle style) =>
+        kind == CoverKind.Heavy ? style.heavyCover : style.lightCover;
 
     public void Draw(OverlayMaterials materials, int layer) => _rings.Draw(materials.OnTop, layer);
 

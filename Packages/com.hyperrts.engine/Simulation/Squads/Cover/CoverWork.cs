@@ -20,28 +20,17 @@ public readonly struct CoverWork(Entity prop, DynamicBuffer<CoverSpot> spots, Lo
     public void Choose(float2 squad, NativeList<int> chosen)
     {
         chosen.Clear();
-        var pool = new NativeList<int>(spots.Length, Allocator.Temp);
+        var anyFree = false;
+        for (var i = 0; i < spots.Length && !anyFree; i++)
+        {
+            anyFree = IsFree(i);
+        }
+
         for (var i = 0; i < spots.Length; i++)
         {
-            if (IsFree(i))
+            if ((!anyFree || IsFree(i)) && math.dot(Facing(i), Position(i).xz - squad) > 0f)
             {
-                pool.Add(i);
-            }
-        }
-
-        if (pool.IsEmpty)
-        {
-            for (var i = 0; i < spots.Length; i++)
-            {
-                pool.Add(i);
-            }
-        }
-
-        foreach (var spot in pool)
-        {
-            if (math.dot(Facing(spot), Position(spot).xz - squad) > 0f)
-            {
-                chosen.Add(spot);
+                chosen.Add(i);
             }
         }
 
