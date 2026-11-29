@@ -212,34 +212,22 @@ namespace HyperRTS.Presentation.Environment.Ground.Stamps
                 return;
             }
 
-            foreach (var (agent, transform, entity) in SystemAPI.Query<RefRO<NavAgent>, RefRO<LocalToWorld>>()
-                         .WithNone<FogHidden, Inside>().WithEntityAccess())
+            var afloat = new NativeList<Entity>(WorldUpdateAllocator);
+            new AfloatScanJob { Grid = grid, Afloat = afloat }.Run();
+            foreach (var entity in afloat)
             {
-                var position = transform.ValueRO.Position;
-                if (!InWater(grid, position))
-                {
-                    continue;
-                }
-
+                var position = SystemAPI.GetComponent<LocalToWorld>(entity).Position;
                 _afloat.Record(entity, position.xz);
                 var step = _afloat.TryGetLast(entity, out var last) ? position.xz - last : float2.zero;
                 var travelled = math.length(step);
                 var speed = travelled / deltaTime;
                 if (speed >= MinWakeSpeed && travelled <= MaxStep)
                 {
-                    Stamps.AddWake(position.xz, step / travelled, speed, agent.ValueRO.Radius);
+                    Stamps.AddWake(position.xz, step / travelled, speed, SystemAPI.GetComponent<NavAgent>(entity).Radius);
                 }
             }
 
             _afloat.EndFrame();
-        }
-
-        // The height checks leave out aircraft and units on bridges.
-        private static bool InWater(in NavGrid grid, float3 position)
-        {
-            var water = (grid.Surface(grid.Grid.Cell(position)) & NavSurface.Water) != 0;
-            return water && grid.Terrain.Height(position.xz) < grid.WaterLevel &&
-                   position.y <= grid.WaterLevel + MaxGroundGap;
         }
 
         /// <summary>Last frame's positions (and a vehicle's forward), kept to measure how each unit moved.</summary>

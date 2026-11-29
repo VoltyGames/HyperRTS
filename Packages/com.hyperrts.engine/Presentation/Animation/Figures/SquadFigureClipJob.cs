@@ -37,12 +37,13 @@ internal struct SquadFigureClipJob : IJobChunk
         var upperFades = chunk.GetNativeArray(ref UpperFades);
         for (var i = 0; i < parts.Length; i++)
         {
-            if (!Pending(parts[i], out var figure))
+            var part = parts[i];
+            if (!Pending(part, out var figures))
             {
                 continue;
             }
 
-            var part = parts[i];
+            var figure = figures[part.Index];
             part.Applied = figure.Edit.Count;
             parts[i] = part;
             if (figure.Model != part.Model)
@@ -68,7 +69,7 @@ internal struct SquadFigureClipJob : IJobChunk
     {
         for (var i = 0; i < parts.Length; i++)
         {
-            if (Pending(parts[i], out var figure) && figure.Model == parts[i].Model)
+            if (Pending(parts[i], out var figures) && figures[parts[i].Index].Model == parts[i].Model)
             {
                 return true;
             }
@@ -77,17 +78,9 @@ internal struct SquadFigureClipJob : IJobChunk
         return false;
     }
 
-    private bool Pending(in FigurePart part, out SquadFigure figure)
-    {
-        figure = default;
-        if (!Figures.TryGetBuffer(part.Root, out var figures))
-        {
-            return false;
-        }
-
-        figure = figures[part.Index];
-        return figure.Edit.Count != part.Applied;
-    }
+    // Reads single fields, so a part with nothing pending never copies its whole figure.
+    private bool Pending(in FigurePart part, out DynamicBuffer<SquadFigure> figures) =>
+        Figures.TryGetBuffer(part.Root, out figures) && figures[part.Index].Edit.Count != part.Applied;
 
     // A range with no frames leaves that half as it is; a rate change keeps each clip playing and its fade running.
     private void Play(in SquadFigure figure, ref LowerClip lower, ref UpperClip upper, ref LowerFade lowerFade,

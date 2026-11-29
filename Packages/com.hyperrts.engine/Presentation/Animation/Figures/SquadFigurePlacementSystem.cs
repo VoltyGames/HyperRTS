@@ -55,6 +55,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                 var hasPoses = Poses.TryGetBuffer(entity, out var poses);
                 var center = Spots[entity].Position.xz;
                 var ground = NavGround.Footing(Grid, center, center);
+                var frame = new ParentFrame { Squad = entity };
                 for (var i = 0; i < count; i++)
                 {
                     var member = members[i];
@@ -65,7 +66,7 @@ namespace HyperRTS.Presentation.Animation.Figures
 
                     var figure = figures[i];
                     var aim = figure.Firing && hasPoses && member.Weapon < poses.Length ? poses[member.Weapon].YawRadians : 0f;
-                    Stand(entity, ref figure, member, aim, center, ground);
+                    Stand(ref frame, ref figure, member, aim, center, ground);
                     figures[i] = figure;
                 }
             }
@@ -76,18 +77,24 @@ namespace HyperRTS.Presentation.Animation.Figures
             /// <paramref name="aim"/> while firing. <paramref name="ground"/> is the footing under the squad's
             /// <paramref name="center"/>.
             /// </summary>
-            private void Stand(Entity squad, ref SquadFigure figure, in SquadMember member, float aim, float2 center,
-                float ground)
+            private void Stand(ref ParentFrame frame, ref SquadFigure figure, in SquadMember member, float aim,
+                float2 center, float ground)
             {
-                var parentToWorld = new float3x3(ParentToWorld(squad, figure.Model));
-                var worldToParent = math.inverse(parentToWorld);
+                var parent = Parents[figure.Model].Value;
+                if (parent != frame.Parent)
+                {
+                    var parentToWorld = new float3x3(ParentToWorld(frame.Squad, parent));
+                    frame.Parent = parent;
+                    frame.WorldToParent = math.inverse(parentToWorld);
+                    frame.Rotation = quaternion.LookRotationSafe(parentToWorld.c2, parentToWorld.c1);
+                }
+
                 figure.Follow(member.Offset, DeltaTime);
-                var local = math.mul(worldToParent, new float3(figure.Offset.x, Rise(center, figure.Offset, ground), figure.Offset.y));
+                var local = math.mul(frame.WorldToParent, new float3(figure.Offset.x, Rise(center, figure.Offset, ground), figure.Offset.y));
                 var spot = Spots[figure.Model];
                 spot.Position = new float3(local.x, figure.Height + local.y, local.z);
-                var parentRotation = quaternion.LookRotationSafe(parentToWorld.c2, parentToWorld.c1);
-                figure.Turn(parentRotation, member, aim, DeltaTime);
-                spot.Rotation = math.mul(math.inverse(parentRotation), figure.Facing);
+                figure.Turn(frame.Rotation, member, aim, DeltaTime);
+                spot.Rotation = math.mul(math.inverse(frame.Rotation), figure.Facing);
                 Spots[figure.Model] = spot;
             }
 
@@ -97,10 +104,10 @@ namespace HyperRTS.Presentation.Animation.Figures
                 NavGround.Footing(Grid, center + offset, center) - ground;
 
             // The squad is top-level, so its LocalTransform is this frame's pose; its parts' LocalToWorld is last frame's.
-            private float4x4 ParentToWorld(Entity squad, Entity figure)
+            private float4x4 ParentToWorld(Entity squad, Entity parent)
             {
                 var matrix = float4x4.identity;
-                var link = Parents[figure].Value;
+                var link = parent;
                 while (link != squad)
                 {
                     matrix = math.mul(Spots[link].ToMatrix(), matrix);
@@ -108,6 +115,16 @@ namespace HyperRTS.Presentation.Animation.Figures
                 }
 
                 return math.mul(Spots[squad].ToMatrix(), matrix);
+            }
+
+            // A figure's parent pose, worked out once per parent: a squad's figures mostly share one, and a figure
+            // only moves itself, never a link in another's chain.
+            private struct ParentFrame
+            {
+                public Entity Squad;
+                public Entity Parent;
+                public float3x3 WorldToParent;
+                public quaternion Rotation;
             }
         }
     }

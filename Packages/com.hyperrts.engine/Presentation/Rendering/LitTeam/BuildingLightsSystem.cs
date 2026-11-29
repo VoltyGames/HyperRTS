@@ -36,20 +36,24 @@ namespace HyperRTS.Presentation.Rendering.LitTeam
         public void OnUpdate(ref SystemState state)
         {
             state.CompleteDependency();
-            _painter.Update(ref state);
             var parts = new NativeList<Entity>(Allocator.Temp);
             var site = new NativeList<Entity>(Allocator.Temp);
-            var commands = new EntityCommandBuffer(Allocator.Temp);
-
-            foreach (var root in _unseen.ToEntityArray(Allocator.Temp))
+            var sites = SystemAPI.GetComponentLookup<ConstructionSite>(true);
+            if (!_unseen.IsEmpty)
             {
-                var lights = BuildingLights.Seen(!SystemAPI.IsComponentEnabled<Offline>(root));
-                CollectLit(ref state, root, parts, site);
-                _painter.Add(parts, new LightLevel { Value = lights.Value }, commands);
-                commands.AddComponent(root, lights);
+                _painter.Update(ref state);
+                var commands = new EntityCommandBuffer(Allocator.Temp);
+                foreach (var root in _unseen.ToEntityArray(Allocator.Temp))
+                {
+                    var lights = BuildingLights.Seen(!SystemAPI.IsComponentEnabled<Offline>(root));
+                    CollectLit(root, sites, parts, site);
+                    _painter.Add(parts, new LightLevel { Value = lights.Value }, commands);
+                    commands.AddComponent(root, lights);
+                }
+
+                commands.Playback(state.EntityManager);
             }
 
-            commands.Playback(state.EntityManager);
             // After playback, so the painter sees the meshes that just got the property.
             _painter.Update(ref state);
             var deltaTime = SystemAPI.Time.DeltaTime;
@@ -58,17 +62,17 @@ namespace HyperRTS.Presentation.Rendering.LitTeam
             {
                 if (lights.ValueRW.Advance(!offline.ValueRO, deltaTime))
                 {
-                    CollectLit(ref state, root, parts, site);
+                    CollectLit(root, sites, parts, site);
                     _painter.Set(parts, new LightLevel { Value = lights.ValueRO.Value });
                 }
             }
         }
 
         // The site's meshes are left out, so its work lights stay on while the building is dark.
-        private void CollectLit(ref SystemState state, Entity root, NativeList<Entity> parts, NativeList<Entity> site)
+        private void CollectLit(Entity root, ComponentLookup<ConstructionSite> sites, NativeList<Entity> parts,
+            NativeList<Entity> site)
         {
             _painter.Collect(root, parts);
-            var sites = SystemAPI.GetComponentLookup<ConstructionSite>(true);
             if (!sites.TryGetComponent(root, out var dressing) || dressing.Visual == Entity.Null)
             {
                 return;
