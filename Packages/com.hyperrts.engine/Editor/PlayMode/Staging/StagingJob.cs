@@ -203,11 +203,25 @@ internal sealed partial class StagingJob
     {
         EditorApplication.update -= Tick;
         _current = null;
-        var path = _run.End(failure);
-        SessionState.SetString(ResultKey, failure == null ? $"Done: {path}" : $"Failed: {failure}. Report: {path}");
+        SessionState.SetString(ResultKey, Result(failure));
         if (EditorApplication.isPlaying)
         {
             EditorApplication.ExitPlaymode();
+        }
+    }
+
+    // A report that can't be written fails the run rather than leaving Play open with no result.
+    private string Result(string failure)
+    {
+        try
+        {
+            var path = _run.End(failure);
+            return failure == null ? $"Done: {path}" : $"Failed: {failure}. Report: {path}";
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            var unwritten = $"its report could not be written: {exception.Message}";
+            return failure == null ? $"Failed: {unwritten}" : $"Failed: {failure}, and {unwritten}";
         }
     }
 }
