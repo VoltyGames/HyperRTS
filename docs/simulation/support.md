@@ -52,6 +52,7 @@ Announce.
 | Slot | Plays | Heard by |
 | --- | --- | --- |
 | Fire, Impact, Death, Ability | Each shot, where it lands, on death, on an ability at the aim point | Whoever sees it |
+| Tracer | A streak from the muzzle to where a hit-scan round landed; the variant is the pose index | Whoever sees it |
 | Warning | A strike on its way, at its target: the launch alert or siren | Every player |
 | ProductionDone | At the producer when a unit or research finishes | Owner |
 | Ready, Select, Move, Attack | Voice when produced or built, selected, ordered | Owner |

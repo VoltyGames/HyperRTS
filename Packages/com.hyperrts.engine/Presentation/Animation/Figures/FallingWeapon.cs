@@ -5,9 +5,8 @@ using Unity.Transforms;
 namespace HyperRTS.Presentation.Animation.Figures;
 
 /// <summary>
-/// A weapon that left its dead figure's hand, drawn as one rigid piece: it flies from the hand to a landing a short
-/// way aside, spinning to lie flat, then stays. Client only, with no physics; it is a pure function of the
-/// figure's look seed and the handover. It disables once it lies still, so it costs nothing more.
+/// A weapon that left its dead figure's hand, drawn as one rigid piece flying to a landing a short way aside. Client
+/// only, with no physics; it disables once it lies still.
 /// </summary>
 public struct FallingWeapon : IComponentData, IEnableableComponent
 {

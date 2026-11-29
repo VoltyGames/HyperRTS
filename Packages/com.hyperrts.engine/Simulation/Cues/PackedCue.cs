@@ -35,8 +35,7 @@ public struct PackedCue
     /// <summary>Elevation in 7 bits from straight down (0) to straight up (127).</summary>
     public byte Pitch;
 
-    // Bytes rather than the enums, so the RPC codegen sends one byte each.
-    /// <summary>The impact's surface in the low 4 bits, the source's concealment in the next 2, then its sight layer.</summary>
+    /// <summary>The impact's surface in the low 4 bits, the source's concealment in the next 2, then its sight layer. Bytes, not the enums, so the RPC codegen sends one byte each.</summary>
     public byte SurfaceConcealment;
 
     /// <summary>An impact's material, else the cue's <see cref="CueEvent.Variant"/>; impacts never set one.</summary>

@@ -2,7 +2,7 @@ using HyperRTS.Simulation.Common.Infantry;
 
 namespace HyperRTS.Simulation.Tests;
 
-/// <summary>What <see cref="SpawnTestKit.SpawnBuilding(TestWorld, byte, Unity.Mathematics.float3, Unity.Mathematics.float2, TestBuilding)"/> sets beyond its footprint.</summary>
+/// <summary>What <see cref="SpawnTestKit"/> sets beyond its footprint.</summary>
 public sealed class TestBuilding
 {
     public bool Complete = true;

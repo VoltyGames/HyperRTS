@@ -9,7 +9,7 @@ action gear and deaths. For game developers setting up infantry.
 
 `SquadFiguresAuthoring` on a squad unit draws it as hand-placed bone-animated figures: children of its `Model`, each
 with `BoneAnimatedAuthoring` renderers sharing one `BoneClipTable`. Figure i shows `SquadMember` i, so counts must match
-(`SquadFiguresRule`).
+(`SquadFiguresRule`, which also checks the clip names and the figure parts).
 
 Each figure has a `FigureClipSet` that picks clips from the table by name: legs and fire per posture, a whole-body clip
 per `MemberAction`, the cover clips, the clips played once, and deaths per posture. Every entry is required: an unset
@@ -18,22 +18,27 @@ one or a missing name fails the bake and nothing falls back. `SquadFigureSystem`
 it run on, and one after it ends plays it again.
 
 A figure's speed is measured from its movement and averaged over a short time, but one that has stayed under the walk
-stop speed for `HaltAfter` takes speed 0 and idles at once. A halted figure idles from a list. `idle` holds three lists per posture, by the squad's state: relaxed, alert (a
-shot fired or fire taken within the set's `alertSeconds`, read from the figures' own shots and `Suppression`, since
-the squad's target isn't replicated) and pinned (suppression at or over `SquadRules.PinnedAt`); `cover.idle` is a
-list too. Every list needs a clip. A figure picks one clip from its list, starts it at its own point in the clip and
-picks again after `idleRepick` seconds (a range) or when its list changes, so a squad stops idling in unison. The
-pick and its start come from the figure's `FigureLook.Seed` (its squad's spawn number and index) and a counter
-(`FigureIdle`), so every client and a replay agree and nothing is replicated.
+stop speed for `HaltAfter` takes speed 0 and idles at once.
+
+A halted figure idles from a list. `idle` holds three lists per posture, by the squad's state: relaxed, alert (a shot
+fired or fire taken within the set's `alertSeconds`, read from the figures' own shots and `Suppression`, since the
+squad's target isn't replicated) and pinned (suppression at or over `SquadRules.PinnedAt`); `cover.idle` is a list
+too. Every list needs a clip. A figure picks one clip from its list, starts it at its own point in the clip and picks
+again after `idleRepick` seconds (a range) or when its list changes, so a squad stops idling in unison. The pick and
+its start come from the figure's `FigureLook.Seed` (its squad's spawn number and index) and a counter (`FigureIdle`),
+so every client and a replay agree and nothing is replicated.
 
 A halted figure that isn't working plays a whole-body clip once (`FigureOneShot`) when its replicated state changes:
-a hit on a living member (`hit`, by posture), a
-posture change (`postureChanges`) and, while crouched, a rise in its squad's `Suppression` (`duck`), then not again for some seconds, so a squad under steady fire keeps fighting. Moving cuts it
-short, since the clips play in place. A crouched member in cover loops a `cover.idle` pick, or `cover.peek` while its squad
-has suppression, and fires with the crouch clips. The squad records each figure's clips, and every figure part (`FigurePart`, added at bake) picks
-up a change itself, so only chunks with a changed part are written. `SquadFigurePlacementSystem` stands each figure on the ground under its own feet (`NavGround.Footing`), so a squad on a slope neither sinks nor floats, and turns a figure to its weapon's `WeaponPose` yaw while it fires (a
-launcher or an extra weapon aims on its own; a hull-fixed rifle turns the squad), else to its cover heading, else to
-the squad's facing.
+a hit on a living member (`hit`, by posture), a posture change (`postureChanges`) and, while crouched, a rise in its
+squad's `Suppression` (`duck`), then not again for some seconds, so a squad under steady fire keeps fighting. Moving
+cuts it short, since the clips play in place. A crouched member in cover loops a `cover.idle` pick, or `cover.peek`
+while its squad has suppression, and fires with the crouch clips. The squad records each figure's clips, and every
+figure part (`FigurePart`, added at bake) picks up a change itself, so only chunks with a changed part are written.
+
+`SquadFigurePlacementSystem` stands each figure on the ground under its own feet (`NavGround.Footing`), so a squad on
+a slope neither sinks nor floats. It turns a figure to its weapon's `WeaponPose` yaw while it fires (a launcher or an
+extra weapon aims on its own; a hull-fixed rifle turns the squad), else to its cover heading, else to the squad's
+facing.
 
 ## Action gear
 
@@ -63,9 +68,9 @@ is an error. `deployedModel` is a child (a gun on its tripod) shown while the sq
 
 A dead member's figure plays its fall (the shot fall, or the blast fall for the side the blast came from) and stays
 down for at least `dieHold`. Past it, a fallen figure or corpse goes at once when it is out of the camera's view, and
-while more than `DetailBudget.FallenAt` the effects quality allows lie on show, the first fallen fade out over `SquadFigures.FadeTime` (`FallenFigures`,
-through the fog's `RevealFade` dither). When the bone set has a ragdoll, `CorpseSystem` decides at the handover, `handoverTime` into the fall:
-a figure within `cameraDistance` of the camera, with a pose slot free, becomes a `Corpse`; the rest keep their fall.
+while more than `DetailBudget.FallenAt` the effects quality allows lie on show, the first fallen fade out over
+`SquadFigures.FadeTime` (`FallenFigures`, through the fog's `RevealFade` dither). When the bone set has a ragdoll,
+`CorpseSystem` decides at the handover, `handoverTime` into the fall: a figure within `cameraDistance` of the camera, with a pose slot free, becomes a `Corpse`; the rest keep their fall.
 A frame makes and hands over at most `DetailBudget.CorpsesPerFrameAt` corpses, nearest the camera first, so a blast
 that kills hundreds spreads its cost over frames.
 

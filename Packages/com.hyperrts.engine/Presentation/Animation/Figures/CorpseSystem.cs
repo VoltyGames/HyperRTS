@@ -15,11 +15,8 @@ using UnityEngine;
 namespace HyperRTS.Presentation.Animation.Figures
 {
     /// <summary>
-    /// Makes corpses of dying squad figures. Past its handover a figure near the camera with a free pose slot becomes a
-    /// ragdoll drawn by copies of its renderers; the figures still on show when a squad dies fall as corpses too. A frame
-    /// makes and hands over at most <see cref="DetailBudget.CorpsesPerFrameAt"/>, nearest the camera first. Bodies freeze
-    /// once they rest, and a corpse hides when its figure would have. Not Burst: it copies renderers and reads bone
-    /// textures.
+    /// Turns dying squad figures into ragdoll corpses drawn by copies of their renderers, nearest the camera first, up
+    /// to <see cref="DetailBudget.CorpsesPerFrameAt"/> a frame. Not Burst: it copies renderers and reads bone textures.
     /// </summary>
     [WorldSystemFilter(SimulationWorlds.Presented)]
     [UpdateInGroup(typeof(PresentationSystemGroup))]

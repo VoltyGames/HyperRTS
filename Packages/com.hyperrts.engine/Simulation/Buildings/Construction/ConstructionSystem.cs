@@ -19,9 +19,10 @@ using Unity.Transforms;
 namespace HyperRTS.Simulation.Buildings.Construction
 {
     /// <summary>
-    /// Runs Build orders: builders walk to an allied site and add progress while in reach (<see cref="BuildWork"/> is on those frames), and a squad adds it for each
-    /// living member. A site at full progress completes and raises <see cref="BuildingCompleted"/>. A builder that
-    /// finishes a line piece with nothing queued goes on to the nearest unfinished piece of the same wall.
+    /// Runs Build orders: builders walk to an allied site and add progress while in reach (<see cref="BuildWork"/> is
+    /// on those frames), a squad once per living member. A site at full progress completes and raises
+    /// <see cref="BuildingCompleted"/>. A builder that finishes a line piece with nothing queued goes on to the nearest
+    /// unfinished piece of the same wall.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(ProductionSystemGroup))]

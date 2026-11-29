@@ -87,13 +87,12 @@ tagged instance waits up to 60 s in Play for that file, then calls `GameLauncher
 
 ## Stagings
 
-A staging is a JSON file, named for the check or scene it films, that scripts a whole Play check or a filmed scene, so an agent makes one call instead of many
-evals. `play
-stage <file>` (`StagingJob`) opens the file's scene, enters Play, waits until the match is live (world, streamed
+A staging is a JSON file, named for the check or scene it films. It scripts a Play check or a filmed scene, so
+an agent makes one call, not many evals. `play stage <file>` (`StagingJob`) opens the file's scene, enters Play, waits until the match is live (world, streamed
 SubScene entities, a local player, the match camera), runs the steps at their game-time seconds, leaves Play and
 reopens the scene that was open before. It returns at once; poll `play stage_status`. The run fails with a message
 when the match is not live after 120 s, when the run still goes after an hour, or with "Play ended early" when Play
-quits by itself. A contact sheet that fails is noted in the report's `ended` line and the report is still written.
+quits by itself. A failed contact sheet is noted in the report's `ended` line and the report is still written.
 
 `Logs/Stagings/<name>/` (the file's name without its extension) is cleared at the start of a run and then holds `report.json`, the shots, one folder per
 frames burst, the sample TSVs and `sheet.png`, a contact sheet of all shots and up to six evenly spaced frames of each
@@ -151,9 +150,10 @@ nullable one is optional, a `float[]` is an `[x, z]` point), check the rules JSO
 and a line in `Given`. A group
 label it makes is `Defines`, labels it needs are `Uses`, and a file it writes is `Output`.
 
-- One recording runs at a time: space `shot`, `frames` and `clip` steps apart, and cut between `view` steps inside
+- One recording runs at a time: space `shot`, `frames` and `clip` steps apart, and cut between `view` steps in
   one clip.
-- `destroy` and `damage` go through unit health, so a sectioned building stands; shoot it with a group instead.
+- `destroy` and `damage` go through the damage system: a sectioned building takes the hit on every section, a squad
+  one per living member.
 - A staging that never reaches Play is ended as failed by the next `play stage` or `play stage_status` after 3 minutes.
 - Orders and spawns write the authoritative world, so a staging needs a map with a local player.
 - Entering Play replaces the open scene: the staging fails to start while another scene has unsaved changes.

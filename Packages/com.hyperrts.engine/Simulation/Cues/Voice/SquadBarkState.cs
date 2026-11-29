@@ -20,8 +20,8 @@ public struct SquadBarkState : IComponentData
     public Throttle Quiet;
 
     /// <summary>
-    /// Records the squad's state and returns the cue slot of the strongest change since last time, or <see
-    /// cref="CueSlot.None"/>. The first look only records.
+    /// Records the squad's state and returns the cue slot of the strongest change since last time, or
+    /// <see cref="CueSlot.None"/>. The first look only records.
     /// </summary>
     public CueSlot Observe(in SquadRules rules, in Suppression suppression, bool retreating,
         DynamicBuffer<SquadMember> members)

@@ -19,8 +19,9 @@ using Unity.Transforms;
 namespace HyperRTS.Simulation.Combat.Weapons
 {
     /// <summary>
-    /// Aims and fires every <see cref="WeaponMount"/> at its target, as a <see cref="DamageEvent"/>, a launched <see
-    /// cref="Projectile"/> or an interceptor's kill roll. Offline, out-of-ammo and undeployed weapons stay silent, and so do strategic ones while the match switches strategic assets off.
+    /// Aims and fires every <see cref="WeaponMount"/> at its target, as a <see cref="DamageEvent"/>, a launched
+    /// <see cref="Projectile"/> or an interceptor's kill roll. Offline, out-of-ammo and undeployed weapons stay silent,
+    /// and so do strategic ones while the match switches strategic assets off.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(WeaponSystemGroup))]
