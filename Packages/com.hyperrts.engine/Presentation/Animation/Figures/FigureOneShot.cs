@@ -8,12 +8,6 @@ namespace HyperRTS.Presentation.Animation.Figures;
 /// </summary>
 public struct FigureOneShot
 {
-    /// <summary>Rise in the squad's suppression that makes a crouched member duck.</summary>
-    private const float DuckRise = 0.005f;
-
-    /// <summary>Seconds after a duck before the figure ducks again, so one under steady fire keeps fighting.</summary>
-    private const float DuckRest = 6f;
-
     public ClipRange Clip;
 
     /// <summary>Clock time the clip ends.</summary>
@@ -65,12 +59,12 @@ public struct FigureOneShot
             return clips.PostureChange(shown, member.Posture);
         }
 
-        if (!crouched || suppression <= Suppression + DuckRise || now < DucksFrom)
+        if (!crouched || suppression <= Suppression + clips.DuckRise || now < DucksFrom)
         {
             return default;
         }
 
-        DucksFrom = now + DuckRest;
+        DucksFrom = now + clips.DuckRest;
         return clips.Duck;
     }
 }

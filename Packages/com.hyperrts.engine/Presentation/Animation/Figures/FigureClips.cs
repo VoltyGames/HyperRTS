@@ -48,6 +48,12 @@ public struct FigureClips
     /// <summary>Seconds a squad stays alert after it fires or takes fire.</summary>
     public float AlertTime;
 
+    /// <summary>Rise in suppression that makes a crouched member duck.</summary>
+    public float DuckRise;
+
+    /// <summary>Seconds after a duck before the member ducks again.</summary>
+    public float DuckRest;
+
     /// <summary>By posture; each plays once per shot.</summary>
     public BlobArray<ClipRange> Fire;
 

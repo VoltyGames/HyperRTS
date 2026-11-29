@@ -51,6 +51,14 @@ public class FigureClipSet : ScriptableObject
     [Tooltip("Clip played once by a crouched member when fire on its squad grows.")]
     public string duck;
 
+    [Tooltip("Rise in the squad's suppression since the member last looked that makes a crouched member duck.")]
+    [Min(0f)]
+    public float duckRise = 0.005f;
+
+    [Tooltip("Seconds after a duck before the member ducks again, so one under steady fire keeps fighting.")]
+    [Min(0f)]
+    public float duckRest = 6f;
+
     public PostureChangeClips postureChanges;
 
     [Header("Cover")]
@@ -93,6 +101,8 @@ public class FigureClipSet : ScriptableObject
             ref var root = ref builder.ConstructRoot<FigureClips>();
             root.Repick = CheckedRepick();
             root.AlertTime = alertSeconds;
+            root.DuckRise = duckRise;
+            root.DuckRest = duckRest;
             var postures = Enum.GetValues<Posture>();
             var legRanges = builder.Allocate(ref root.Legs, postures.Length * FigureClips.Motions);
             var fireRanges = builder.Allocate(ref root.Fire, postures.Length);
