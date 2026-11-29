@@ -3,7 +3,6 @@ using HyperRTS.Simulation.Common.Combat;
 using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.Navigation.Areas;
 using HyperRTS.Simulation.Orders;
-using HyperRTS.Simulation.Squads;
 using NUnit.Framework;
 using Unity.Entities;
 using Unity.Mathematics;

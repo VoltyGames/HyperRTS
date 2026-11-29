@@ -1,4 +1,3 @@
-using HyperRTS.Presentation.Effects.Rig;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Common.Systems;
 using HyperRTS.Simulation.Cues.Surfaces;

@@ -1,4 +1,3 @@
-using HyperRTS.Simulation.Common.Players;
 using Unity.Entities;
 
 namespace HyperRTS.Presentation.Rendering.LitTeam;

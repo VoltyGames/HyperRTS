@@ -56,12 +56,12 @@ public sealed class EffectPool : IDisposable
     }
 
     /// <summary>Bursts the prefab's rig at the pose when it is within the rig's range of the camera.</summary>
-    public void Play(GameObject prefab, Vector3 position, Quaternion rotation, float splashRadius = 0f)
+    public void Play(GameObject prefab, Vector3 position, Quaternion rotation)
     {
         var rig = Get(prefab);
         if (rig != null && InRange(rig, position))
         {
-            rig.Play(position, rotation, splashRadius);
+            rig.Play(position, rotation, 0f);
         }
     }
 

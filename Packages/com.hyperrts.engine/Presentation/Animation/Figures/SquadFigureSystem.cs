@@ -1,5 +1,4 @@
 using HyperRTS.Presentation.Animation.Bones;
-using HyperRTS.Presentation.Animation.Clips;
 using HyperRTS.Presentation.Rendering.Parts;
 using HyperRTS.Simulation.Combat.Deploy;
 using HyperRTS.Simulation.Combat.Weapons;
@@ -9,7 +8,6 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
-using Unity.Mathematics;
 using Unity.Rendering;
 using Unity.Transforms;
 

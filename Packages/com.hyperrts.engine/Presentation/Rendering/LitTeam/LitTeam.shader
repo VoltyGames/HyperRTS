@@ -123,9 +123,6 @@ Shader "HyperRTS/LitTeam"
         }
         LOD 300
 
-        HLSLINCLUDE
-        ENDHLSL
-
         Pass
         {
             Name "ForwardLit"

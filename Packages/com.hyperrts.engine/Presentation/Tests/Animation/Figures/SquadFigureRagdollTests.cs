@@ -4,7 +4,6 @@ using HyperRTS.Simulation.Cues;
 using NUnit.Framework;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 using Unity.Rendering;
 using UnityEngine;
 

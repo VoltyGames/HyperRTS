@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Linq;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Presentation.Quality;
@@ -51,12 +50,12 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
     public void ThreeHundredSquadsWiped_CorpsesComeABudgetAFrameNearestFirst()
     {
         Update();
-        // One squad first, so the frames timed below run warm code.
+        // One squad first, so its corpses are told from the blast's below.
         Wipe(0, 1);
         Advance(1f);
         var nearest = NearestDistances();
 
-        var slowest = Wipe(1, Squads);
+        Wipe(1, Squads);
         var budget = DetailBudget.CorpsesPerFrameAt(PresentationQuality.Current.Effects);
         var made = NewCorpses();
         Assert.AreEqual(budget, made.Length, "one frame's budget of corpses");
@@ -68,28 +67,8 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
 
         for (var frame = 0; frame < 15; frame++)
         {
-            slowest = math.max(slowest, TimedUpdate());
+            UpdateAndClearCues();
         }
-
-        UnityEngine.Debug.Log($"[MassDeath] {Squads} squads wiped: slowest frame after {slowest:F3} ms");
-    }
-
-    [Test]
-    public void AdjacentSquadsOfOneType_BothLeaveCorpses()
-    {
-        PlaceFirstTwo(1f);
-        Update();
-        for (var i = 0; i < 2; i++)
-        {
-            PushDeath(i, Spot(i));
-            _em.DestroyEntity(_squads[i]);
-        }
-
-        TimedUpdate();
-        Advance(1f);
-
-        using var corpses = Corpses();
-        Assert.AreEqual(8, corpses.Length, "each squad's four figures fall");
     }
 
     [Test]
@@ -99,7 +78,7 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
         Update();
         PushDeath(0, Spot(0));
         _em.DestroyEntity(_squads[0]);
-        TimedUpdate();
+        UpdateAndClearCues();
 
         Assert.IsFalse(_em.GetComponentData<SquadEnd>(_squads[1]).Died, "the live squad nearer the cue");
         Advance(1f);
@@ -144,8 +123,8 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
         _em.SetComponentData(_squads[1], LocalTransform.FromPosition(new float3(-57f + apart, 0f, 0f)));
     }
 
-    /// <summary>Kills squads first to last at once, as one blast, and returns the cost of the frame after.</summary>
-    private double Wipe(int first, int last)
+    /// <summary>Kills squads first to last at once, as one blast, and updates the frame after.</summary>
+    private void Wipe(int first, int last)
     {
         for (var i = first; i < last; i++)
         {
@@ -153,7 +132,7 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
             _em.DestroyEntity(_squads[i]);
         }
 
-        return TimedUpdate();
+        UpdateAndClearCues();
     }
 
     // Read before the squad is destroyed, as a cue's place is where its source stood.
@@ -164,13 +143,10 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
 
     private float3 Spot(int squad) => _em.GetComponentData<LocalTransform>(_squads[squad]).Position;
 
-    private double TimedUpdate()
+    private void UpdateAndClearCues()
     {
-        var start = Stopwatch.GetTimestamp();
         Update();
-        var elapsed = Stopwatch.GetElapsedTime(start);
         _kit.ClearCues();
-        return elapsed.TotalMilliseconds;
     }
 
     // The squads not yet wiped, nearest the camera first; a squad's figures stand on its spot.

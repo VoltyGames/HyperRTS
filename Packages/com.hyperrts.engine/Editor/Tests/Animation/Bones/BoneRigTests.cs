@@ -4,7 +4,6 @@ using HyperRTS.Editor.Animation.Bones;
 using HyperRTS.Presentation.Animation.Bones;
 using NUnit.Framework;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace HyperRTS.Editor.Tests.Animation.Bones;
 

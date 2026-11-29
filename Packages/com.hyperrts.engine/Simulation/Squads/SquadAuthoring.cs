@@ -7,7 +7,6 @@ using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.GameEntities;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace HyperRTS.Simulation.Squads;

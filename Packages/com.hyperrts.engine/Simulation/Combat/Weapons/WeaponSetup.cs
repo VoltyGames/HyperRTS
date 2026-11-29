@@ -3,7 +3,6 @@ using HyperRTS.Simulation.Combat.Targeting;
 using HyperRTS.Simulation.Common.Authoring;
 using HyperRTS.Simulation.Common.Combat;
 using Unity.Collections;
-using Unity.Mathematics;
 
 namespace HyperRTS.Simulation.Combat.Weapons;
 

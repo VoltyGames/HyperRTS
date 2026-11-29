@@ -90,13 +90,6 @@ public struct PoseSlots : IComponentData
         Changed[slot] = true;
     }
 
-    /// <summary>The skinning matrix last written to <paramref name="bone"/> of <paramref name="slot"/>.</summary>
-    public readonly float4x4 Read(int slot, int bone)
-    {
-        var at = slot * SlotLength + bone * 3;
-        return math.transpose(new float4x4(Skins[at], Skins[at + 1], Skins[at + 2], new float4(0f, 0f, 0f, 1f)));
-    }
-
     /// <summary>Copies each slot written since the last upload into <paramref name="buffer"/>.</summary>
     public void Upload(GraphicsBuffer buffer)
     {

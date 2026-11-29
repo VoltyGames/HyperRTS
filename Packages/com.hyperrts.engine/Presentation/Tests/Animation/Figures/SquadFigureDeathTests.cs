@@ -1,14 +1,7 @@
-using System.Collections.Generic;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Simulation.Common.Infantry;
 using NUnit.Framework;
-using Unity.Core;
-using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Rendering;
-using Unity.Transforms;
-using UnityEngine;
-
 
 namespace HyperRTS.Presentation.Tests.Animation.Figures;
 

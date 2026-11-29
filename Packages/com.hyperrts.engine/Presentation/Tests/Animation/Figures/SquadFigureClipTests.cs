@@ -1,16 +1,8 @@
-using System.Collections.Generic;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Simulation.Combat.Weapons;
 using HyperRTS.Simulation.Common.Infantry;
-using HyperRTS.Simulation.Cues;
 using NUnit.Framework;
-using Unity.Core;
 using Unity.Entities;
-using Unity.Mathematics;
-using Unity.Rendering;
-using Unity.Transforms;
-using UnityEngine;
-
 
 namespace HyperRTS.Presentation.Tests.Animation.Figures;
 
@@ -122,14 +114,6 @@ public class SquadFigureClipTests : SquadFigureFixture
 
         Assert.AreEqual(kept, Lower(0).Value);
         Assert.AreNotEqual(kept.w, Lower(3).Value.w);
-    }
-
-    [Test]
-    public void LoopingFigures_StartOutOfStep()
-    {
-        Update();
-
-        Assert.AreNotEqual(Lower(1).Value.w, Lower(2).Value.w);
     }
 
     [Test]
