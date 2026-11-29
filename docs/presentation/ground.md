@@ -64,7 +64,8 @@ without touching the `TerrainData` asset. `CraterSink.hlsl` moves objects by the
 Foliage, Bark and RowCrop vertex stages. A LitTeam material's `_CraterSink` scales it: 0 for a model that brings its
 own dent, such as a trench, 1 otherwise. A vehicle or wreck is wider than most bowls, so `SinkRadiusBakingSystem` gives
 each of its meshes the body's half length as `SinkRadius`, and the mesh drops only as far as the shallowest ground on
-that ring: a hull stands across a bowl narrower than itself instead of dropping into the ground beside it. The terrain darkens only where the ground sank. The simulation's ground never
+that ring: a hull stands across a bowl narrower than itself instead of dropping into the ground beside it. A squad's
+soldiers get none and sink as points, so one standing in a trench drops to its floor. The terrain darkens only where the ground sank. The simulation's ground never
 changes.
 
 **Buildings level the drawn ground.** `CraterHeight.shader` also levels the heights under every finished, seen building
