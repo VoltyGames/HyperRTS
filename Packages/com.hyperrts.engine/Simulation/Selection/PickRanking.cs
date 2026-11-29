@@ -1,4 +1,5 @@
 using HyperRTS.Simulation.Common;
+using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.Navigation.Agents;
 using HyperRTS.Simulation.Navigation.Areas;
 using HyperRTS.Simulation.Vision;
@@ -27,6 +28,8 @@ public struct PickRanking
     public ComponentLookup<LocalTransform> Transforms;
     public ComponentLookup<NavAgent> Agents;
     public ComponentLookup<NavObstacle> Obstacles;
+    public ComponentLookup<PickBox> PickBoxes;
+    public BufferLookup<SquadMember> Members;
 
     private EntityTypeHandle _entityHandle;
     private ComponentTypeHandle<LocalTransform> _transformHandle;
@@ -44,6 +47,8 @@ public struct PickRanking
         Transforms = state.GetComponentLookup<LocalTransform>(true);
         Agents = state.GetComponentLookup<NavAgent>(true);
         Obstacles = state.GetComponentLookup<NavObstacle>(true);
+        PickBoxes = state.GetComponentLookup<PickBox>(true);
+        Members = state.GetBufferLookup<SquadMember>(true);
         _entityHandle = state.GetEntityTypeHandle();
         _transformHandle = state.GetComponentTypeHandle<LocalTransform>(true);
         _boxHandle = state.GetComponentTypeHandle<PickBox>(true);
@@ -63,6 +68,8 @@ public struct PickRanking
         Transforms.Update(ref state);
         Agents.Update(ref state);
         Obstacles.Update(ref state);
+        PickBoxes.Update(ref state);
+        Members.Update(ref state);
         _entityHandle.Update(ref state);
         _transformHandle.Update(ref state);
         _boxHandle.Update(ref state);
@@ -158,16 +165,7 @@ public struct PickRanking
                 continue;
             }
 
-            var position = Transforms[unit].Position;
-            if (!SelectionMath.WorldToScreenPoint(pointer.ViewProjection, position, pointer.ScreenSize, out var screen))
-            {
-                continue;
-            }
-
-            var distance = math.distance(screen, pointer.Position);
-            var radius = EntityRadius.Get(unit, Agents, Obstacles);
-            var reach = math.max(MinScreenRadius, ScreenRadius(pointer.ViewProjection, pointer.ScreenSize, position, screen, radius));
-            if (distance <= reach && distance < nearestDistance)
+            if (TryReachDistance(unit, pointer, out var distance) && distance < nearestDistance)
             {
                 nearest = unit;
                 nearestDistance = distance;
@@ -175,6 +173,29 @@ public struct PickRanking
         }
 
         return nearest != Entity.Null;
+    }
+
+    /// <summary>Pixels from the pointer to the unit, or to its nearest living soldier for a squad, when within reach.</summary>
+    private bool TryReachDistance(Entity unit, in PickPointer pointer, out float distance)
+    {
+        distance = float.MaxValue;
+        var position = Transforms[unit].Position;
+        if (Members.TryGetBuffer(unit, out var members))
+        {
+            // A squad is as wide as its soldiers stand; the soldier's height is its pick box's.
+            var bodies = new SquadBodies(members, position, PickBoxes[unit].HalfSize.y * 2f);
+            return bodies.TryNearestDistance(pointer, out distance) && distance <= MinScreenRadius;
+        }
+
+        if (!SelectionMath.WorldToScreenPoint(pointer.ViewProjection, position, pointer.ScreenSize, out var screen))
+        {
+            return false;
+        }
+
+        distance = math.distance(screen, pointer.Position);
+        var radius = EntityRadius.Get(unit, Agents, Obstacles);
+        var reach = math.max(MinScreenRadius, ScreenRadius(pointer.ViewProjection, pointer.ScreenSize, position, screen, radius));
+        return distance <= reach;
     }
 
     /// <summary>The footprint's radius in pixels, measured along both ground axes since the camera may yaw.</summary>

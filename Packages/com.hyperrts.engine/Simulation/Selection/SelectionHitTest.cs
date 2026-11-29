@@ -1,4 +1,5 @@
 using HyperRTS.Simulation.Common;
+using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.Common.Players;
 using HyperRTS.Simulation.Vision;
 using Unity.Entities;
@@ -27,6 +28,8 @@ public struct SelectionHitTest
     public ComponentLookup<UnitTag> Units;
     public ComponentLookup<BuildingTag> Buildings;
     public ComponentLookup<ControlGroup> Groups;
+    public ComponentLookup<PickBox> PickBoxes;
+    public BufferLookup<SquadMember> Members;
 
     public bool IsHit(Entity entity, float3 position)
     {
@@ -43,7 +46,7 @@ public struct SelectionHitTest
         return Input.Command switch
         {
             SelectionCommand.Click => entity == Clicked,
-            SelectionCommand.DragRelease => InDragBox(position) && (PreferredRank < 0 || Rank(entity) == PreferredRank),
+            SelectionCommand.DragRelease => InDragBox(entity, position) && (PreferredRank < 0 || Rank(entity) == PreferredRank),
             SelectionCommand.DoubleClick => IsDoubleClickedType(entity) && OnScreen(position),
             SelectionCommand.RecallGroup => Groups.HasComponent(entity) && (Groups[entity].Mask & (1 << Input.Group)) != 0,
             _ => false,
@@ -61,7 +64,19 @@ public struct SelectionHitTest
         return info.TypeId == DoubleClickType && GetOwner(entity) == DoubleClickOwner;
     }
 
-    public bool InDragBox(float3 position) =>
+    /// <summary>A squad is in the box when any living soldier is, however far it stands from the squad's position.</summary>
+    public bool InDragBox(Entity entity, float3 position)
+    {
+        if (!Members.TryGetBuffer(entity, out var members))
+        {
+            return InDragBox(position);
+        }
+
+        var bodies = new SquadBodies(members, position, PickBoxes[entity].HalfSize.y * 2f);
+        return bodies.AnyInRect(Input.ViewProjection, Input.ScreenSize, Input.DragMin, Input.DragMax);
+    }
+
+    private bool InDragBox(float3 position) =>
         SelectionMath.WorldToScreenPoint(Input.ViewProjection, position, Input.ScreenSize, out var screen) &&
         SelectionMath.RectContains(Input.DragMin, Input.DragMax, screen);
 

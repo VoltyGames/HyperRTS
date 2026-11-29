@@ -1,4 +1,5 @@
 using HyperRTS.Simulation.Common;
+using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.Navigation.Agents;
 using HyperRTS.Simulation.Selection;
 using HyperRTS.Simulation.Vision;
@@ -127,6 +128,20 @@ public class PickTests
         Assert.AreEqual(1f, point.y, 1e-4f, "enters through the top");
         Assert.IsFalse(Cast(new float3(0f, 0f, 2.1f), out _, out _), "just past its end");
         Assert.IsFalse(Cast(new float3(0.6f, 0f, 0f), out _, out _), "just beside its turned width");
+    }
+
+    [Test]
+    public void Pick_ASquad_ByAnyLivingMember_NotByEmptyGroundOrADeadOne()
+    {
+        // Identity projection: a member 0.1 m along X stands 50 px right of the squad's centre; the box is 2 m tall.
+        var squad = AddPickBox(CreatePickableUnit(float3.zero), new float3(1f, 2f, 1f));
+        var members = _entityManager.AddBuffer<SquadMember>(squad);
+        members.Add(new SquadMember { Health = 1f, Offset = new float2(0.1f, 0f) });
+        members.Add(new SquadMember { Health = 0f, Offset = new float2(-0.1f, 0f) });
+
+        Assert.AreEqual(squad, Pick(new float2(550f, 600f)), "on the living member's body, above its feet");
+        Assert.AreEqual(Entity.Null, Pick(new float2(450f, 600f)), "empty ground the other way");
+        Assert.AreEqual(Entity.Null, Pick(new float2(500f, 600f)), "the squad's centre has no soldier");
     }
 
     [Test]

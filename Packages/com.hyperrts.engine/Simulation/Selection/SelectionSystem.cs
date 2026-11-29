@@ -78,6 +78,8 @@ namespace HyperRTS.Simulation.Selection
                 Units = _ranking.Units,
                 Buildings = SystemAPI.GetComponentLookup<BuildingTag>(true),
                 Groups = SystemAPI.GetComponentLookup<ControlGroup>(true),
+                PickBoxes = _ranking.PickBoxes,
+                Members = _ranking.Members,
             };
 
             // Double-click selects every on-screen entity of the clicked type and owner.
@@ -134,7 +136,7 @@ namespace HyperRTS.Simulation.Selection
             foreach (var (transform, entity) in
                      SystemAPI.Query<RefRO<LocalTransform>>().WithAll<Selectable>().WithEntityAccess())
             {
-                if (test.InDragBox(transform.ValueRO.Position))
+                if (test.InDragBox(entity, transform.ValueRO.Position))
                 {
                     rank = math.max(rank, test.Rank(entity));
                 }
