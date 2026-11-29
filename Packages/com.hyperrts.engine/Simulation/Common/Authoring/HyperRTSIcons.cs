@@ -46,6 +46,8 @@ public static class HyperRTSIcons
     public const string EntityLoopsAuthoring = Dir + "EntityLoopsAuthoring.png";
     public const string EntitySoundsAuthoring = Dir + "EntitySoundsAuthoring.png";
     public const string FieldFireSettings = Dir + "FieldFireSettings.png";
+    public const string FigureBodyAuthoring = Dir + "FigureBodyAuthoring.png";
+    public const string FigureGearAuthoring = Dir + "FigureGearAuthoring.png";
     public const string FlagMountAuthoring = Dir + "FlagMountAuthoring.png";
     public const string FlightAuthoring = Dir + "FlightAuthoring.png";
     public const string FogOfWarRenderer = Dir + "FogOfWarRenderer.png";
@@ -95,8 +97,6 @@ public static class HyperRTSIcons
     public const string SoundListener = Dir + "SoundListener.png";
     public const string SpawnEffectAuthoring = Dir + "SpawnEffectAuthoring.png";
     public const string SquadAuthoring = Dir + "SquadAuthoring.png";
-    public const string FigureBodyAuthoring = Dir + "FigureBodyAuthoring.png";
-    public const string FigureGearAuthoring = Dir + "FigureGearAuthoring.png";
     public const string SquadFiguresAuthoring = Dir + "SquadFiguresAuthoring.png";
     public const string StatusEffectAuthoring = Dir + "StatusEffectAuthoring.png";
     public const string StealthAuthoring = Dir + "StealthAuthoring.png";

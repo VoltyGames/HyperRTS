@@ -28,13 +28,13 @@ namespace HyperRTS.Simulation.Combat.Weapons
     public partial struct WeaponFireSystem : ISystem
     {
         private TargetQueries _targetQueries;
-        private Shooter _shots;
+        private Shooter _shooter;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _targetQueries = TargetQueries.Create(ref state);
-            _shots = new Shooter(ref state);
+            _shooter = new Shooter(ref state);
             state.RequireForUpdate<MatchRules>();
             state.RequireForUpdate<SpatialIndex>();
             state.RequireForUpdate<OwnerRelations>();
@@ -47,7 +47,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            _shots.Update(ref state, SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>()
+            _shooter.Update(ref state, SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>()
                     .CreateCommandBuffer(state.WorldUnmanaged), _targetQueries.Blockers);
 
             // Single-threaded: every shot appends to the one damage queue.
@@ -61,7 +61,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
                 Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
                 PointAims = SystemAPI.GetComponentLookup<PointAim>(true),
                 FacingGoals = SystemAPI.GetComponentLookup<FacingGoal>(false),
-                Shots = _shots,
+                Shooter = _shooter,
             }.Schedule();
         }
 
@@ -78,7 +78,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
             [ReadOnly] public ComponentLookup<LocalTransform> Transforms;
             [ReadOnly] public ComponentLookup<PointAim> PointAims;
             public ComponentLookup<FacingGoal> FacingGoals;
-            public Shooter Shots;
+            public Shooter Shooter;
 
             private void Execute(Entity entity, DynamicBuffer<WeaponMount> mounts, in Owner owner)
             {
@@ -96,7 +96,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
                     else
                     {
                         mount.Cycle.SalvoAim = aim.Point;
-                        if (Faces(entity, mount, aim) && Shots.TryFire(entity, ref mount, (byte)i, aim, owner.Value))
+                        if (Faces(entity, mount, aim) && Shooter.TryFire(entity, ref mount, (byte)i, aim, owner.Value))
                         {
                             mount.Ammo.Spend();
                         }
@@ -121,7 +121,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
 
                 if (mount.Weapon.Role == WeaponRole.Interceptor)
                 {
-                    return Shots.CanIntercept(entity, mount.Weapon, aim.Target);
+                    return Shooter.CanIntercept(entity, mount.Weapon, aim.Target);
                 }
 
                 return aim.Target != Entity.Null || mount.Ready;

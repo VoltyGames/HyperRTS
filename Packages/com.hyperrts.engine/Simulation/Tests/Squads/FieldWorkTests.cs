@@ -30,7 +30,7 @@ public class FieldWorkTests : SquadFixture
         World.SpawnBuilding(1, position, Footprint,
             new TestBuilding { Complete = false, BuildTime = BuildTime, BuildAction = work });
 
-    private Entity Dig(Entity squad, Entity site)
+    private Entity OrderBuild(Entity squad, Entity site)
     {
         World.Order(squad, OrderType.Build, site);
         return site;
@@ -39,8 +39,8 @@ public class FieldWorkTests : SquadFixture
     [Test]
     public void Squad_BuildsAtOneRatePerLivingMember()
     {
-        var four = Dig(Squad(float3.zero, 4), Site(new float3(10f, 0f, 0f)));
-        var two = Dig(Squad(new float3(0f, 0f, 30f), 2), Site(new float3(10f, 0f, 30f)));
+        var four = OrderBuild(Squad(float3.zero, 4), Site(new float3(10f, 0f, 0f)));
+        var two = OrderBuild(Squad(new float3(0f, 0f, 30f), 2), Site(new float3(10f, 0f, 30f)));
 
         World.Run(6f);
 
@@ -54,7 +54,7 @@ public class FieldWorkTests : SquadFixture
     public void BuildWork_IsOnWhileInReachOfTheSite_AndOffWhenTheOrderEnds()
     {
         var squad = Squad(float3.zero, 2);
-        Dig(squad, Site(new float3(10f, 0f, 0f)));
+        OrderBuild(squad, Site(new float3(10f, 0f, 0f)));
         Assert.IsFalse(World.IsEnabled<BuildWork>(squad));
 
         World.RunUntil(() => World.IsEnabled<BuildWork>(squad), 10f);
@@ -70,7 +70,7 @@ public class FieldWorkTests : SquadFixture
     public void Members_SpreadAlongOneSideOfTheSite_AndDoItsWork(MemberAction work)
     {
         var squad = Squad(float3.zero, 4);
-        var site = Dig(squad, Site(new float3(10f, 0f, 0f), work));
+        var site = OrderBuild(squad, Site(new float3(10f, 0f, 0f), work));
 
         World.Run(6f);
 
@@ -93,7 +93,7 @@ public class FieldWorkTests : SquadFixture
     public void Members_StopDigging_WhenTheSiteIsBuilt()
     {
         var squad = Squad(float3.zero, 2);
-        var site = Dig(squad, Site(new float3(8f, 0f, 0f)));
+        var site = OrderBuild(squad, Site(new float3(8f, 0f, 0f)));
         World.Run(4f);
 
         World.Set(site, new ConstructionProgress { Value = 1f });

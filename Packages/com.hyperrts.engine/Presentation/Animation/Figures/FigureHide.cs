@@ -7,5 +7,5 @@ public struct FigureHide
 {
     public Entity Root;
     public Entity Branch;
-    public bool Hide;
+    public bool Hidden;
 }

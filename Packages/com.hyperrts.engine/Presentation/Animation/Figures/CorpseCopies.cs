@@ -124,7 +124,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
         using var figures = entities.GetBuffer<SquadFigure>(prefab).ToNativeArray(Allocator.Temp);
         for (var i = 0; i < shown.Length; i++)
         {
-            if (shown[i].Shown)
+            if (shown[i].Visible)
             {
                 _budget.Waiting.Add(new WaitingFall
                 {

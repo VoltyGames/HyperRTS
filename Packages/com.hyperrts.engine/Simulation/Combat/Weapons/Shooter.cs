@@ -24,7 +24,7 @@ public struct Shooter
     private PrefabSpawner _spawner;
     private ComponentLookup<Stealth> _stealth;
     [ReadOnly] private ComponentLookup<Deployable> _deployables;
-    private FiringLookup _origins;
+    private FiringLookup _firings;
     private BufferLookup<WeaponPose> _poses;
     private ComponentLookup<Projectile> _projectiles;
     private EventWriter<DamageEvent> _damage;
@@ -38,7 +38,7 @@ public struct Shooter
         _spawner = new PrefabSpawner(ref state);
         _stealth = state.GetComponentLookup<Stealth>();
         _deployables = state.GetComponentLookup<Deployable>(true);
-        _origins = new FiringLookup(ref state);
+        _firings = new FiringLookup(ref state);
         _poses = state.GetBufferLookup<WeaponPose>();
         _projectiles = state.GetComponentLookup<Projectile>();
         _damage = new EventWriter<DamageEvent>(ref state);
@@ -52,7 +52,7 @@ public struct Shooter
         _spawner.Update(ref state);
         _stealth.Update(ref state);
         _deployables.Update(ref state);
-        _origins.Update(ref state);
+        _firings.Update(ref state);
         _poses.Update(ref state);
         _projectiles.Update(ref state);
         _damage.Update(ref state);
@@ -129,11 +129,11 @@ public struct Shooter
         var fired = poses[pose];
         fired.CountShot();
         poses[pose] = fired;
-        var firing = _origins.Start(shooter, owner, pose, fired, aim.Point);
+        var firing = _firings.Start(shooter, owner, pose, fired, aim.Point);
         firing.Tracer = mount.Cycle.TakeTracer(mount.Weapon);
         for (var round = 0; round < mount.Carriers; round++)
         {
-            var origin = _origins.NextOrigin(firing, mount.Weapon, ref mount.Cycle);
+            var origin = _firings.NextOrigin(firing, mount.Weapon, ref mount.Cycle);
             if (round == 0)
             {
                 PlayFire(firing, mount.Weapon, origin, aim.Point);

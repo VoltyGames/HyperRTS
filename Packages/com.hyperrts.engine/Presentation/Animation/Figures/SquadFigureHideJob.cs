@@ -17,7 +17,7 @@ internal struct SquadFigureHideJob : IJob
     {
         while (Hides.TryDequeue(out var hide))
         {
-            Switch.SetBranch(hide.Root, hide.Branch, HideReason.Figure, hide.Hide);
+            Switch.SetBranch(hide.Root, hide.Branch, HideReason.Figure, hide.Hidden);
         }
     }
 }

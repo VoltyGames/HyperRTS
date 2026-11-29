@@ -58,7 +58,7 @@ public struct Corpse : IComponentData
 [InternalBufferCapacity(0)]
 public struct CorpseBody : IBufferElementData
 {
-    public Entity Body;
+    public Entity Entity;
 
     /// <summary>From the body's world pose back to the corpse's object space at the handover.</summary>
     public float4x4 Start;
@@ -68,7 +68,7 @@ public struct CorpseBody : IBufferElementData
 [InternalBufferCapacity(0)]
 public struct CorpseJoint : IBufferElementData
 {
-    public Entity Joint;
+    public Entity Entity;
 }
 
 /// <summary>A bone's skinning matrix at the handover, which its body's motion since moves.</summary>
@@ -120,7 +120,7 @@ public struct ShownFigure : ICleanupBufferElementData
     public float2 BlastDirection;
 
     /// <summary>Alive, or falling on the squad's own figure.</summary>
-    public bool Shown;
+    public bool Visible;
 
     public bool Falling;
     public bool HandedOver;
@@ -141,7 +141,7 @@ public struct ShownFigure : ICleanupBufferElementData
             Posture = member.Posture,
             Death = member.Death,
             BlastDirection = member.BlastDirection,
-            Shown = member.Alive || falling,
+            Visible = member.Alive || falling,
             Falling = falling,
             HandedOver = figure.HandedOver,
             ShowsOther = figure.ShowsOther,

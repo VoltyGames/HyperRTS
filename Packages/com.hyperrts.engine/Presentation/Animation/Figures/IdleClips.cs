@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using HyperRTS.Simulation.Common.Infantry;
 using UnityEngine;
 
 namespace HyperRTS.Presentation.Animation.Figures;
@@ -23,21 +22,5 @@ public struct IdleClips
         IdleState.Alert => alert,
         IdleState.Pinned => pinned,
         _ => relaxed,
-    };
-}
-
-/// <summary>The idle clips of each posture.</summary>
-[Serializable]
-public struct PostureIdles
-{
-    public IdleClips stand;
-    public IdleClips crouch;
-    public IdleClips prone;
-
-    public readonly IdleClips For(Posture posture) => posture switch
-    {
-        Posture.Crouch => crouch,
-        Posture.Prone => prone,
-        _ => stand,
     };
 }

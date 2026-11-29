@@ -85,7 +85,7 @@ namespace HyperRTS.Presentation.Effects.Streams
         private void Stream(in LoopSource source, int index, in LoopEffect loop)
         {
             var (entity, place, health, age, standing) = (source.Entity, source.Place, source.Health, source.Age, source.Standing);
-            var strength = LoopStrength.At(age, loop.Duration) * standing;
+            var strength = loop.Strength(age) * standing;
             var belowHealth = loop.AboveHealth > 0f && health <= loop.AboveHealth;
             if (strength <= 0f || belowHealth || !loop.Rig.IsValid())
             {

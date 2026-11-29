@@ -95,7 +95,7 @@ internal sealed class CorpseBodies(EntityManager entities)
             entities.SetComponentData(body, mass);
             entities.SetComponentData(body, new PhysicsDamping { Linear = 0f, Angular = ragdoll.Tuning.angularDamping });
             entities.AddSharedComponent(body, new PhysicsWorldIndex(PhysicsGroup.WorldIndex));
-            made[b] = new CorpseBody { Body = body, Start = math.mul(math.inverse(new float4x4(pose)), corpse.World) };
+            made[b] = new CorpseBody { Entity = body, Start = math.mul(math.inverse(new float4x4(pose)), corpse.World) };
         }
 
         var joints = Join(ref ragdoll, made);
@@ -120,9 +120,9 @@ internal sealed class CorpseBodies(EntityManager entities)
             PhysicsJoint.CreateRagdoll(child, parent, math.radians(limits.coneAngle),
                 new FloatRange(math.radians(limits.perpendicularMin), math.radians(limits.perpendicularMax)),
                 new FloatRange(math.radians(limits.twistMin), math.radians(limits.twistMax)), out var cone, out var plane);
-            var pair = new PhysicsConstrainedBodyPair(bodies[b].Body, bodies[entry.parent].Body, false);
-            joints.Add(new CorpseJoint { Joint = CreateJoint(pair, cone) });
-            joints.Add(new CorpseJoint { Joint = CreateJoint(pair, plane) });
+            var pair = new PhysicsConstrainedBodyPair(bodies[b].Entity, bodies[entry.parent].Entity, false);
+            joints.Add(new CorpseJoint { Entity = CreateJoint(pair, cone) });
+            joints.Add(new CorpseJoint { Entity = CreateJoint(pair, plane) });
         }
 
         return joints;
@@ -161,12 +161,12 @@ internal sealed class CorpseBodies(EntityManager entities)
         var made = new NativeList<Entity>(Allocator.Temp);
         foreach (var body in entities.GetBuffer<CorpseBody>(root))
         {
-            made.Add(body.Body);
+            made.Add(body.Entity);
         }
 
         foreach (var joint in entities.GetBuffer<CorpseJoint>(root))
         {
-            made.Add(joint.Joint);
+            made.Add(joint.Entity);
         }
 
         entities.GetBuffer<CorpseBody>(root).Clear();

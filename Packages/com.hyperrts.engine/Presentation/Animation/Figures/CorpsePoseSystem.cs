@@ -69,12 +69,12 @@ namespace HyperRTS.Presentation.Animation.Figures
                 var slow = true;
                 for (var b = 0; b < bodies.Length; b++)
                 {
-                    var place = Transforms[bodies[b].Body];
+                    var place = Transforms[bodies[b].Entity];
                     moves[b] = math.mul(toObject, math.mul(float4x4.TRS(place.Position, place.Rotation, 1f), bodies[b].Start));
                     var at = math.transform(toObject, place.Position);
                     low = math.min(low, at);
                     high = math.max(high, at);
-                    slow &= IsSlow(Velocities[bodies[b].Body], ragdoll.Tuning.restSpeed);
+                    slow &= IsSlow(Velocities[bodies[b].Entity], ragdoll.Tuning.restSpeed);
                 }
 
                 for (var bone = 0; bone < bones.Length; bone++)

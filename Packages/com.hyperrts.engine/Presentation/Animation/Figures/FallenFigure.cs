@@ -7,10 +7,10 @@ namespace HyperRTS.Presentation.Animation.Figures;
 /// <summary>A fallen figure on show, on its squad or as a corpse, which may go once its hold ends.</summary>
 internal struct FallenFigure : IComparable<FallenFigure>
 {
-    /// <summary>The squad whose figure it is, at index <see cref="Figure"/>; null for a corpse.</summary>
+    /// <summary>The squad whose figure it is, at index <see cref="Index"/>; null for a corpse.</summary>
     public Entity Squad;
 
-    public int Figure;
+    public int Index;
     public Entity Corpse;
     public float3 Position;
     public float HeldUntil;

@@ -37,14 +37,14 @@ namespace HyperRTS.Presentation.Animation.Figures
                 if (figure.ReachesHandover(Now))
                 {
                     figure.HandedOver = true;
-                    Handovers.Add(new CorpseHandover { Squad = entity, Figure = i, Member = members[i], World = world });
+                    Handovers.Add(new CorpseHandover { Squad = entity, Index = i, Member = members[i], World = world });
                 }
 
                 if (figure.State == FigureState.Die)
                 {
                     Lying.Add(new FallenFigure
                     {
-                        Squad = entity, Figure = i, Position = world.c3.xyz, HeldUntil = figure.StateSince + squad.DieHold,
+                        Squad = entity, Index = i, Position = world.c3.xyz, HeldUntil = figure.StateSince + squad.DieHold,
                         HideAt = figure.HideAt,
                     });
                 }

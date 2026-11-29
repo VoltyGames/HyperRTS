@@ -9,7 +9,7 @@ namespace HyperRTS.Presentation.Animation.Figures;
 internal struct CorpseHandover : IComparable<CorpseHandover>
 {
     public Entity Squad;
-    public int Figure;
+    public int Index;
     public SquadMember Member;
     public float4x4 World;
     public float Distance;

@@ -130,10 +130,10 @@ public class EffectPlaybackTests
     [Test]
     public void LoopFade_HoldsThenFadesOverTheEnd()
     {
-        Assert.AreEqual(1f, LoopStrength.At(100f, 0f), "no duration streams forever");
-        Assert.AreEqual(1f, LoopStrength.At(5f, 10f));
-        Assert.AreEqual(0.5f, LoopStrength.At(9f, 10f), 1e-4f);
-        Assert.AreEqual(0f, LoopStrength.At(11f, 10f));
+        Assert.AreEqual(1f, new LoopEffect { Duration = 0f }.Strength(100f), "no duration streams forever");
+        Assert.AreEqual(1f, new LoopEffect { Duration = 10f }.Strength(5f));
+        Assert.AreEqual(0.5f, new LoopEffect { Duration = 10f }.Strength(9f), 1e-4f);
+        Assert.AreEqual(0f, new LoopEffect { Duration = 10f }.Strength(11f));
     }
 
     [Test]

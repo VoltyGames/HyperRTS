@@ -40,7 +40,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
             _targets.Update(ref state, _targetQueries);
 
             var grid = new ProjectileGrid(_projectiles.CalculateEntityCount(), state.WorldUpdateAllocator);
-            new FileJob { Grid = grid }.Schedule();
+            new GridJob { Grid = grid }.Schedule();
             new WeaponTargetJob
             {
                 Index = SystemAPI.GetSingleton<SpatialIndex>(),
@@ -52,7 +52,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
         }
 
         [BurstCompile]
-        private partial struct FileJob : IJobEntity
+        private partial struct GridJob : IJobEntity
         {
             public ProjectileGrid Grid;
 

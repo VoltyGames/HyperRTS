@@ -161,7 +161,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             _budget.SortHandovers();
             foreach (var handover in _budget.Handovers)
             {
-                var figure = EntityManager.GetBuffer<SquadFigure>(handover.Squad)[handover.Figure];
+                var figure = EntityManager.GetBuffer<SquadFigure>(handover.Squad)[handover.Index];
                 var world = handover.World;
                 ref var ragdoll = ref figure.Clips.Value.Ragdoll;
                 var squad = EntityManager.GetComponentData<SquadFigures>(handover.Squad);
@@ -189,7 +189,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                 figure.StateSince = _now;
                 // Making the copies changed the structure, which invalidates a buffer read before it.
                 var figures = EntityManager.GetBuffer<SquadFigure>(handover.Squad);
-                figures[handover.Figure] = figure;
+                figures[handover.Index] = figure;
             }
         }
 

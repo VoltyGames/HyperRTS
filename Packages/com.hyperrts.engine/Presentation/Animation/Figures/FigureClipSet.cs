@@ -11,57 +11,6 @@ using UnityEngine;
 
 namespace HyperRTS.Presentation.Animation.Figures;
 
-/// <summary>Names of one bone clip for each posture.</summary>
-[Serializable]
-public struct PostureClips
-{
-    public string stand;
-    public string crouch;
-    public string prone;
-
-    public readonly string For(Posture posture) => posture switch
-    {
-        Posture.Crouch => crouch,
-        Posture.Prone => prone,
-        _ => stand,
-    };
-}
-
-/// <summary>The whole-body clips played once as a halted figure moves between postures.</summary>
-[Serializable]
-public struct PostureChangeClips
-{
-    public string standToCrouch;
-    public string crouchToStand;
-
-    [Tooltip("Played going prone from standing or crouching.")]
-    public string toProne;
-
-    [Tooltip("Played getting up from prone, standing or crouching.")]
-    public string fromProne;
-}
-
-/// <summary>The whole-body clips of a crouched member holding cover.</summary>
-[Serializable]
-public struct CoverClips
-{
-    [Tooltip("Loop in cover while its squad is under no fire; a figure picks one and picks again after a while.")]
-    public List<string> idle;
-
-    [Tooltip("Loops in cover while its squad is under fire, looking for the shooter.")]
-    public string peek;
-}
-
-/// <summary>The whole-body clip a member plays while it does an action.</summary>
-[Serializable]
-public struct ActionClip
-{
-    public MemberAction action;
-
-    [Tooltip("Name of the bone clip.")]
-    public string clip;
-}
-
 /// <summary>
 /// Which bone clip a squad figure plays for each posture, motion, action, cover, reaction and death. Every entry is required, so a
 /// missing one fails the bake naming this set and the entry.

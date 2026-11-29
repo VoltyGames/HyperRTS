@@ -61,7 +61,7 @@ public struct SquadFigures : IComponentData
     /// How fast a figure moves, from its averaged horizontal <paramref name="speed"/>. A walk or run ends only below
     /// a lower speed than it began at, and a motion held under <see cref="MoveHold"/> seconds stays.
     /// </summary>
-    public readonly FigureState Moving(float speed, FigureState current, float held)
+    public readonly FigureState MoveState(float speed, FigureState current, float held)
     {
         var wanted = Wanted(speed, current);
         var living = current is FigureState.Idle or FigureState.Walk or FigureState.Run;

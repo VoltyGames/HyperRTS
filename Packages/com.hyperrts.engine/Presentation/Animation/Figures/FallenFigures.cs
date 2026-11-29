@@ -71,7 +71,7 @@ internal sealed class FallenFigures(EntityManager entities) : IDisposable
             return;
         }
 
-        ref var figure = ref entities.GetBuffer<SquadFigure>(fallen.Squad).ElementAt(fallen.Figure);
+        ref var figure = ref entities.GetBuffer<SquadFigure>(fallen.Squad).ElementAt(fallen.Index);
         if (figure.State != FigureState.Die)
         {
             return;
