@@ -88,7 +88,7 @@ namespace HyperRTS.Simulation.Combat.Weapons
                 {
                     var mount = mounts[i];
                     mount.Cycle.Tick(DeltaTime * rate);
-                    var aim = ShotAim.Choose(mount.Target, Transforms, mount, ordered && i == 0, point);
+                    var aim = ShotAim.Choose(mount.Target, Transforms, mount, ordered && i == WeaponMounts.PrimaryIndex, point);
                     if (!CanShoot(entity, mount, aim, rate))
                     {
                         mount.Cycle.EndSalvo(mount.Weapon);

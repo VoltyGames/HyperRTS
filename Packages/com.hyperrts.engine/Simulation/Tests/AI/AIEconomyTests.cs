@@ -93,7 +93,7 @@ public class AIEconomyTests : SimulationFixture
             Range = 2f, Damage = new DamageProfile { Amount = 1f }, Cooldown = 1f,
             Targets = WeaponTargets.Surface,
         };
-        WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero));
+        WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero), []);
         var tank = UnitPrefab("Tank", 15, 30f);
         World.MakeProducer(World.SpawnBuilding(2, new float3(-10f, 0f, 0f), new float2(4f, 4f),
             new TestBuilding { Complete = false }), new float3(0f, 0f, -4f), soldier, tank);

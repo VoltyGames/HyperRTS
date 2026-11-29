@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using HyperRTS.Simulation.Buildings;
 using HyperRTS.Simulation.Common.Buildings;
 using HyperRTS.Simulation.Common.Infantry;
@@ -75,7 +77,7 @@ public class FieldWorkTests : SquadFixture
         World.Run(6f);
 
         var place = World.GetPosition(squad);
-        var xs = new System.Collections.Generic.List<float>();
+        var xs = new List<float>();
         foreach (var member in World.Buffer<SquadMember>(squad))
         {
             var at = member.Position(place);
@@ -86,7 +88,7 @@ public class FieldWorkTests : SquadFixture
             Assert.That(at.z - World.GetPosition(site).z, Is.InRange(0.8f, SquadWork.Standoff + Footprint.y * 0.5f + 0.05f));
         }
 
-        Assert.Greater(math.max(math.max(xs[0], xs[1]), math.max(xs[2], xs[3])) - math.min(math.min(xs[0], xs[1]), math.min(xs[2], xs[3])), 1.5f);
+        Assert.Greater(xs.Max() - xs.Min(), 1.5f);
     }
 
     [Test]
@@ -114,7 +116,7 @@ public class FieldWorkTests : SquadFixture
             Position = new float3(0f, -1.2f, -2f), Facing = new float2(0f, 1f), Kind = CoverKind.Heavy,
         });
         var squad = World.SpawnUnit(1, float3.zero);
-        SquadAuthoring.Add(World.Writer(squad), 25f, new byte[1]);
+        SquadAuthoring.Add(World.Writer(squad), 25f, [SquadMember.Create(0)]);
         World.AddWeapon(squad, new TestWeapon { Range = 6f, Damage = 10f, Cooldown = 100f });
 
         World.Run(2f);

@@ -35,6 +35,13 @@ public readonly struct EntityWriter
         _entityManager.AddComponent<T>(_entity);
     }
 
+    /// <summary>Adds a component that starts disabled.</summary>
+    public void AddDisabled<T>() where T : unmanaged, IComponentData, IEnableableComponent
+    {
+        Add<T>();
+        SetEnabled<T>(false);
+    }
+
     public void Add<T>(in T component) where T : unmanaged, IComponentData
     {
         if (_baker != null)

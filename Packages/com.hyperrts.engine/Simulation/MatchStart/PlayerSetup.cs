@@ -25,8 +25,7 @@ public static class PlayerSetup
         writer.Add(new Population { Cap = populationCap });
         writer.Add<PowerGrid>();
         writer.Add<StrategicCharge>();
-        writer.Add<Defeated>();
-        writer.SetEnabled<Defeated>(false);
+        writer.AddDisabled<Defeated>();
         writer.AddBuffer<PlayerCommand>();
         writer.AddBuffer<PlayerCommandSubject>();
         writer.AddBuffer<CompletedResearch>();

@@ -15,22 +15,21 @@ public static class WeaponSetup
 
     /// <summary>
     /// The weapons, primary first, with a pose each; build each with <see cref="WeaponMount.Create"/>.
-    /// <paramref name="designations"/> (null for none) name the first weapons in order.
+    /// <paramref name="designations"/> name the first weapons in order.
     /// </summary>
     public static void Add(EntityWriter writer, IReadOnlyList<WeaponMount> mounts, CombatStance stance,
-        IReadOnlyList<FixedString32Bytes> designations = null)
+        IReadOnlyList<FixedString32Bytes> designations)
     {
         writer.AddBuffer(mounts);
         var poses = writer.AddBuffer<WeaponPose>();
         poses.Resize(mounts.Count, NativeArrayOptions.ClearMemory);
-        for (var i = 0; designations != null && i < designations.Count; i++)
+        for (var i = 0; i < designations.Count; i++)
         {
             poses.ElementAt(i).Designation = designations[i];
         }
 
         writer.Add(stance);
-        writer.Add<AttackTarget>();
-        writer.SetEnabled<AttackTarget>(false);
+        writer.AddDisabled<AttackTarget>();
         if (mounts[WeaponMounts.PrimaryIndex].Weapon.Role == WeaponRole.OnOrder)
         {
             AddPointAim(writer);
@@ -40,8 +39,7 @@ public static class WeaponSetup
     /// <summary>The point a fire mission aims at, off until one is ordered.</summary>
     public static void AddPointAim(EntityWriter writer)
     {
-        writer.Add<PointAim>();
-        writer.SetEnabled<PointAim>(false);
+        writer.AddDisabled<PointAim>();
     }
 
     /// <summary>The muzzles of weapons that fire from several in turn; see <see cref="Weapon.FirstMuzzle"/>.</summary>

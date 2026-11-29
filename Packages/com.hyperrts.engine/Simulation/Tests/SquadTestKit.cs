@@ -1,3 +1,4 @@
+using System.Linq;
 using HyperRTS.Simulation.Combat.Damage;
 using HyperRTS.Simulation.Combat.Weapons;
 using HyperRTS.Simulation.Common.Combat;
@@ -22,7 +23,7 @@ public static class SquadTestKit
         {
             var health = MemberHealth * weapons.Length;
             var squad = world.SpawnUnit(owner, position, new TestUnit { Speed = speed, MaxHealth = health });
-            SquadAuthoring.Add(world.Writer(squad), health, weapons);
+            SquadAuthoring.Add(world.Writer(squad), health, weapons.Select(SquadMember.Create).ToArray());
             return squad;
         }
     }

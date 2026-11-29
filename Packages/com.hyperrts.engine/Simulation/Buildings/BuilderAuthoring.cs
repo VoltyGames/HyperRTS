@@ -23,8 +23,7 @@ public class BuilderAuthoring : AuthoringBehaviour
     public static DynamicBuffer<BuildOption> Add(EntityWriter writer, float rate)
     {
         writer.Add(new Builder { Rate = rate });
-        writer.Add(new BuildWork());
-        writer.SetEnabled<BuildWork>(false);
+        writer.AddDisabled<BuildWork>();
         return writer.AddBuffer<BuildOption>();
     }
 

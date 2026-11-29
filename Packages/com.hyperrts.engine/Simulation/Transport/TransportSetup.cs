@@ -11,10 +11,8 @@ public static class TransportSetup
     {
         writer.Add(container);
         writer.AddBuffer<Cargo>();
-        writer.Add<LandingCall>();
-        writer.SetEnabled<LandingCall>(false);
-        writer.Add<UnloadRequest>();
-        writer.SetEnabled<UnloadRequest>(false);
+        writer.AddDisabled<LandingCall>();
+        writer.AddDisabled<UnloadRequest>();
     }
 
     /// <summary>Lets a share of each hit on the container through to its passengers; see <see cref="Shelter"/>.</summary>

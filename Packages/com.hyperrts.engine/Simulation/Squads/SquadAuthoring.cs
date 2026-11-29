@@ -5,7 +5,6 @@ using HyperRTS.Simulation.Common.Authoring;
 using HyperRTS.Simulation.Common.Combat;
 using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.GameEntities;
-using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 
@@ -55,36 +54,22 @@ public class SquadAuthoring : AuthoringBehaviour
         public Posture crewPosture = Posture.Prone;
     }
 
-    /// <summary>
-    /// Adds the members with <paramref name="maxHealth"/> shared evenly, in a ring. Null <paramref
-    /// name="upgrades"/>, <paramref name="crews"/> and <paramref name="designations"/> mean none.
-    /// </summary>
-    public static void Add(EntityWriter writer, float maxHealth, IReadOnlyList<byte> weapons,
-        IReadOnlyList<byte?> upgrades = null, IReadOnlyList<CrewPlace> crews = null,
-        IReadOnlyList<FixedString32Bytes> designations = null)
+    /// <summary>Adds the members from their templates, with <paramref name="maxHealth"/> shared evenly, in a ring.</summary>
+    public static void Add(EntityWriter writer, float maxHealth, IReadOnlyList<SquadMember> members)
     {
-        var each = maxHealth / weapons.Count;
+        var each = maxHealth / members.Count;
         writer.Add(default(Suppression));
         writer.Add(Pace.Normal);
-        writer.Add(new Reinforcing());
-        writer.SetEnabled<Reinforcing>(false);
-        writer.Add(new Retreating());
-        writer.SetEnabled<Retreating>(false);
-        writer.Add(new SquadWork());
-        writer.SetEnabled<SquadWork>(false);
+        writer.AddDisabled<Reinforcing>();
+        writer.AddDisabled<Retreating>();
+        writer.AddDisabled<SquadWork>();
         var buffer = writer.AddBuffer<SquadMember>();
-        for (var i = 0; i < weapons.Count; i++)
+        foreach (var template in members)
         {
-            buffer.Add(new SquadMember
-            {
-                Health = each, MaxHealth = each, Weapon = weapons[i],
-                BaseWeapon = weapons[i],
-                UpgradedWeapon = upgrades?[i] ?? weapons[i],
-                Designation = designations != null ? designations[i] : default,
-                TakesCrewPlace = crews != null && crews[i].Takes,
-                CrewOffset = crews != null ? crews[i].Offset : default,
-                CrewPosture = crews != null ? crews[i].Posture : default,
-            });
+            var member = template;
+            member.Health = each;
+            member.MaxHealth = each;
+            buffer.Add(member);
         }
     }
 
@@ -93,19 +78,23 @@ public class SquadAuthoring : AuthoringBehaviour
         public override void Bake(SquadAuthoring authoring)
         {
             var unit = GetComponent<UnitAuthoring>();
-            var weapons = new List<byte>();
-            var upgrades = new List<byte?>();
-            var crews = new List<CrewPlace>();
-            var designations = new List<FixedString32Bytes>();
+            var members = new List<SquadMember>();
             foreach (var member in authoring.members)
             {
-                weapons.Add((byte)member.weapon);
-                upgrades.Add(member.hasUpgradedWeapon ? (byte)member.upgradedWeapon : null);
-                designations.Add(member.designation);
-                crews.Add(new CrewPlace { Takes = member.takesCrewPlace, Offset = member.crewOffset, Posture = member.crewPosture });
+                var weapon = (byte)member.weapon;
+                members.Add(new SquadMember
+                {
+                    Weapon = weapon,
+                    BaseWeapon = weapon,
+                    UpgradedWeapon = member.hasUpgradedWeapon ? (byte)member.upgradedWeapon : weapon,
+                    Designation = member.designation,
+                    TakesCrewPlace = member.takesCrewPlace,
+                    CrewOffset = member.crewOffset,
+                    CrewPosture = member.crewPosture,
+                });
             }
 
-            Add(this.Writer(), unit.maxHealth, weapons, upgrades, crews, designations);
+            Add(this.Writer(), unit.maxHealth, members);
         }
     }
 }

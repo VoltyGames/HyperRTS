@@ -14,8 +14,7 @@ public static class StealthSetup
         // Set now so a fresh spawn is never visible for the frame before StealthSystem runs.
         writer.Add<Stealthed>();
         writer.SetEnabled<Stealthed>(enabled && !stealth.InConcealment);
-        writer.Add<Concealed>();
-        writer.SetEnabled<Concealed>(false);
+        writer.AddDisabled<Concealed>();
     }
 
     public static void AddDetector(EntityWriter writer, float radius) =>

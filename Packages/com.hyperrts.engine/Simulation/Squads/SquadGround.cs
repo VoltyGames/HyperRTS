@@ -132,36 +132,24 @@ internal struct SquadGround : ISpatialVisitor
     }
 
     // A vehicle's footprint as a capsule round its core segment, widened by the member's margin.
-    private readonly struct Hull
+    private readonly struct Hull(float2 centre, float2 axis, float2 facing, float reach)
     {
-        private readonly float2 _centre;
-        private readonly float2 _axis;
-        private readonly float2 _facing;
-        private readonly float _reach;
-
-        public Hull(float2 centre, float2 axis, float2 facing, float reach)
-        {
-            _centre = centre;
-            _axis = axis;
-            _facing = facing;
-            _reach = reach;
-        }
 
         // A point under the hull moves straight out to the nearer side; one on its axis to the squad's side.
         public float2 Outside(float2 point, float2 squad)
         {
-            var span = math.lengthsq(_axis);
-            var along = span > 0f ? math.clamp(math.dot(point - _centre, _axis) / span, -1f, 1f) : 0f;
-            var closest = _centre + _axis * along;
+            var span = math.lengthsq(axis);
+            var along = span > 0f ? math.clamp(math.dot(point - centre, axis) / span, -1f, 1f) : 0f;
+            var closest = centre + axis * along;
             var away = point - closest;
             var distance = math.length(away);
-            if (distance >= _reach)
+            if (distance >= reach)
             {
                 return point;
             }
 
-            var side = distance > EdgeBack ? away / distance : RightOfWay.Side(_facing, squad - _centre);
-            return closest + side * _reach;
+            var side = distance > EdgeBack ? away / distance : RightOfWay.Side(facing, squad - centre);
+            return closest + side * reach;
         }
     }
 }

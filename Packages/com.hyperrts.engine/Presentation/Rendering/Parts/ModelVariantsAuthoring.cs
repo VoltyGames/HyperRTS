@@ -45,8 +45,7 @@ public class ModelVariantsAuthoring : AuthoringBehaviour
             var writer = this.Writer();
             writer.AddBuffer(parts);
             writer.Add(new ModelVariants { Count = authoring.variants.Count, Shown = -1 });
-            writer.Add<ModelVariantPicked>();
-            writer.SetEnabled<ModelVariantPicked>(false);
+            writer.AddDisabled<ModelVariantPicked>();
         }
     }
 }

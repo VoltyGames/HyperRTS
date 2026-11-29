@@ -1,3 +1,4 @@
+using System.Linq;
 using HyperRTS.Simulation.Combat.Damage;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Common.Authoring;
@@ -96,7 +97,7 @@ public class GarrisonDamageTests : SimulationFixture
     {
         var house = House(float3.zero);
         var squad = Squad(new float3(10f, 0f, 0f));
-        SquadAuthoring.Add(World.Writer(squad), 100f, new byte[] { 0, 0, 0, 0 });
+        SquadAuthoring.Add(World.Writer(squad), 100f, new byte[4].Select(SquadMember.Create).ToArray());
         Garrison(squad, house);
         World.Tick();
 

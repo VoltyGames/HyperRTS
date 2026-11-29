@@ -46,7 +46,7 @@ public static class CombatTestKit
             Aim(ref weapon, settings.TraverseSpeed);
             var writer = world.Writer(entity);
             WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) },
-                CombatStance.Create(settings.Stance, world.Get<LocalTransform>(entity).Position));
+                CombatStance.Create(settings.Stance, world.Get<LocalTransform>(entity).Position), []);
             return entity;
         }
     }

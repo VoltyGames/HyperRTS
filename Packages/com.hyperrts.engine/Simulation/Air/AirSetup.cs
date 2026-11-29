@@ -22,8 +22,7 @@ public static class AirSetup
     public static void AddPadUser(EntityWriter writer, PadKind kind)
     {
         writer.Add(new HomePad { Kind = kind });
-        writer.Add<Docked>();
-        writer.SetEnabled<Docked>(false);
+        writer.AddDisabled<Docked>();
     }
 
     /// <summary>Fill the returned buffer with one <see cref="LandingPad"/> per pad.</summary>

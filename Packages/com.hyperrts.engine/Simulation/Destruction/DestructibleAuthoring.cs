@@ -44,8 +44,7 @@ public class DestructibleAuthoring : AuthoringBehaviour
     {
         writer.Add(new Health { Current = maxHealth, Max = maxHealth });
         writer.Add(new Owner { Value = Owner.Neutral });
-        writer.Add<Dead>();
-        writer.SetEnabled<Dead>(false);
+        writer.AddDisabled<Dead>();
         writer.Add<LastAttacker>();
         writer.Add(new Destructible { Crush = crush });
         writer.Add(id);

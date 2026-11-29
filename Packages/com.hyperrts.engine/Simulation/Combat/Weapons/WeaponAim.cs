@@ -60,13 +60,17 @@ public struct WeaponAim
     /// <summary>Where the weapon aims on a target standing at <paramref name="target"/>.</summary>
     public float3 TargetPoint(float3 target) => target + new float3(0f, ProjectileHeight, 0f);
 
-    /// <summary>Where an instant hit from <paramref name="muzzle"/> comes from, for directional armor.</summary>
-    public float3 HitOrigin(in LocalTransform shooter, in WeaponPose pose, float3 muzzle) =>
-        HasMuzzle ? shooter.TransformPoint(PosedMuzzle(pose, muzzle)) : shooter.Position;
-
     /// <summary>Where a round from <paramref name="muzzle"/> leaves and hits from.</summary>
-    public ShotOrigin Origin(in LocalTransform shooter, in WeaponPose pose, float3 muzzle) =>
-        new(LaunchPoint(shooter, pose, muzzle), HitOrigin(shooter, pose, muzzle), HasMuzzle);
+    public ShotOrigin Origin(in LocalTransform shooter, in WeaponPose pose, float3 muzzle)
+    {
+        if (!HasMuzzle)
+        {
+            return new ShotOrigin(shooter.Position + new float3(0f, ProjectileHeight, 0f), shooter.Position, false);
+        }
+
+        var posed = shooter.TransformPoint(PosedMuzzle(pose, muzzle));
+        return new ShotOrigin(posed, posed, true);
+    }
 
     /// <summary>Bakes the muzzle and pivots from child transforms of <paramref name="root"/>; a missing barrel pivots at the muzzle.</summary>
     public void BakeSockets(IBaker baker, UnityEngine.Transform root, UnityEngine.Transform muzzle,

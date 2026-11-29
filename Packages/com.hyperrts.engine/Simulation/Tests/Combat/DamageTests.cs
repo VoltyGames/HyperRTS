@@ -113,7 +113,7 @@ public class DamageTests : SimulationFixture
             Range = 8f, Damage = new DamageProfile { Amount = 30f, SplashRadius = 3f, EdgeFactor = 1f }, Cooldown = 100f,
             Targets = WeaponTargets.Surface,
         };
-        WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero));
+        WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero), []);
         var target = World.SpawnUnit(2, new float3(6f, 0f, 0f));
         var neighbour = World.SpawnUnit(2, new float3(6f, 0f, 1.5f));
         var aircraft = World.SpawnAircraft(2, new float3(6f, 0f, -1f));

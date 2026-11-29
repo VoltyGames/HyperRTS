@@ -270,7 +270,7 @@ public class ProjectileTests : SimulationFixture
         if (!World.EntityManager.HasComponent<WeaponMount>(entity))
         {
             WeaponSetup.Add(World.Writer(entity), new[] { mount },
-                CombatStance.Create(Stance.Aggressive, World.Get<LocalTransform>(entity).Position));
+                CombatStance.Create(Stance.Aggressive, World.Get<LocalTransform>(entity).Position), []);
             return entity;
         }
 

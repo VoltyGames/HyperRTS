@@ -82,12 +82,8 @@ namespace HyperRTS.Simulation.Squads
             }
         }
 
-        private DynamicBuffer<ResourceCost> Cost(ref SystemState state, Entity squad)
-        {
-            return SystemAPI.HasBuffer<ResourceCost>(squad)
-                ? SystemAPI.GetBuffer<ResourceCost>(squad)
-                : default;
-        }
+        private DynamicBuffer<ResourceCost> Cost(ref SystemState state, Entity squad) =>
+            SystemAPI.HasBuffer<ResourceCost>(squad) ? SystemAPI.GetBuffer<ResourceCost>(squad) : default;
 
         /// <summary>Steps the member in progress; false once the reinforcing is over.</summary>
         private bool Advance(ref SystemState state, Entity squad, ref Reinforcing reinforcing,
@@ -96,7 +92,8 @@ namespace HyperRTS.Simulation.Squads
             var share = _rules.ReinforceShare(members.Length);
             var here = SystemAPI.GetComponent<LocalTransform>(squad).Position;
             var stock = SystemAPI.GetBuffer<ResourceStock>(reinforcing.Payer);
-            if (!new SquadRoster(members).AnyDead() || !_squadPoints.Reaches(reinforcing.Point, here))
+            var roster = new SquadRoster(members);
+            if (!roster.AnyDead() || !_squadPoints.Reaches(reinforcing.Point, here))
             {
                 if (reinforcing.Paid)
                 {
@@ -118,8 +115,8 @@ namespace HyperRTS.Simulation.Squads
             reinforcing.Elapsed += deltaTime;
             if (reinforcing.Elapsed >= _rules.ReinforceTime)
             {
-                new SquadRoster(members).Revive();
-                health.Current = new SquadRoster(members).Total();
+                roster.Revive();
+                health.Current = roster.Total();
                 reinforcing.Elapsed = 0f;
                 reinforcing.Paid = false;
             }

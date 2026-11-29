@@ -33,8 +33,7 @@ public static class SectionsSetup
 
         writer.AddBuffer(factors);
         writer.Add(new SectionedBuilding { Rubble = rubble });
-        writer.Add<Dying>();
-        writer.SetEnabled<Dying>(false);
+        writer.AddDisabled<Dying>();
         writer.Add(new IntactFloors { Count = (byte)floors });
     }
 

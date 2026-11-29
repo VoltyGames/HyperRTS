@@ -37,8 +37,7 @@ public class ProducerAuthoring : AuthoringBehaviour
     {
         writer.Add(new Producer { SpawnOffset = spawnOffset, QueueLimit = queueLimit, Speed = 1f });
         writer.AddBuffer<ProductionQueueItem>();
-        writer.Add<RallyPoint>();
-        writer.SetEnabled<RallyPoint>(false);
+        writer.AddDisabled<RallyPoint>();
         return writer.AddBuffer<ProductionOption>();
     }
 

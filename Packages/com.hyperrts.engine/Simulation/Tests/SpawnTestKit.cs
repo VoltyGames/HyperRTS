@@ -33,16 +33,10 @@ public static class SpawnTestKit
 
             throw new ArgumentException($"No player with owner {owner}.");
         }
-    }
 
-    extension(TestWorld world)
-    {
         public void Command(byte owner, PlayerCommand command) =>
             world.EntityManager.GetBuffer<PlayerCommand>(world.Player(owner)).Add(command);
-    }
 
-    extension(TestWorld world)
-    {
         /// <summary>Gives the unit an order through <see cref="OrderWriter"/>, as the command systems do.</summary>
         public void Issue(Entity unit, in Order order, bool queue = false)
         {
@@ -56,10 +50,7 @@ public static class SpawnTestKit
     {
         public Entity SpawnUnit(byte owner, float3 position) =>
             world.SpawnUnit(owner, position, new TestUnit());
-    }
 
-    extension(TestWorld world)
-    {
         public Entity SpawnUnit(byte owner, float3 position, TestUnit settings)
         {
             var unit = world.CreateGameEntity(position, GameSpec(owner, settings.MaxHealth, settings.Name, 5f),
@@ -69,10 +60,7 @@ public static class SpawnTestKit
             UnitAuthoring.Add(writer, settings.Speed, agent);
             return unit;
         }
-    }
 
-    extension(TestWorld world)
-    {
         /// <summary>Prefabs of these agents, so their movement classes register as a scene's unit prefabs do.</summary>
         public void AddAgentPrefabs(params NavAgent[] agents)
         {
@@ -88,10 +76,7 @@ public static class SpawnTestKit
     {
         public Entity SpawnBuilding(byte owner, float3 position, float2 footprint) =>
             world.SpawnBuilding(owner, position, footprint, new TestBuilding());
-    }
 
-    extension(TestWorld world)
-    {
         public Entity SpawnBuilding(byte owner, float3 position, float2 footprint,
             TestBuilding settings)
         {
@@ -108,15 +93,37 @@ public static class SpawnTestKit
             });
             return building;
         }
-    }
 
-    extension(TestWorld world)
-    {
         /// <summary>Turns a spawned entity into a prefab, as baking does for referenced GameObjects.</summary>
         public Entity MakePrefab(Entity entity)
         {
             world.EntityManager.AddComponent<Prefab>(entity);
             return entity;
+        }
+    }
+
+    extension(TestWorld world)
+    {
+        private Entity CreateGameEntity(float3 position, in GameEntitySpec spec,
+            out EntityWriter writer)
+        {
+            var entity = world.EntityManager.CreateEntity();
+            world.EntityManager.AddComponentData(entity, LocalTransform.FromPosition(position));
+            writer = new EntityWriter(world.EntityManager, entity);
+            GameEntitySetup.Add(writer, spec);
+            return entity;
+        }
+
+        internal void CreatePlayer(byte owner, bool local)
+        {
+            var player = world.EntityManager.CreateEntity();
+            var writer = new EntityWriter(world.EntityManager, player);
+            PlayerSetup.Add(writer, owner, $"P{owner}", float4.zero, populationCap: 100);
+
+            if (local)
+            {
+                world.EntityManager.AddComponent<LocalPlayer>(player);
+            }
         }
     }
 
@@ -131,32 +138,4 @@ public static class SpawnTestKit
         Population = 1,
         CountsForVictory = true,
     };
-
-    extension(TestWorld world)
-    {
-        private Entity CreateGameEntity(float3 position, in GameEntitySpec spec,
-            out EntityWriter writer)
-        {
-            var entity = world.EntityManager.CreateEntity();
-            world.EntityManager.AddComponentData(entity, LocalTransform.FromPosition(position));
-            writer = new EntityWriter(world.EntityManager, entity);
-            GameEntitySetup.Add(writer, spec);
-            return entity;
-        }
-    }
-
-    extension(TestWorld world)
-    {
-        internal void CreatePlayer(byte owner, bool local)
-        {
-            var player = world.EntityManager.CreateEntity();
-            var writer = new EntityWriter(world.EntityManager, player);
-            PlayerSetup.Add(writer, owner, $"P{owner}", float4.zero, populationCap: 100);
-
-            if (local)
-            {
-                world.EntityManager.AddComponent<LocalPlayer>(player);
-            }
-        }
-    }
 }

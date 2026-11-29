@@ -22,18 +22,6 @@ public enum DeathCause : byte
     Blast,
 }
 
-/// <summary>Where a squad member stands and how it holds itself while its squad's weapon is set up, such as a gunner prone behind the gun.</summary>
-public struct CrewPlace
-{
-    /// <summary>False leaves the member at its slot.</summary>
-    public bool Takes;
-
-    /// <summary>Metres in the unit's frame: x to the right, y ahead.</summary>
-    public float2 Offset;
-
-    public Posture Posture;
-}
-
 /// <summary>
 /// One soldier of a squad, replicated on the squad's ghost like a <see cref="Combat.Weapons.WeaponPose"/>. The
 /// squad's <see cref="Health"/> is the sum of its living members; a dead one stays in the buffer so indices never
@@ -72,6 +60,10 @@ public struct SquadMember : IBufferElementData
     [GhostField(SendData = false)] public byte UpgradedWeapon;
 
     public readonly bool HasUpgrade => UpgradedWeapon != BaseWeapon;
+
+    /// <summary>A member that fires <paramref name="weapon"/> and has no upgrade.</summary>
+    public static SquadMember Create(byte weapon) =>
+        new() { Weapon = weapon, BaseWeapon = weapon, UpgradedWeapon = weapon };
 
     /// <summary>Server only: the offset it walks toward.</summary>
     [GhostField(SendData = false)] public float2 Slot;

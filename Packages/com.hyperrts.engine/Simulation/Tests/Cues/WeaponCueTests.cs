@@ -6,6 +6,7 @@ using HyperRTS.Simulation.Cues.Sounds;
 using NUnit.Framework;
 using Unity.Mathematics;
 using UnityEngine;
+
 namespace HyperRTS.Simulation.Tests.Cues;
 
 /// <summary>Where and which fire cue a weapon plays.</summary>
@@ -14,11 +15,8 @@ public class WeaponCueTests : CueFixture
     [Test]
     public void Fire_PlaysAtTheMuzzle_FacingTheTarget()
     {
-        var shooter = Rigged(World.AddWeapon(World.SpawnUnit(1, float3.zero, new TestUnit
-        {
-            Name = "Rifle",
-        })), CueSlot.Fire,
-            new float3(0f, 1f, 2f));
+        var rifleman = World.SpawnUnit(1, float3.zero, new TestUnit { Name = "Rifle" });
+        var shooter = Rigged(World.AddWeapon(rifleman), CueSlot.Fire, new float3(0f, 1f, 2f));
         World.SpawnUnit(2, new float3(3f, 0f, 0f));
 
         var fire = Find(World.QueuedOver(0.5f), CueSlot.Fire);
@@ -84,12 +82,8 @@ public class WeaponCueTests : CueFixture
     [Test]
     public void ExtraWeaponWithoutAFireCue_FiresSilently()
     {
-        var gun = Voiced(World.AddWeapon(World.SpawnUnit(1, float3.zero), new TestWeapon
-        {
-            Range = 6f,
-            Cooldown = 100f,
-        }),
-            CueSlot.Fire);
+        var gun = Voiced(World.AddWeapon(World.SpawnUnit(1, float3.zero),
+            new TestWeapon { Range = 6f, Cooldown = 100f }), CueSlot.Fire);
         World.AddMount(gun, new TestMount { Range = 6f, Cooldown = 100f });
         var enemy = World.SpawnUnit(2, new float3(4f, 0f, 0f));
 
@@ -100,26 +94,23 @@ public class WeaponCueTests : CueFixture
         Assert.AreEqual(0, fired[0].Variant);
     }
 
-    [Test]
-    public void Tracer_PlaysOnEveryThirdShot_FromTheMuzzleToTheHit()
+    [TestCase(3)]
+    [TestCase(0)]
+    public void Tracer_PlaysOnEveryNthShot_FromTheMuzzleToTheHit_AndNoneWithoutAnInterval(byte tracerEvery)
     {
-        var heard = Fight(tracerEvery: 3);
+        var heard = Fight(tracerEvery);
 
         var shots = heard.FindAll(cue => cue.Slot == CueSlot.Fire).Count;
         var tracers = heard.FindAll(cue => cue.Slot == CueSlot.Tracer);
         Assert.GreaterOrEqual(shots, 6);
-        Assert.AreEqual(shots / 3, tracers.Count, "the 3rd, 6th and so on");
+        Assert.AreEqual(tracerEvery == 0 ? 0 : shots / tracerEvery, tracers.Count, "every Nth shot, none for 0");
+        if (tracers.Count == 0)
+        {
+            return;
+        }
+
         var end = tracers[0].Position + tracers[0].Direction * tracers[0].Radius;
         Assert.That(math.distance(new float3(6f, 0f, 0f), end), Is.LessThan(1f));
-    }
-
-    [Test]
-    public void WeaponWithoutATracerInterval_PlaysNone()
-    {
-        var heard = Fight(tracerEvery: 0);
-
-        Assert.Greater(heard.FindAll(cue => cue.Slot == CueSlot.Fire).Count, 0);
-        Assert.AreEqual(0, heard.FindAll(cue => cue.Slot == CueSlot.Tracer).Count);
     }
 
     private List<CueEvent> Fight(byte tracerEvery)

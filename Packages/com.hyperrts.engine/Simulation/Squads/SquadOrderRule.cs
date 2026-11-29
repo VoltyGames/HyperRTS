@@ -30,7 +30,7 @@ public static class SquadOrderRule
         return CanPay(cost, stock, rules.ReinforceShare(members.Length)) ? SquadRefusal.None : SquadRefusal.TooPoor;
     }
 
-    public static bool CanPay(DynamicBuffer<ResourceCost> cost, DynamicBuffer<ResourceStock> stock, float share) =>
+    private static bool CanPay(DynamicBuffer<ResourceCost> cost, DynamicBuffer<ResourceStock> stock, float share) =>
         !cost.IsCreated || new Stockpile(stock).CanAfford(cost, share: share);
 
     public static bool Pay(DynamicBuffer<ResourceCost> cost, DynamicBuffer<ResourceStock> stock, float share) =>

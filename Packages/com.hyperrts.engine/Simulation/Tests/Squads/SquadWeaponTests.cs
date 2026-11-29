@@ -21,7 +21,10 @@ public class SquadWeaponTests : SquadFixture
     public void UpgradedMember_CarriesTheUpgradeWhileItsMountIsEnabled_AndItsOwnWeaponOtherwise()
     {
         var squad = World.SpawnUnit(1, float3.zero, new TestUnit { MaxHealth = SquadTestKit.MemberHealth * 2 });
-        SquadAuthoring.Add(World.Writer(squad), SquadTestKit.MemberHealth * 2, new byte[] { 0, 0 }, new byte?[] { null, 1 });
+        SquadAuthoring.Add(World.Writer(squad), SquadTestKit.MemberHealth * 2, [
+            SquadMember.Create(0),
+            new SquadMember { Weapon = 0, BaseWeapon = 0, UpgradedWeapon = 1 },
+        ]);
         World.AddWeapon(squad, new TestWeapon { Range = 6f, Damage = 10f, Cooldown = 100f });
         World.AddMount(squad, new TestMount
         {

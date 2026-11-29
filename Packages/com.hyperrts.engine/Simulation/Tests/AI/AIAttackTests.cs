@@ -71,7 +71,7 @@ public class AIAttackTests : SimulationFixture
             squad[i] = World.SpawnUnit(2, new float3(i * 3f, 0f, 0f));
             var writer = World.Writer(squad[i]);
             var weapon = new Weapon { Range = 2f, Damage = new DamageProfile { Amount = 1f }, Cooldown = 1f, Targets = WeaponTargets.Surface };
-            WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero));
+            WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero), []);
         }
 
         World.SpawnBuilding(1, new float3(60f, 0f, 0f), new float2(4f, 4f));
@@ -208,7 +208,7 @@ public class AIAttackTests : SimulationFixture
             Range = 2f, Damage = new DamageProfile { Amount = 1f }, Cooldown = 1f,
             Targets = WeaponTargets.Surface,
         };
-        WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero));
+        WeaponSetup.Add(writer, new[] { WeaponMount.Create(weapon, default) }, CombatStance.Create(Stance.Aggressive, float3.zero), []);
         World.MakeProducer(World.SpawnBuilding(2, at, new float2(4f, 4f)), new float3(0f, 0f, -4f), soldier);
         World.SpawnProvider(2, at + new float3(-20f, 0f, 0f), 10);
         World.AddResources(2, _supplies, 100);
