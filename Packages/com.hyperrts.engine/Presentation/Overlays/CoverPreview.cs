@@ -16,7 +16,8 @@ namespace HyperRTS.Presentation.Overlays;
 
 /// <summary>
 /// With squads selected and the pointer over open ground, rings on the cover spots a move there would use (green
-/// heavy, yellow light), or a red ring when it would find none. Uses the search of <c>SquadCoverSystem</c>.
+/// heavy, yellow light), or a red ring when it would find none. Uses the search of <c>SquadCoverSystem</c>. Over cover
+/// work that a right-click would take, it rings the spots the squads would be sent to.
 /// </summary>
 public sealed class CoverPreview(Mesh ring) : IDisposable
 {
@@ -34,14 +35,14 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
     private readonly LiveSingleton<CoverRules> _rules = new();
     private readonly LiveSingleton<SquadRules> _squadRules = new();
     private readonly LiveSingleton<HoveredEntity> _hovered = new();
+    private readonly LiveSingleton<CursorIntent> _intent = new();
     private readonly InstanceBuffer<OverlayInstance> _rings = new InstanceBuffer<OverlayInstance>(ring);
     private NativeList<int> _near = new NativeList<int>(32, Allocator.Persistent);
 
     public void Gather(MatchView view, OverlayStyle style)
     {
         var entityManager = view.EntityManager;
-        if (view.Placement.Active || !_hovered.TryGet(entityManager, out var hovered)
-            || !hovered.HasGround || hovered.Value != Entity.Null)
+        if (view.Placement.Active || !_hovered.TryGet(entityManager, out var hovered))
         {
             return;
         }
@@ -54,7 +55,23 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
             return;
         }
 
-        var ground = hovered.Ground;
+        if (hovered.Value != Entity.Null)
+        {
+            GatherWork(entityManager, hovered.Value, spots, center, style);
+            return;
+        }
+
+        if (!hovered.HasGround)
+        {
+            return;
+        }
+
+        GatherGround(hovered.Ground, spots, rules, squads, center, style);
+    }
+
+    private void GatherGround(float3 ground, in CoverSpots spots, in CoverRules rules, in SquadRules squads,
+        float2 center, OverlayStyle style)
+    {
         var heading = math.normalizesafe(ground.xz - center);
         _near.Clear();
         spots.FindNear(ground.xz, rules.Reach(squads.MaxSpread), _near);
@@ -73,6 +90,27 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
         if (!found)
         {
             Add(ground, NoneRadius, style.noCover);
+        }
+    }
+
+    /// <summary>The spots a right-click on the hovered work would send the squads to, when that click is a take-cover order.</summary>
+    private void GatherWork(EntityManager entityManager, Entity work, in CoverSpots spots, float2 center,
+        OverlayStyle style)
+    {
+        if (!_intent.TryGet(entityManager, out var intent) || intent.Kind != CursorKind.Garrison
+            || !entityManager.HasBuffer<CoverSpot>(work))
+        {
+            return;
+        }
+
+        var buffer = entityManager.GetBuffer<CoverSpot>(work, true);
+        var cover = new CoverWork(work, buffer, entityManager.GetComponentData<LocalTransform>(work), spots);
+        _near.Clear();
+        cover.Choose(center, _near);
+        foreach (var index in _near)
+        {
+            Add(cover.Position(index), SpotRadius,
+                buffer[index].Kind == CoverKind.Heavy ? style.heavyCover : style.lightCover);
         }
     }
 

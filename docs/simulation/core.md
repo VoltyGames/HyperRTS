@@ -125,11 +125,14 @@ order types, best first, and a fallback (Move, or None to ignore the command). A
 5. An allied container with room: Enter
 6. The unit's own airfield: Return to base
 7. A capturable building: Capture
-8. Anything else: Move
+8. A squad on a non-hostile entity with cover spots: Take cover
+9. Anything else: Move
 
 A unit's `SmartOrderRule`s are checked before this list, so a game can add its own. Explicit commands also accept
 targets a right-click skips, such as destructible scenery for Attack. A unit whose weapon fires only on order takes
-an attack as a fire mission at the target's position. A game command registered in `OrderTraitTable` gives its order
+an attack as a fire mission at the target's position. Take cover is issued as a Move by `OrderResolver.CoverMove`:
+`CoverWork` picks the spots on the squad's side, those facing away from it, and the squad halts at their middle
+turned their way, so `SquadCoverSystem` seats it there. A game command registered in `OrderTraitTable` gives its order
 with no checks; the game's order system handles a bad target.
 
 Orders with the `Formation` trait spread a group into a box formation (`FormationSlots`), front row toward the
@@ -148,7 +151,9 @@ unit would otherwise end up, and Shift-queued onto a looping leg it joins that l
 | `PickRanking` | Which entity a click picks |
 
 A click prefers a visible unit on the ray, then one near the pointer, then the closest hit, so a unit behind a building
-still wins. Hidden entities and passengers are skipped. Selectable prefabs and resource nodes need a **Pick Box** on
+still wins. A squad is near the pointer when any living soldier is (`SquadBodies`, each an upright line as tall as
+the squad's pick box), and a drag box selects it when it holds any living soldier, since a halted squad spreads
+wider than its own box. Hidden entities and passengers are skipped. Selectable prefabs and resource nodes need a **Pick Box** on
 their root, drawn as a box you can drag in the Scene view.
 
 | Gesture | Selects |

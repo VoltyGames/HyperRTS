@@ -51,7 +51,7 @@ public struct CursorIntent : IComponentData
         OrderType.Build => CursorKind.Build,
         OrderType.Repair => CursorKind.Repair,
         OrderType.Capture => CursorKind.Capture,
-        OrderType.Enter or OrderType.ReturnToBase => CursorKind.Garrison,
+        OrderType.Enter or OrderType.ReturnToBase or OrderType.TakeCover => CursorKind.Garrison,
         _ => CursorKind.Target,
     };
 

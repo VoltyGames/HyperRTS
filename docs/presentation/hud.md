@@ -101,5 +101,5 @@ the OS pointer stays.
   launcher reaches the point from where it stands and only an outline when each would first drive into range.
   Colours are the `fire*` fields of `OverlayStyle`.
 - **`CoverPreview`** rings the cover spots a move would use when squads are selected and the pointer is over open
-  ground. It ignores craters, which are server only.
+  ground, or the spots a right-click would take cover in when it is over a work with cover spots. It ignores craters, which are server only.
 

@@ -25,7 +25,7 @@ public struct CommandOrders
         {
             CommandType.Smart => Try(OrderType.Attack).Then(OrderType.Gather).Then(OrderType.Build)
                 .Then(OrderType.Repair).Then(OrderType.Enter).Then(OrderType.ReturnToBase)
-                .Then(OrderType.Capture).Else(OrderType.Move),
+                .Then(OrderType.Capture).Then(OrderType.TakeCover).Else(OrderType.Move),
             CommandType.Move => Try(OrderType.Move),
             // Attack-move clicked on an enemy or on scenery attacks it directly.
             CommandType.AttackMove => Try(OrderType.Attack).Then(OrderType.AttackMove).Else(OrderType.Move),

@@ -138,6 +138,13 @@ namespace HyperRTS.Simulation.Commands
                     continue;
                 }
 
+                // A squad takes its own place at the work, not a formation slot round the click.
+                if (order.Type == OrderType.TakeCover)
+                {
+                    Issue(unit, _resolver.CoverMove(order, unit), command.Queue);
+                    continue;
+                }
+
                 if (_writer.Traits.Has(order.Type, OrderTraits.Formation))
                 {
                     movers.Add(unit);

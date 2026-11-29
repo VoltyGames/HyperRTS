@@ -6,11 +6,14 @@ using HyperRTS.Simulation.Combat.Weapons;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Common.Buildings;
 using HyperRTS.Simulation.Common.Players;
+using HyperRTS.Simulation.Common.Infantry;
 using HyperRTS.Simulation.Orders;
 using HyperRTS.Simulation.Resources.Gathering;
+using HyperRTS.Simulation.Squads.Cover;
 using HyperRTS.Simulation.Transport;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace HyperRTS.Simulation.Commands;
 
@@ -37,10 +40,18 @@ public struct OrderResolver
     private CaptureLookup _capture;
     private Boarding _boarding;
     private BufferLookup<SmartOrderRule> _rules;
+    private BufferLookup<CoverSpot> _coverSpots;
+    private BufferLookup<SquadMember> _squads;
+    private ComponentLookup<LocalTransform> _transforms;
+    private EntityQuery _coverIndex;
     private EntityManager _entityManager;
 
     public OrderResolver(ref SystemState state)
     {
+        _coverSpots = state.GetBufferLookup<CoverSpot>(true);
+        _squads = state.GetBufferLookup<SquadMember>(true);
+        _transforms = state.GetComponentLookup<LocalTransform>(true);
+        _coverIndex = state.GetEntityQuery(ComponentType.ReadOnly<CoverSpots>());
         _owners = state.GetComponentLookup<Owner>(true);
         _targets = new TargetLookup(ref state);
         TargetLookup.Require(ref state);
@@ -80,7 +91,22 @@ public struct OrderResolver
         _capture.Update(ref state);
         _boarding.Update(ref state);
         _rules.Update(ref state);
+        _coverSpots.Update(ref state);
+        _squads.Update(ref state);
+        _transforms.Update(ref state);
         _entityManager = state.EntityManager;
+    }
+
+    /// <summary>
+    /// The move that carries out a <see cref="OrderType.TakeCover"/> order: to the middle of the chosen spots, turned
+    /// the way they face, so the squad's cover system seats its members there on halting.
+    /// </summary>
+    public Order CoverMove(in Order order, Entity unit)
+    {
+        _coverIndex.TryGetSingleton<CoverSpots>(out var index);
+        var work = new CoverWork(order.Target, _coverSpots[order.Target], _transforms[order.Target], index);
+        work.Plan(_transforms[unit].Position.xz, out var position, out var facing);
+        return new Order { Type = OrderType.Move, Position = position, Facing = facing };
     }
 
     /// <summary>
@@ -177,6 +203,7 @@ public struct OrderResolver
             OrderType.Repair => CanRepair(unit, target, relations),
             OrderType.Capture => CanCapture(unit, target, relations),
             OrderType.Enter => _boarding.CanBoard(unit, target, relations),
+            OrderType.TakeCover => CanTakeCover(unit, target, relations),
             // A game order's own system checks its target.
             _ => order >= OrderType.GameFirst,
         };
@@ -248,6 +275,22 @@ public struct OrderResolver
 
     private bool CanCapture(Entity unit, Entity target, in OwnerRelations relations) =>
         _capturers.HasComponent(unit) && _capture.CanCapture(target, _owners[unit].Value, relations);
+
+    private bool CanTakeCover(Entity unit, Entity target, in OwnerRelations relations)
+    {
+        if (target == Entity.Null || !_squads.HasBuffer(unit))
+        {
+            return false;
+        }
+
+        if (!_coverSpots.TryGetBuffer(target, out var spots) || spots.IsEmpty)
+        {
+            return false;
+        }
+
+        var targetOwner = _owners.TryGetComponent(target, out var owner) ? owner.Value : Owner.Neutral;
+        return !relations.IsHostile(_owners[unit].Value, targetOwner);
+    }
 
     private bool CanLandAt(Entity unit, Entity target) =>
         _padUsers.HasComponent(unit) &&

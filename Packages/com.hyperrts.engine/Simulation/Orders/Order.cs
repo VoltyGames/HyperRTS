@@ -35,6 +35,9 @@ public enum OrderType : byte
     /// <summary>Fire the primary weapon's salvo at Position, a ground point, moving into range and deploying first; ends once the salvo has fired.</summary>
     FireMission = 15,
 
+    /// <summary>Squads only: go behind the Target's cover spots and take them. It becomes a Move with a facing when issued.</summary>
+    TakeCover = 16,
+
     /// <summary>First value a game may use for its own orders; the engine never defines one from here up.</summary>
     GameFirst = 128,
 }
