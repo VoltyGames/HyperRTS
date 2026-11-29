@@ -43,7 +43,7 @@ internal struct SquadFigureClipJob : IJobChunk
             }
 
             var part = parts[i];
-            part.Applied = figure.ClipEdits;
+            part.Applied = figure.Edit.Count;
             parts[i] = part;
             if (figure.Model != part.Model)
             {
@@ -86,24 +86,24 @@ internal struct SquadFigureClipJob : IJobChunk
         }
 
         figure = figures[part.Index];
-        return figure.ClipEdits != part.Applied;
+        return figure.Edit.Count != part.Applied;
     }
 
     // A range with no frames leaves that half as it is; a rate change keeps each clip playing and its fade running.
     private void Play(in SquadFigure figure, ref LowerClip lower, ref UpperClip upper, ref LowerFade lowerFade,
         ref UpperFade upperFade)
     {
-        if (figure.LowerPlayed)
+        if (figure.Edit.LowerPlayed)
         {
             lower.Clip.Switch(figure.Lower, figure.LowerStart, Now, figure.LowerRate, ref lowerFade.Fade);
         }
 
-        if (figure.UpperPlayed)
+        if (figure.Edit.UpperPlayed)
         {
-            upper.Clip.Switch(figure.Upper, figure.UpperStart, Now, figure.UpperRate, ref upperFade.Fade);
+            upper.Clip.Switch(figure.Upper, figure.Edit.UpperStart, Now, figure.Edit.UpperRate, ref upperFade.Fade);
         }
 
-        if (!figure.Retimed)
+        if (!figure.Edit.Retimed)
         {
             return;
         }

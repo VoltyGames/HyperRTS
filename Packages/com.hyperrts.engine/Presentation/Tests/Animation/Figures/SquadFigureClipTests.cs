@@ -16,7 +16,7 @@ public class SquadFigureClipTests : SquadFigureFixture
         Member(1, weapon: 1);
         Update();
 
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(1).CountShot();
+        Shoot(1);
         Update();
 
         Assert.IsTrue(Plays(Upper(1), Range(30, false)));
@@ -38,12 +38,12 @@ public class SquadFigureClipTests : SquadFigureFixture
         MoveFor(0f, 2f);
         Assert.IsTrue(Plays(Lower(0), Range(0, true)));
 
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Shoot();
         Update();
         Assert.IsTrue(Plays(Lower(0), Range(0, true)), "the legs keep idling");
         Assert.IsTrue(Plays(Upper(0), Range(30, false)));
 
-        Advance(FireLength);
+        Advance(ClipSeconds);
         Assert.IsTrue(Plays(Upper(0), Range(0, true)));
     }
 
@@ -52,13 +52,13 @@ public class SquadFigureClipTests : SquadFigureFixture
     {
         Update();
         MoveFor(1f, 0.5f);
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Shoot();
         Move(1f);
 
         Assert.IsTrue(Plays(Lower(0), Range(10, true)));
         Assert.IsTrue(Plays(Upper(0), Range(30, false)));
 
-        MoveFor(1f, FireLength + 0.1f);
+        MoveFor(1f, ClipSeconds + 0.1f);
 
         Assert.IsTrue(Plays(Upper(0), Range(10, true)));
         Assert.AreEqual(Lower(0).Value.w, Upper(0).Value.w, "the arms rejoin the stride in step");
@@ -74,7 +74,7 @@ public class SquadFigureClipTests : SquadFigureFixture
         Assert.IsTrue(Plays(Lower(0), Range(100, true)));
         Assert.IsTrue(Plays(Lower(1), Range(130, true)));
 
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Shoot();
         Update();
 
         Assert.IsTrue(Plays(Upper(0), Range(120, false)));
@@ -85,22 +85,22 @@ public class SquadFigureClipTests : SquadFigureFixture
     public void FireClip_RunsOnThroughAShotAndRestartsOnOneAfterItEnds()
     {
         Update();
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Shoot();
         Update();
         var first = Upper(0).Value.w;
 
-        Advance(FireLength / 2f);
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Advance(ClipSeconds / 2f);
+        Shoot();
         Update();
         Assert.IsTrue(Plays(Upper(0), Range(30, false)));
         Assert.AreEqual(first, Upper(0).Value.w, "a shot inside the clip lets it run on, so it doesn't snap");
 
-        Advance(FireLength * 0.6f);
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Advance(ClipSeconds * 0.6f);
+        Shoot();
         Update();
         Assert.Greater(Upper(0).Value.w, first, "a shot after the clip ended plays it again");
 
-        Advance(FireLength);
+        Advance(ClipSeconds);
         Assert.IsTrue(Plays(Upper(0), Range(0, true)));
     }
 

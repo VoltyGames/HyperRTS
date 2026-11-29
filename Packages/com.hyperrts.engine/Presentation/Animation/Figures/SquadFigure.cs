@@ -15,11 +15,6 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Per second rate at which a figure turns to its cover heading, its aim or back.</summary>
     private const float TurnRate = 8f;
 
-    /// <summary>Slowest and fastest a stride plays against its clip, so a stray speed neither freezes nor blurs the legs.</summary>
-    private const float SlowestRate = 0.5f;
-
-    private const float FastestRate = 1.6f;
-
     /// <summary>Share the stride rate must change by before it is rewritten, so a steady walk writes nothing.</summary>
     private const float RateStep = 0.03f;
 
@@ -52,9 +47,6 @@ public struct SquadFigure : IBufferElementData
 
     public FigureIdle Idle;
 
-    /// <summary>True on the frame its weapon fired, which restarts the fire clip once it has played out.</summary>
-    public bool Shot;
-
     /// <summary>The clip the legs play now, and when it started on the clock, which the upper body follows when it plays the same.</summary>
     public ClipRange Lower;
 
@@ -63,31 +55,17 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Times the legs' clip speed it plays at, so strides match the ground the figure covers; the upper body follows it while it plays the same clip.</summary>
     public float LowerRate;
 
-    /// <summary>Horizontal speed in m/s averaged over <see cref="SquadFigures.SpeedTime"/>.</summary>
-    public float Speed;
-
-    /// <summary>Seconds its measured speed has stayed under the walk stop speed.</summary>
-    public float StoodStill;
-
     /// <summary>Clock time <see cref="State"/> last changed.</summary>
     public float StateSince;
 
     /// <summary>The clip the upper body plays now.</summary>
     public ClipRange Upper;
 
-    /// <summary>Raised on each clip change, which its parts take on their own entities when it differs from the one they last took.</summary>
-    public uint ClipEdits;
+    /// <summary>The last clip change, which its parts take on their own entities.</summary>
+    public FigureClipEdit Edit;
 
-    /// <summary>What the last change did: switched the legs' or the upper body's clip, or only retimed them.</summary>
-    public bool LowerPlayed;
-
-    public bool UpperPlayed;
-    public bool Retimed;
-
-    /// <summary>Start and rate of the upper body's clip when it was last switched.</summary>
-    public float UpperStart;
-
-    public float UpperRate;
+    /// <summary>What it has measured of its own movement and weapon fire.</summary>
+    public FigureMotion Motion;
 
     /// <summary>Clock time a fallen figure hides at, once the corpse system lets it go; infinite until then.</summary>
     public float HideAt;
@@ -108,12 +86,6 @@ public struct SquadFigure : IBufferElementData
 
     /// <summary>The way the figure faces in the world, eased, so a squad that turns at once doesn't turn its figures at once.</summary>
     public quaternion Facing;
-
-    public float3 LastPosition;
-    public ChangeTimer Shots;
-
-    /// <summary>False until the first update records the position, so a spawn does not run.</summary>
-    public bool Primed;
 
     public readonly bool HasOtherModel => Other.Model.Root != Entity.Null;
 
@@ -146,53 +118,13 @@ public struct SquadFigure : IBufferElementData
         LowerRate = 1f;
     }
 
-    /// <summary>Forgets the last frame's clip change before this frame's.</summary>
-    public void ClearEdit()
-    {
-        LowerPlayed = false;
-        UpperPlayed = false;
-        Retimed = false;
-    }
-
-    /// <summary>Records that the parts switch to <see cref="Lower"/> and <see cref="Upper"/>, as far as asked.</summary>
-    public void MarkPlayed(bool lower, bool upper, float upperStart, float upperRate)
-    {
-        LowerPlayed = lower;
-        UpperPlayed = upper;
-        if (upper)
-        {
-            UpperStart = upperStart;
-            UpperRate = upperRate;
-        }
-
-        ClipEdits++;
-    }
-
-    /// <summary>Records that the parts take <see cref="LowerStart"/> and <see cref="LowerRate"/> without switching.</summary>
-    public void MarkRetimed()
-    {
-        Retimed = true;
-        ClipEdits++;
-    }
-
-    /// <summary>Times its own speed that <paramref name="clip"/> plays so its feet keep to the ground at the figure's speed.</summary>
-    public readonly float RateFor(in ClipRange clip)
-    {
-        if (clip.GroundSpeed <= 0f)
-        {
-            return 1f;
-        }
-
-        return math.clamp(Speed / clip.GroundSpeed, SlowestRate, FastestRate);
-    }
-
     /// <summary>
     /// Moves the legs' clip to the rate for the speed now, keeping its phase, and returns true when it changed
     /// by more than <see cref="RateStep"/>.
     /// </summary>
     public bool Retune(float now)
     {
-        var wanted = RateFor(Lower);
+        var wanted = Motion.RateFor(Lower);
         if (Lower.FrameCount == 0 || math.abs(wanted / LowerRate - 1f) <= RateStep)
         {
             return false;
@@ -206,7 +138,7 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Eases <see cref="Offset"/> toward <paramref name="target"/>, or jumps there on the first update.</summary>
     public void Follow(float2 target, float deltaTime)
     {
-        Offset = Primed ? math.lerp(Offset, target, 1f - math.exp(-FollowRate * deltaTime)) : target;
+        Offset = Motion.Primed ? math.lerp(Offset, target, 1f - math.exp(-FollowRate * deltaTime)) : target;
     }
 
     /// <summary>
@@ -227,32 +159,11 @@ public struct SquadFigure : IBufferElementData
             target = math.mul(quaternion.LookRotationSafe(new float3(facing.x, 0f, facing.y), math.up()), Baked);
         }
 
-        Facing = Primed ? math.slerp(Facing, target, 1f - math.exp(-TurnRate * deltaTime)) : target;
+        Facing = Motion.Primed ? math.slerp(Facing, target, 1f - math.exp(-TurnRate * deltaTime)) : target;
     }
 
     /// <summary>Whether this figure's weapon fired this frame or its squad has <paramref name="suppression"/>, which keeps the squad alert.</summary>
-    public readonly bool Fights(float suppression) => Shot || suppression > 0f;
-
-    /// <summary>Records this frame's position and shot count.</summary>
-    public void Observe(float3 position, byte shots, float deltaTime)
-    {
-        if (!Primed)
-        {
-            Primed = true;
-            LastPosition = position;
-        }
-
-        var measured = deltaTime > 0f ? math.distance(position.xz, LastPosition.xz) / deltaTime : 0f;
-        Speed = math.lerp(Speed, measured, 1f - math.exp(-deltaTime / SquadFigures.SpeedTime));
-        StoodStill = measured < SquadFigures.WalkSpeed * SquadFigures.StopShare ? StoodStill + deltaTime : 0f;
-        if (StoodStill > SquadFigures.HaltAfter)
-        {
-            Speed = 0f;
-        }
-
-        Shot = Shots.Update(shots, deltaTime);
-        LastPosition = position;
-    }
+    public readonly bool Fights(float suppression) => Motion.Shot || suppression > 0f;
 
     /// <summary>
     /// The state this figure moves to: a dead member's figure dies and stays down until the corpse system hides it, a

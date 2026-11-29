@@ -93,7 +93,7 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
         }
     }
 
-    public SquadFigures Squad() => new()
+    private SquadFigures Squad() => new()
     {
         RunSpeed = runSpeed,
         DieHold = dieHold,

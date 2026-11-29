@@ -81,8 +81,6 @@ public class FigureClipSet : ScriptableObject
         _ => blastRightDeath,
     };
 
-    private static readonly Posture[] Postures = [Posture.Stand, Posture.Crouch, Posture.Prone];
-
     /// <summary>
     /// The ranges of this set's clips in <paramref name="table"/>, owned by the caller. Fails naming this set and the
     /// entry when one is unset or the table lacks its clip.
@@ -95,17 +93,17 @@ public class FigureClipSet : ScriptableObject
             ref var root = ref builder.ConstructRoot<FigureClips>();
             root.Repick = CheckedRepick();
             root.AlertTime = alertSeconds;
-            var legRanges = builder.Allocate(ref root.Legs, Postures.Length * FigureClips.Motions);
-            var fireRanges = builder.Allocate(ref root.Fire, Postures.Length);
-            var fallRanges = builder.Allocate(ref root.Falls, Postures.Length * FigureClips.FallKinds);
-            var hitRanges = builder.Allocate(ref root.Hits, Postures.Length);
-            foreach (var posture in Postures)
+            var postures = Enum.GetValues<Posture>();
+            var legRanges = builder.Allocate(ref root.Legs, postures.Length * FigureClips.Motions);
+            var fireRanges = builder.Allocate(ref root.Fire, postures.Length);
+            var fallRanges = builder.Allocate(ref root.Falls, postures.Length * FigureClips.FallKinds);
+            var hitRanges = builder.Allocate(ref root.Hits, postures.Length);
+            foreach (var posture in postures)
             {
                 var at = (int)posture;
                 legRanges[at * FigureClips.Motions] = Find(table, "walk", posture, walk);
                 legRanges[at * FigureClips.Motions + 1] = Find(table, "run", posture, run);
-                fireRanges[at] = Find(table, "fire", posture, fire);
-                fireRanges[at].Loop = false;
+                fireRanges[at] = Once(Find(table, "fire", posture, fire));
                 hitRanges[at] = Once(Find(table, "hit", posture, hit));
                 fallRanges[at * FigureClips.FallKinds] = Find(table, "shotDeath", posture, shotDeath);
                 foreach (BlastSide side in Enum.GetValues<BlastSide>())
@@ -129,7 +127,7 @@ public class FigureClipSet : ScriptableObject
     private void FillIdles(BoneClipTable table, BlobBuilder builder, ref FigureClips root)
     {
         var lists = builder.Allocate(ref root.Idles, FigureClips.PostureLists + 1);
-        foreach (var posture in Postures)
+        foreach (var posture in Enum.GetValues<Posture>())
         {
             foreach (IdleState state in Enum.GetValues<IdleState>())
             {

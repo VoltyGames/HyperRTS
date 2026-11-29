@@ -174,7 +174,7 @@ public class SquadFigureMotionTests : SquadFigureFixture
         figure.Turn(quaternion.identity, new SquadMember(), math.PI * 0.5f, 0f);
         Assert.AreEqual(1f, math.mul(figure.Facing, math.forward()).x, 1e-4f, "a first update faces the aim at once");
 
-        figure.Primed = true;
+        figure.Motion.Primed = true;
         figure.Firing = false;
         for (var i = 0; i < 60; i++)
         {

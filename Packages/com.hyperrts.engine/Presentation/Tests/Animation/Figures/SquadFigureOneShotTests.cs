@@ -6,8 +6,6 @@ namespace HyperRTS.Presentation.Tests.Animation.Figures;
 /// <summary>Clips a halted figure plays once (hits, ducks, posture changes, taking and leaving cover) and the cover loops.</summary>
 public class SquadFigureOneShotTests : SquadFigureFixture
 {
-    private const int Clip = 10;
-
     [TestCase(Posture.Stand, 180)]
     [TestCase(Posture.Crouch, 190)]
     [TestCase(Posture.Prone, 200)]
@@ -22,7 +20,7 @@ public class SquadFigureOneShotTests : SquadFigureFixture
         Assert.IsTrue(Plays(Lower(0), Range(hitRow, false)));
         Assert.IsTrue(Plays(Upper(0), Range(hitRow, false)), "the whole body reacts");
 
-        Advance(Clip / 10f);
+        Advance(ClipSeconds);
         Assert.AreEqual(idle.Value.xy, Lower(0).Value.xy);
     }
 
@@ -39,7 +37,7 @@ public class SquadFigureOneShotTests : SquadFigureFixture
         Update();
         Assert.IsTrue(Plays(Lower(0), Range(changeRow, false)));
 
-        Advance(Clip / 10f);
+        Advance(ClipSeconds);
         Assert.IsFalse(Plays(Lower(0), Range(changeRow, false)));
     }
 
@@ -69,7 +67,7 @@ public class SquadFigureOneShotTests : SquadFigureFixture
         Update();
         Assert.IsTrue(Plays(Lower(0), Range(210, false)), "ducks as fire lands");
 
-        Advance(Clip / 10f);
+        Advance(ClipSeconds);
         Assert.IsTrue(Plays(Lower(0), Range(270, true)), "peeks while under fire");
     }
 }

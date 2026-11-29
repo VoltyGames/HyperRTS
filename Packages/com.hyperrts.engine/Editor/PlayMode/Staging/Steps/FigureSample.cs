@@ -29,8 +29,8 @@ internal sealed class FigureSample(string path)
             var figure = figures[i];
             var once = figure.OneShot.Plays(now) ? figure.OneShot.Clip.StartRow : -1;
             _writer.WriteLine(string.Join('\t', head, index, i, figure.State, members[i].Posture, figure.Posture,
-                SampleActivity.Format(figure.Speed), figure.Lower.StartRow, SampleActivity.Format(figure.LowerRate), figure.Upper.StartRow, once,
-                figure.Action, figure.Firing ? 1 : 0, figure.ClipEdits));
+                SampleActivity.Format(figure.Motion.Speed), figure.Lower.StartRow, SampleActivity.Format(figure.LowerRate), figure.Upper.StartRow, once,
+                figure.Action, figure.Firing ? 1 : 0, figure.Edit.Count));
         }
     }
 

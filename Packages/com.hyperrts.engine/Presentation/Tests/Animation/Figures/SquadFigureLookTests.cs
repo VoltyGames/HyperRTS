@@ -41,17 +41,17 @@ public class SquadFigureLookTests : SquadFigureFixture
         Assert.IsFalse(_em.IsComponentEnabled<NewFigures>(second), "a squad takes its looks once");
     }
 
-    [TestCase(4, 4)]
-    [TestCase(2, 2)]
-    [TestCase(1, 1)]
-    public void Looks_MembersDrawDifferentMeshesWhileThePoolAllows(int poolSize, int distinct)
+    [TestCase(4)]
+    [TestCase(2)]
+    [TestCase(1)]
+    public void Looks_MembersDrawDifferentMeshesWhileThePoolAllows(int poolSize)
     {
         Dress(_squad, _figures, poolSize);
 
         RunLooks();
 
         var meshes = _figures.Select(Mesh).ToArray();
-        Assert.AreEqual(distinct, meshes.Distinct().Count());
+        Assert.AreEqual(poolSize, meshes.Distinct().Count());
         Assert.That(meshes, Is.All.InRange(-poolSize, -1), "every mesh is from the pool");
     }
 
@@ -92,7 +92,6 @@ public class SquadFigureLookTests : SquadFigureFixture
         _em.CompleteAllTrackedJobs();
     }
 
-    private int Mesh(Entity part) => _em.GetComponentData<MaterialMeshInfo>(part).Mesh;
 
     private float Scale(Entity part) => _em.GetComponentData<LocalTransform>(part).Scale;
 

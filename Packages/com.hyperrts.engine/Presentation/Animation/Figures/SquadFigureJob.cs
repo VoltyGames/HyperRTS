@@ -35,7 +35,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             {
                 var member = members[i];
                 var figure = figures[i];
-                figure.ClearEdit();
+                figure.Edit.Clear();
                 if (member.Alive && figure.NeedsOtherModel(member, crewing))
                 {
                     figure.SwapModel();
@@ -51,7 +51,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                 var activity = default(FigureActivity);
                 if (member.Alive)
                 {
-                    figure.Observe(place.Position + new float3(figure.Offset.x, 0f, figure.Offset.y), shots, DeltaTime);
+                    figure.Motion.Observe(place.Position + new float3(figure.Offset.x, 0f, figure.Offset.y), shots, DeltaTime);
                     squad.AlertUntil = figure.Fights(suppression.Value) ? Now + figure.Clips.Value.AlertTime : squad.AlertUntil;
                     activity = Activity(ref figure, member, squad, suppression.Value, out move);
                 }
@@ -67,8 +67,8 @@ namespace HyperRTS.Presentation.Animation.Figures
             float suppression, out FigureState move)
         {
             var hold = figure.Clips.Value.FireHold(member.Posture);
-            var firing = figure.Shots.Within(hold);
-            move = squad.MoveState(figure.Speed, figure.State, Now - figure.StateSince);
+            var firing = figure.Motion.Shots.Within(hold);
+            move = squad.MoveState(figure.Motion.Speed, figure.State, Now - figure.StateSince);
             var action = Working(member, move, firing);
             // A walking figure would slide through a clip played in place.
             var react = figure.State == FigureState.Idle && move == FigureState.Idle && action == MemberAction.None;
@@ -92,7 +92,7 @@ namespace HyperRTS.Presentation.Animation.Figures
 
             if (next is FigureState.Walk or FigureState.Run && figure.Retune(Now))
             {
-                figure.MarkRetimed();
+                figure.Edit.MarkRetimed();
             }
         }
 
@@ -157,13 +157,13 @@ namespace HyperRTS.Presentation.Animation.Figures
             if (lowerChanged)
             {
                 figure.Lower = lower;
-                figure.LowerRate = once ? 1f : figure.RateFor(lower);
+                figure.LowerRate = once ? 1f : figure.Motion.RateFor(lower);
                 figure.LowerStart = figure.StartTime(lower, Now, figure.LowerRate, phase);
             }
 
             var sameUpper = figure.Upper.SameAs(upper);
-            var fireRuns = sameUpper && Now < figure.UpperStart + upper.FrameCount / upper.Fps;
-            var refire = figure.Shot && activity.Firing && !once && !upper.Loop && !fireRuns;
+            var fireRuns = sameUpper && Now < figure.Edit.UpperStart + upper.FrameCount / upper.Fps;
+            var refire = figure.Motion.Shot && activity.Firing && !once && !upper.Loop && !fireRuns;
             var upperChanged = !sameUpper || refire;
             if (!lowerChanged && !upperChanged)
             {
@@ -179,7 +179,7 @@ namespace HyperRTS.Presentation.Animation.Figures
                 upperStart = figure.StartTime(upper, Now, upperRate, figure.Phase);
             }
 
-            figure.MarkPlayed(lowerChanged, upperChanged, upperStart, upperRate);
+            figure.Edit.MarkPlayed(lowerChanged, upperChanged, upperStart, upperRate);
         }
 
         // A clip played once covers the whole body, then an action, then cover while it holds fire. Returns the loop
@@ -225,7 +225,7 @@ namespace HyperRTS.Presentation.Animation.Figures
             figure.Upper = clip;
             figure.LowerStart = Now;
             figure.LowerRate = 1f;
-            figure.MarkPlayed(true, true, Now, 1f);
+            figure.Edit.MarkPlayed(true, true, Now, 1f);
         }
     }
 }

@@ -18,14 +18,14 @@ internal sealed class CorpseBudget : IDisposable
     public NativeList<WaitingFall> Waiting = new(Allocator.Persistent);
     private readonly Plane[] _view = new Plane[6];
     public Camera Camera;
-    public float3 CameraPosition;
+    private float3 _cameraPosition;
     public int Left;
     public int FallenCap;
 
     public void Begin()
     {
         Camera = MainCamera.Find(Camera);
-        CameraPosition = Camera == null ? default : (float3)Camera.transform.position;
+        _cameraPosition = Camera == null ? default : (float3)Camera.transform.position;
         if (Camera != null)
         {
             GeometryUtility.CalculateFrustumPlanes(Camera, _view);
@@ -36,7 +36,7 @@ internal sealed class CorpseBudget : IDisposable
     }
 
     // Without a camera every figure is as near as any other.
-    public float DistanceTo(float3 position) => Camera == null ? 0f : math.distance(CameraPosition, position);
+    public float DistanceTo(float3 position) => Camera == null ? 0f : math.distance(_cameraPosition, position);
 
     /// <summary>Whether a figure lying at <paramref name="position"/> may be in the camera's view; none is without a camera.</summary>
     public bool InView(float3 position)

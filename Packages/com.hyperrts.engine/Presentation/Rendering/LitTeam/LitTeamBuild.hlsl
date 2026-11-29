@@ -37,23 +37,23 @@ bool BuildShowsWhole(float2 buildOrder)
     return _BuildProgress >= 1.0 || buildOrder.y < 0.5;
 }
 
-float3 BuildPosition(float2 buildOrder, float3 positionOS)
-{
-    if (BuildShowsWhole(buildOrder))
-    {
-        return positionOS;
-    }
-
-    float drop = BuildPieceDrop(buildOrder.x, _BuildProgress);
-    return drop < 0.0 ? float3(0.0, 0.0, 0.0) : positionOS - float3(0.0, drop, 0.0);
-}
-
 // Shadow bias offsets along the normal, so hidden pieces share one to stay degenerate.
 void ApplyBuild(float2 buildOrder, inout float3 positionOS, inout float3 normalOS)
 {
-    bool hidden = !BuildShowsWhole(buildOrder) && BuildPieceDrop(buildOrder.x, _BuildProgress) < 0.0;
-    positionOS = BuildPosition(buildOrder, positionOS);
-    normalOS = hidden ? float3(0.0, 1.0, 0.0) : normalOS;
+    if (BuildShowsWhole(buildOrder))
+    {
+        return;
+    }
+
+    float drop = BuildPieceDrop(buildOrder.x, _BuildProgress);
+    if (drop < 0.0)
+    {
+        positionOS = float3(0.0, 0.0, 0.0);
+        normalOS = float3(0.0, 1.0, 0.0);
+        return;
+    }
+
+    positionOS -= float3(0.0, drop, 0.0);
 }
 
 #endif

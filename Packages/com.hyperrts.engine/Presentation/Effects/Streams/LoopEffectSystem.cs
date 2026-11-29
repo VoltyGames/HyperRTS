@@ -84,45 +84,28 @@ namespace HyperRTS.Presentation.Effects.Streams
 
         private void Stream(in LoopSource source, int index, in LoopEffect loop)
         {
-            var (entity, place, health, age, standing) = (source.Entity, source.Place, source.Health, source.Age, source.Standing);
-            var strength = loop.Strength(age) * standing;
-            var belowHealth = loop.AboveHealth > 0f && health <= loop.AboveHealth;
+            var strength = loop.Strength(source.Age) * source.Standing;
+            var belowHealth = loop.AboveHealth > 0f && source.Health <= loop.AboveHealth;
             if (strength <= 0f || belowHealth || !loop.Rig.IsValid())
             {
                 return;
             }
 
-            var socket = math.transform(place.Value, loop.Socket);
-            var state = Streams.Step(loop.Rig.Value, entity, index, socket, _reach);
+            var socket = math.transform(source.Place.Value, loop.Socket);
+            var state = Streams.Step(loop.Rig.Value, source.Entity, index, socket, _reach);
             if (state == null)
             {
                 return;
             }
 
-            state.EmitLoop(place.Rotation, _deltaTime, strength);
-            _lights.Offers.Add(state.Rig.LoopLight, socket, strength, state.Key, age);
+            state.EmitLoop(source.Place.Rotation, _deltaTime, strength);
+            _lights.Offers.Add(state.Rig.LoopLight, socket, strength, state.Key, source.Age);
             // The shadow follows the smoke actually emitted, which density thins.
-            _smoke.Offers.Add(state.Rig.SmokeShadow, socket, strength * DetailBudget.Density, state.Key, age);
+            _smoke.Offers.Add(state.Rig.SmokeShadow, socket, strength * DetailBudget.Density, state.Key, source.Age);
         }
 
         /// <summary>The entity a loop streams from, with its health fraction, seconds seen and how much of it still stands.</summary>
-        private readonly struct LoopSource
-        {
-            public readonly Entity Entity;
-            public readonly LocalToWorld Place;
-            public readonly float Health;
-            public readonly float Age;
-            public readonly float Standing;
-
-            public LoopSource(Entity entity, in LocalToWorld place, float health, float age, float standing)
-            {
-                Entity = entity;
-                Place = place;
-                Health = health;
-                Age = age;
-                Standing = standing;
-            }
-        }
+        private readonly record struct LoopSource(Entity Entity, LocalToWorld Place, float Health, float Age, float Standing);
 
         private void ShowLightsAndShadows(float time)
         {

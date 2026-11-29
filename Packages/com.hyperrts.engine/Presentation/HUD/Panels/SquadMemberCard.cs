@@ -10,7 +10,7 @@ public sealed class SquadMemberCard
     private readonly Label _weapon;
     private readonly HUDBar _health;
     private readonly Label _state;
-    private int _shownState = -1;
+    private (bool Alive, Posture Posture, CoverKind Cover, MemberAction Action)? _shownState;
 
     public SquadMemberCard(VisualTreeAsset template)
     {
@@ -32,7 +32,8 @@ public sealed class SquadMemberCard
 
         _health.Fraction = member.MaxHealth > 0f ? member.Health / member.MaxHealth : 0f;
         Root.EnableInClassList("hud-member--dead", !member.Alive);
-        var state = member.Alive ? 1 + (int)member.Posture + 4 * (int)member.Cover + 16 * (int)member.Action : 0;
+        // Every dead member shows one state, whatever it held when it fell.
+        var state = member.Alive ? (true, member.Posture, member.Cover, member.Action) : default;
         if (state != _shownState)
         {
             _shownState = state;

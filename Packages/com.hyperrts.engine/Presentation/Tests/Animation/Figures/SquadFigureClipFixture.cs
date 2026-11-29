@@ -12,6 +12,11 @@ namespace HyperRTS.Presentation.Tests.Animation.Figures;
 /// <summary>The clip tables, sets and ranges a fixture's figures play, and the assets it makes and frees.</summary>
 public abstract class SquadFigureClipFixture
 {
+    /// <summary>Seconds every test clip plays for, which sets how long a figure keeps firing.</summary>
+    public const float ClipSeconds = 1f;
+
+    private const float ClipFps = 10f;
+
     protected readonly Dictionary<int, BlobAssetReference<FigureClips>> _clips = [];
     protected readonly List<Object> _made = [];
 
@@ -98,11 +103,11 @@ public abstract class SquadFigureClipFixture
     }
 
     // The same single clip in every state.
-    public static IdleClips Idles(string clip) => new() { relaxed = [clip], alert = [clip], pinned = [clip] };
+    private static IdleClips Idles(string clip) => new() { relaxed = [clip], alert = [clip], pinned = [clip] };
 
     private static PostureClips Postures(string stand, string crouch, string prone) =>
         new() { stand = stand, crouch = crouch, prone = prone };
 
     public static ClipRange Range(int startRow, bool loop) =>
-        new() { StartRow = startRow, FrameCount = 10, Fps = 10f, Loop = loop };
+        new() { StartRow = startRow, FrameCount = (int)(ClipSeconds * ClipFps), Fps = ClipFps, Loop = loop };
 }

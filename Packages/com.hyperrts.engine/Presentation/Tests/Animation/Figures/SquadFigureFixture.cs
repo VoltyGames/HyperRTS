@@ -27,18 +27,15 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
     protected const float Step = 0.1f;
     protected const float DieHold = 2f;
 
-    /// <summary>Seconds of the fixture's fire clips, which set how long a figure keeps firing.</summary>
-    protected const float FireLength = 1f;
-
     protected const int SquadNumber = 1;
     protected static readonly int SquadType = EntityInfo.TypeIdFromName("Test Squad");
 
     protected PresentationWorldKit _kit;
     protected EntityManager _em;
-    protected SystemHandle _placement;
-    protected SystemHandle _parents;
-    protected SystemHandle _matrices;
-    protected SystemHandle _system;
+    private SystemHandle _placement;
+    private SystemHandle _parents;
+    private SystemHandle _matrices;
+    private SystemHandle _system;
     protected Entity _squad;
     protected Entity _model;
     protected Entity[] _figures;
@@ -206,6 +203,9 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         member.Posture = posture;
     }
 
+    /// <summary>Fires the weapon at <paramref name="weapon"/> once, for the next update to see.</summary>
+    protected void Shoot(int weapon = 0) => _em.GetBuffer<WeaponPose>(_squad).ElementAt(weapon).CountShot();
+
     protected FigureState State(int index) => _em.GetBuffer<SquadFigure>(_squad)[index].State;
 
     /// <summary>True when <paramref name="clip"/> is the one playing, whenever it started.</summary>
@@ -283,6 +283,8 @@ public abstract class SquadFigureFixture : SquadFigureClipFixture
         _em.AddComponentData(part, new LocalToWorld { Value = float4x4.identity });
         return part;
     }
+
+    protected int Mesh(Entity part) => _em.GetComponentData<MaterialMeshInfo>(part).Mesh;
 
     protected bool DrawnModel(Entity part) => _em.IsComponentEnabled<MaterialMeshInfo>(part);
 

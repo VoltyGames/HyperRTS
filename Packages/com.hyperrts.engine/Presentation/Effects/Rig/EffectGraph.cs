@@ -21,7 +21,6 @@ public sealed class EffectGraph(VisualEffect effect)
     private static readonly int ScaleYId = Shader.PropertyToID("scaleY");
     private static readonly int ScaleZId = Shader.PropertyToID("scaleZ");
 
-    private readonly VisualEffect _effect = effect;
     private readonly VFXEventAttribute _attributes = effect.CreateVFXEventAttribute();
     private readonly int _spawnFrame = Time.frameCount;
     private readonly List<(Vector3 Position, Quaternion Rotation, float Scale)> _waiting = [];
@@ -34,7 +33,7 @@ public sealed class EffectGraph(VisualEffect effect)
     /// <summary>Sends the Burst event at the pose: +Y the normal, +Z the forward, uniform scale.</summary>
     public void Burst(Vector3 position, Quaternion rotation, float burstScale, float density)
     {
-        _effect.SetFloat(DensityId, density);
+        effect.SetFloat(DensityId, density);
         if (HasRun)
         {
             Send(position, rotation, burstScale);
@@ -70,6 +69,6 @@ public sealed class EffectGraph(VisualEffect effect)
         _attributes.SetFloat(ScaleXId, burstScale);
         _attributes.SetFloat(ScaleYId, burstScale);
         _attributes.SetFloat(ScaleZId, burstScale);
-        _effect.SendEvent(BurstId, _attributes);
+        effect.SendEvent(BurstId, _attributes);
     }
 }

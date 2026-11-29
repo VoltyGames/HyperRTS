@@ -161,5 +161,5 @@ public class SquadFigureMassDeathTests : SquadFigureRagdollFixture
         return all.ToArray().Where(corpse => !_em.GetComponentData<Corpse>(corpse).HandedOver).ToArray();
     }
 
-    private static float Distance(float3 position) => math.distance((float3)Camera.main.transform.position, position);
+    private float Distance(float3 position) => math.distance((float3)_camera.transform.position, position);
 }

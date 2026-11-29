@@ -164,12 +164,12 @@ namespace HyperRTS.Presentation.Animation.Figures
                 var figure = EntityManager.GetBuffer<SquadFigure>(handover.Squad)[handover.Index];
                 var world = handover.World;
                 ref var ragdoll = ref figure.Clips.Value.Ragdoll;
-                var squad = EntityManager.GetComponentData<SquadFigures>(handover.Squad);
                 if (_budget.Left <= 0 || !TryTakeSlot(ref ragdoll, world.c3.xyz, out var slot))
                 {
                     continue;
                 }
 
+                var squad = EntityManager.GetComponentData<SquadFigures>(handover.Squad);
                 _budget.Left--;
                 var corpse = new Corpse
                 {
@@ -198,7 +198,7 @@ namespace HyperRTS.Presentation.Animation.Figures
         {
             slot = -1;
             if (!ragdoll.HasBodies || _budget.Camera == null
-                || math.distance(_budget.CameraPosition, position) > ragdoll.Tuning.cameraDistance)
+                || _budget.DistanceTo(position) > ragdoll.Tuning.cameraDistance)
             {
                 return false;
             }

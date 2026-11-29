@@ -47,7 +47,6 @@ internal sealed class CorpseDeathCues
             var died = ends[i];
             died.Died = true;
             died.DiedAt = now;
-            ends[i] = died;
             _entities.SetComponentData(squads[i], died);
             return;
         }

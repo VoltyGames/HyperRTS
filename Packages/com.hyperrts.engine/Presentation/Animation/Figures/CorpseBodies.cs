@@ -15,7 +15,7 @@ using FloatRange = Unity.Physics.Math.FloatRange;
 namespace HyperRTS.Presentation.Animation.Figures;
 
 /// <summary>Hands a corpse's fall over to physics: capsule bodies and joints made from its ragdoll, which freeze once it rests.</summary>
-internal sealed class CorpseBodies(EntityManager entities)
+internal sealed class CorpseBodies(EntityManager entities) : IDisposable
 {
     private readonly Dictionary<BlobAssetReference<FigureClips>, BlobAssetReference<Collider>[]> _colliders = [];
 
@@ -44,11 +44,11 @@ internal sealed class CorpseBodies(EntityManager entities)
         var fadeTime = material.GetFloat(FadeTimeId);
         using var skins = Skins(copy, bones, fadeTime, ref ragdoll, now);
         using var before = Skins(copy, bones, fadeTime, ref ragdoll, now - step);
-                    var handover = entities.GetBuffer<CorpseBone>(root);
+        var corpseBones = entities.GetBuffer<CorpseBone>(root);
         for (var bone = 0; bone < skins.Length; bone++)
         {
             slots.Write(slot, bone, skins[bone]);
-            handover.Add(new CorpseBone { Handover = skins[bone] });
+            corpseBones.Add(new CorpseBone { Handover = skins[bone] });
         }
 
         using var group = entities.GetBuffer<LinkedEntityGroup>(root).ToNativeArray(Allocator.Temp);

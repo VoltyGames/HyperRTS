@@ -17,20 +17,18 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
     /// <summary>Seconds a figure of a gone squad waits for its corpse before it hides with its squad.</summary>
     public const float FallWait = 0.1f;
 
-    private readonly CorpseBudget _budget = budget;
-
     // Nearest the camera first; what the budget leaves waits, and past the wait it is dropped.
     public void MakeWaitingFalls(float now)
     {
-        _budget.SortWaiting();
-        var waitingFalls = _budget.Waiting;
+        budget.SortWaiting();
+        var waitingFalls = budget.Waiting;
         var kept = 0;
         for (var i = 0; i < waitingFalls.Length; i++)
         {
             var waiting = waitingFalls[i];
-            if (_budget.Left > 0)
+            if (budget.Left > 0)
             {
-                _budget.Left--;
+                budget.Left--;
                 Fall(waiting, now);
             }
             else if (now - waiting.Since <= FallWait)
@@ -126,7 +124,7 @@ internal sealed class CorpseCopies(EntityManager entities, CorpseBudget budget)
         {
             if (shown[i].Visible)
             {
-                _budget.Waiting.Add(new WaitingFall
+                budget.Waiting.Add(new WaitingFall
                 {
                     Shown = shown[i], Prefab = prefab, Baked = figures[i], Owner = end.Owner, Since = now,
                 });

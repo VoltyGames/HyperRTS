@@ -13,6 +13,6 @@ public struct FigurePart : IComponentData
     /// <summary>The figure model, base or other, this part belongs to; it plays only while that model is shown.</summary>
     public Entity Model;
 
-    /// <summary>The figure's <see cref="SquadFigure.ClipEdits"/> this part last took.</summary>
+    /// <summary>The figure's <see cref="FigureClipEdit.Count"/> this part last took.</summary>
     public uint Applied;
 }

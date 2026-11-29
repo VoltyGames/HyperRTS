@@ -16,6 +16,7 @@ public class SquadFigureIdleTests : SquadFigureFixture
     private const int Aim = 290;
     private const int Cower = 300;
     private const int CoverAlt = 310;
+    private const int CoverIdle = 260;
     private const float Alert = 4f;
 
     // The standing lists hold two relaxed clips, one alert and one pinned.
@@ -102,7 +103,7 @@ public class SquadFigureIdleTests : SquadFigureFixture
     public void AShot_KeepsTheSquadAlertForTheAlertSecondsOnly()
     {
         Update();
-        _em.GetBuffer<WeaponPose>(_squad).ElementAt(0).CountShot();
+        Shoot();
         Update();
         Assert.IsTrue(Plays(Lower(1), Range(Aim, true)));
 
@@ -119,6 +120,6 @@ public class SquadFigureIdleTests : SquadFigureFixture
         Update();
         Advance(1f);
 
-        Assert.Contains((int)Lower(0).Value.x, new[] { 260, CoverAlt });
+        Assert.Contains((int)Lower(0).Value.x, new[] { CoverIdle, CoverAlt });
     }
 }

@@ -101,7 +101,6 @@ public class SquadFigureModelTests : SquadFigureFixture
         Assert.IsTrue(Drawn(0));
     }
 
-    private int Mesh(Entity part) => _em.GetComponentData<MaterialMeshInfo>(part).Mesh;
 
     // The meshes a part draws by action, the rest drawing nothing, set to no action as its baking does.
     private void Gear(Entity part, params (MemberAction Action, int Mesh)[] meshes)
