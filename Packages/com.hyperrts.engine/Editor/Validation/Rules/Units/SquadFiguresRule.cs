@@ -7,12 +7,14 @@ namespace HyperRTS.Editor.Validation.Rules.Units;
 
 /// <summary>
 /// A squad has a figure for each of its members, each figure shows at most one other model (an upgraded one or an
-/// emplaced one, not both), and every figure body and gear renderer lists meshes it can draw.
+/// emplaced one, not both), and every figure body and gear renderer lists meshes it can draw. Every figure finds its
+/// clips in the clip table its renderers share and has meshes and materials the bone shader can play.
 /// </summary>
 public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
 {
     protected override void Check(SquadFiguresAuthoring squad, ValidationIssues issues)
     {
+        squad.CheckClips();
         var members = squad.TryGetComponent<SquadAuthoring>(out var authoring) ? authoring.members.Count : 0;
         if (members != squad.figures.Count)
         {
@@ -27,13 +29,13 @@ public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
                 issues.Error(squad, $"{squad.name} figure {i} has both an upgraded and an emplaced figure; keep one.");
             }
 
-            CheckMeshLists(squad, figure.root, issues);
-            CheckMeshLists(squad, figure.upgradedRoot, issues);
-            CheckMeshLists(squad, figure.emplacedRoot, issues);
+            CheckModel(squad, figure.root, issues);
+            CheckModel(squad, figure.upgradedRoot, issues);
+            CheckModel(squad, figure.emplacedRoot, issues);
         }
     }
 
-    private static void CheckMeshLists(SquadFiguresAuthoring squad, Transform model, ValidationIssues issues)
+    private static void CheckModel(SquadFiguresAuthoring squad, Transform model, ValidationIssues issues)
     {
         if (model == null)
         {
@@ -55,6 +57,21 @@ public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
             if (problem != null)
             {
                 issues.Error(squad, $"{squad.name} figure gear '{gear.Figure}' {problem}.");
+            }
+        }
+
+        foreach (var part in SquadFiguresAuthoring.Renderers(model))
+        {
+            if (!part.TryGetComponent<MeshFilter>(out var filter) || !part.TryGetComponent<MeshRenderer>(out var renderer))
+            {
+                issues.Error(squad, $"{squad.name} figure {model.name} part {part.name} has no mesh and renderer.");
+                continue;
+            }
+
+            var problem = part.Problem(filter.sharedMesh, renderer);
+            if (problem != null)
+            {
+                issues.Error(squad, $"{squad.name} figure {model.name} part {part.name} {problem}.");
             }
         }
     }

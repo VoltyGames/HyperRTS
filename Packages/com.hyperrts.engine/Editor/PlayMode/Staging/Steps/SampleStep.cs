@@ -14,7 +14,7 @@ internal sealed class SampleStep : StagingStep
 
     public override string Output => $"sample:{what}";
 
-    public override IEnumerable<string> Uses => what == CameraKey ? base.Uses : new[] { what };
+    public override IEnumerable<string> Uses => what == CameraKey ? base.Uses : [what];
 
     public override void Check()
     {

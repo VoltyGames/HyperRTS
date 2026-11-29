@@ -31,7 +31,7 @@ internal sealed class OrderStep : StagingStep
     private int _argument;
     private string _place;
 
-    public override IEnumerable<string> Uses => _target == null ? new[] { units } : [units, _target];
+    public override IEnumerable<string> Uses => _target == null ? [units] : [units, _target];
 
     public override void Check()
     {

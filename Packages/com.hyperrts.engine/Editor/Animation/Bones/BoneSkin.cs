@@ -12,9 +12,6 @@ internal sealed class BoneSkin(string rigName, int skeletonBones, Matrix4x4[] bi
 {
     private const float BindTolerance = 1e-3f;
 
-    private readonly Matrix4x4[] _binds = binds;
-    private readonly bool[] _upper = upper;
-
     /// <summary>
     /// A skinned node's mesh moved into the skeleton mesh's rest space, with its skin in vertex channels.
     /// <paramref name="model"/> may be any model bound to the same skeleton at the same rest pose.
@@ -30,10 +27,10 @@ internal sealed class BoneSkin(string rigName, int skeletonBones, Matrix4x4[] bi
             remap[i] = boneIndex(renderer.bones[i].name);
         }
 
-        var into = _binds[remap[0]].inverse * bindposes[0];
+        var into = binds[remap[0]].inverse * bindposes[0];
         for (var i = 1; i < remap.Length; i++)
         {
-            var same = Approximately(bindposes[i], _binds[remap[i]] * into);
+            var same = Approximately(bindposes[i], binds[remap[i]] * into);
             if (!same)
             {
                 throw new InvalidOperationException($"Node '{node}' of '{model.name}' binds bone '{renderer.bones[i].name}' at another rest pose than the skeleton, so it can't share its bone texture.");
@@ -61,7 +58,7 @@ internal sealed class BoneSkin(string rigName, int skeletonBones, Matrix4x4[] bi
         }
 
         var mesh = Object.Instantiate(source);
-        BoneMesh.Move(mesh, _binds[bone].inverse);
+        BoneMesh.Move(mesh, binds[bone].inverse);
         var weights = new BoneWeight[mesh.vertexCount];
         Array.Fill(weights, new BoneWeight { boneIndex0 = 0, weight0 = 1f });
         Skin(mesh, weights, [bone]);
@@ -92,7 +89,7 @@ internal sealed class BoneSkin(string rigName, int skeletonBones, Matrix4x4[] bi
         mesh.bindposes = [];
     }
 
-    private float Signed(float weight, int bone) => _upper[bone] ? -weight : weight;
+    private float Signed(float weight, int bone) => upper[bone] ? -weight : weight;
 
     private static bool Approximately(Matrix4x4 a, Matrix4x4 b)
     {

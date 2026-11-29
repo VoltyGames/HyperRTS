@@ -8,20 +8,18 @@ namespace HyperRTS.Editor.PlayMode.Staging.Steps;
 /// <summary>Hides or shows every UI panel, the unit overlays (markers, health bars, rally lines) and the silhouettes of hidden units, for clean footage.</summary>
 internal sealed class CleanStep(bool clean) : StagingStep
 {
-    private readonly bool _clean = clean;
-
     public override void Run(StagingRun run)
     {
         foreach (var panel in Object.FindObjectsByType<PanelRenderer>())
         {
-            panel.enabled = !_clean;
+            panel.enabled = !clean;
         }
 
         foreach (var overlays in Object.FindObjectsByType<OverlayRenderer>())
         {
-            overlays.enabled = !_clean;
+            overlays.enabled = !clean;
         }
 
-        UnitSilhouettes.Hide(_clean);
+        UnitSilhouettes.Hide(clean);
     }
 }

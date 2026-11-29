@@ -8,7 +8,6 @@ using HyperRTS.Presentation.Animation.Bones;
 using HyperRTS.Simulation.Common.Authoring;
 using UnityEditor;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace HyperRTS.Editor.Animation.Bones;
 
@@ -158,32 +157,18 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         new RagdollBake(name, ragdoll, ragdollTuning).Write(posed, table);
         var written = new List<string>
         {
-            Write(pose.Texture(posed.BindPoses()), TexturePath),
-            Write(table, TablePath),
+            GeneratedAssets.Write(pose.Texture(posed.BindPoses()), TexturePath),
+            GeneratedAssets.Write(table, TablePath),
         };
         for (var i = 0; i < meshes.Count; i++)
         {
             meshes[i].name = Path.GetFileNameWithoutExtension(paths[i]);
-            written.Add(Write(meshes[i], paths[i]));
+            written.Add(GeneratedAssets.Write(meshes[i], paths[i]));
         }
 
         AssetDatabase.SaveAssets();
-        ReloadDrawnAssets(written);
+        GeneratedAssets.ReloadDrawnAssets(written);
         return written;
-    }
-
-    // Write copies into the loaded assets, which leaves their GPU copies at the old bake; unloading the saved meshes
-    // and textures makes the next use read the new ones from disk.
-    private static void ReloadDrawnAssets(IEnumerable<string> paths)
-    {
-        foreach (var path in paths)
-        {
-            var asset = AssetDatabase.LoadMainAssetAtPath(path);
-            if (asset is Mesh or Texture)
-            {
-                Resources.UnloadAsset(asset);
-            }
-        }
     }
 
     /// <summary>Replaces the ragdoll with eleven bodies on a humanoid rig's pelvis, spine, head, arms and legs.</summary>
@@ -269,29 +254,5 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         {
             throw new InvalidOperationException($"Bone set '{name}' has a clip without a name or a source clip.");
         }
-    }
-
-    // Copies into the asset already at the path, so it stays the same object: replacing it would leave prefabs that
-    // nest a figure holding a dead reference until they reimport.
-    private static string Write(Object made, string path)
-    {
-        var asset = AssetDatabase.LoadMainAssetAtPath(path);
-        if (asset != null && asset.GetType() == made.GetType())
-        {
-            var assetName = asset.name;
-            EditorUtility.CopySerialized(made, asset);
-            asset.name = assetName;
-            EditorUtility.SetDirty(asset);
-            DestroyImmediate(made);
-        }
-        else
-        {
-            AssetDatabase.CreateAsset(made, path);
-            asset = AssetDatabase.LoadMainAssetAtPath(path);
-        }
-
-        GeneratedAssets.Mark(asset);
-
-        return path;
     }
 }

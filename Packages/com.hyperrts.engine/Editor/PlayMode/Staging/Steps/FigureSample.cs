@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Simulation.Common.Infantry;
@@ -9,7 +10,7 @@ namespace HyperRTS.Editor.PlayMode.Staging.Steps;
 /// Writes a TSV row per rendered frame for each figure of a sampled squad: its motion, posture, speed and the
 /// clips its halves play, so a pop in a capture can be matched to the clip change behind it.
 /// </summary>
-internal sealed class FigureSample(string path)
+internal sealed class FigureSample(string path) : IDisposable
 {
     private StreamWriter _writer;
 

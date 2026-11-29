@@ -22,7 +22,6 @@ internal sealed class StagingRun
     private const double RunTimeoutSeconds = 3600.0;
 
     private readonly StagingFile _file;
-    private readonly Vector2Int _resolution;
     private readonly Dictionary<string, StagingGroup> _groups = [];
     private readonly List<(StagingActivity activity, StagingReport.Step step)> _active = [];
     private readonly Stack<Action> _undo = new();
@@ -37,7 +36,7 @@ internal sealed class StagingRun
     public StagingRun(StagingFile file, Vector2Int resolution)
     {
         _file = file;
-        _resolution = resolution == Vector2Int.zero ? file.Resolution : resolution;
+        Resolution = resolution == Vector2Int.zero ? file.Resolution : resolution;
         Report = new StagingReport { name = file.Name, scene = file.Scene };
     }
 
@@ -45,7 +44,7 @@ internal sealed class StagingRun
 
     public string Folder => _file.Folder;
 
-    public Vector2Int Resolution => _resolution;
+    public Vector2Int Resolution { get; }
 
     public Camera Camera { get; private set; }
 

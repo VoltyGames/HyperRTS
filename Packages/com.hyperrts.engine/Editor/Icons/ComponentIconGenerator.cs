@@ -196,7 +196,7 @@ public sealed class ComponentIconGenerator : Generator
     {
         var qx = Mathf.Abs(px) - half + r;
         var qy = Mathf.Abs(py) - half + r;
-        var outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
+        var outside = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude;
         var inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
         return outside + inside - r;
     }

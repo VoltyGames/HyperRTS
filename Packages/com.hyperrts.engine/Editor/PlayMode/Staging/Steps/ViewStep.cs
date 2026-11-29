@@ -26,7 +26,7 @@ internal sealed class ViewStep : StagingStep
     private CameraAim _from;
     private CameraAim _to;
 
-    public override IEnumerable<string> Uses => on == null ? base.Uses : new[] { on };
+    public override IEnumerable<string> Uses => on == null ? base.Uses : [on];
 
     public override void Check()
     {

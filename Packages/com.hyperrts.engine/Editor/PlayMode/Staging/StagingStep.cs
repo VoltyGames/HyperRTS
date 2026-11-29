@@ -24,7 +24,7 @@ internal abstract class StagingStep
     public virtual string Defines => null;
 
     /// <summary>Group labels this step needs to exist already.</summary>
-    public virtual IEnumerable<string> Uses => Array.Empty<string>();
+    public virtual IEnumerable<string> Uses => [];
 
     /// <summary>The file or folder this step writes, so two steps never share one; null when it writes none.</summary>
     public virtual string Output => null;

@@ -9,7 +9,7 @@ internal sealed class DamageStep : StagingStep
     public string units;
     public float amount;
 
-    public override IEnumerable<string> Uses => new[] { units };
+    public override IEnumerable<string> Uses => [units];
 
     public override void Check() => Need(units, "units");
 

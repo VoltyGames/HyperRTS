@@ -11,46 +11,21 @@ internal sealed class HumanRagdoll(BoneAnimationSet set)
     private const float HeadHeight = 0.2f;
     private const float HeadRadius = 0.1f;
 
-    private readonly BoneAnimationSet _set = set;
-
     /// <summary>How a body is made: capsule radius as a share of its length, mass share and joint limits in degrees.</summary>
-    private readonly struct BodySettings
-    {
-        public readonly float Radius;
-        public readonly float Mass;
-        public readonly float Cone;
-        public readonly float Twist;
-
-        public BodySettings(float radius, float mass, float cone, float twist)
-        {
-            (Radius, Mass, Cone, Twist) = (radius, mass, cone, twist);
-        }
-    }
+    private readonly record struct BodySettings(float Radius, float Mass, float Cone, float Twist);
 
     /// <summary>A body to fill: its bone, the parent body's bone, the capsule's ends in object space, and its settings.</summary>
-    private readonly struct HumanBody
-    {
-        public readonly HumanBodyBones Bone;
-        public readonly HumanBodyBones? Parent;
-        public readonly Vector3 From;
-        public readonly Vector3 To;
-        public readonly BodySettings Settings;
-
-        public HumanBody(HumanBodyBones bone, HumanBodyBones? parent, Vector3 from, Vector3 to, BodySettings settings)
-        {
-            (Bone, Parent, From, To, Settings) = (bone, parent, from, to, settings);
-        }
-    }
+    private readonly record struct HumanBody(HumanBodyBones Bone, HumanBodyBones? Parent, Vector3 From, Vector3 To, BodySettings Settings);
 
     /// <summary>Eleven bodies on the rig's pelvis, spine, head, arms and legs.</summary>
     public List<RagdollBodyEntry> Build()
     {
         var boneNames = HumanBoneNames();
-        using var posed = new BoneRig(_set.rig, _set.skeleton, _set.upperRoot, _set.rootBone, _set.sockets);
+        using var posed = new BoneRig(set.rig, set.skeleton, set.upperRoot, set.rootBone, set.sockets);
         var binds = posed.BindPoses();
         string Bone(HumanBodyBones bone) => boneNames.TryGetValue(HumanTrait.BoneName[(int)bone], out var found)
             ? found
-            : throw new InvalidOperationException($"Bone set '{_set.name}' maps no {bone} in its avatar or Human Bones.");
+            : throw new InvalidOperationException($"Bone set '{set.name}' maps no {bone} in its avatar or Human Bones.");
         Matrix4x4 Rest(HumanBodyBones bone) => binds[posed.BoneIndex(Bone(bone))].inverse;
 
         var bodies = new List<RagdollBodyEntry>();
@@ -62,11 +37,11 @@ internal sealed class HumanRagdoll(BoneAnimationSet set)
         return bodies;
     }
 
-    // By human trait name: from a humanoid avatar, else from _set.humanBones.
+    // By human trait name: from a humanoid avatar, else from set.humanBones.
     private Dictionary<string, string> HumanBoneNames()
     {
         var names = new Dictionary<string, string>();
-        var animator = _set.rig != null ? _set.rig.GetComponentInChildren<Animator>() : null;
+        var animator = set.rig != null ? set.rig.GetComponentInChildren<Animator>() : null;
         var avatar = animator != null ? animator.avatar : null;
         if (avatar != null && avatar.isHuman)
         {
@@ -78,12 +53,12 @@ internal sealed class HumanRagdoll(BoneAnimationSet set)
             return names;
         }
 
-        if (_set.humanBones.Count == 0)
+        if (set.humanBones.Count == 0)
         {
-            throw new InvalidOperationException($"Bone set '{_set.name}' needs a humanoid avatar or Human Bones to fill its ragdoll.");
+            throw new InvalidOperationException($"Bone set '{set.name}' needs a humanoid avatar or Human Bones to fill its ragdoll.");
         }
 
-        foreach (var human in _set.humanBones)
+        foreach (var human in set.humanBones)
         {
             names.Add(HumanTrait.BoneName[(int)human.part], human.bone);
         }

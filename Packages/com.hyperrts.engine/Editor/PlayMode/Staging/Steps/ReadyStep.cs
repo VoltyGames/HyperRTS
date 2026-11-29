@@ -6,7 +6,7 @@ namespace HyperRTS.Editor.PlayMode.Staging.Steps;
 /// <summary>Ends a group's ability cooldowns, so a power that charges for minutes fires at once.</summary>
 internal sealed class ReadyStep(string units) : StagingStep
 {
-    public override IEnumerable<string> Uses => new[] { units };
+    public override IEnumerable<string> Uses => [units];
 
     public override void Run(StagingRun run)
     {

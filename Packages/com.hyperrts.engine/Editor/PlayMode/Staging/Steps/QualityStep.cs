@@ -10,8 +10,6 @@ namespace HyperRTS.Editor.PlayMode.Staging.Steps;
 /// </summary>
 internal sealed class QualityStep(string name) : StagingStep
 {
-    private readonly string _name = name;
-
     public override void Check() => Level();
 
     public override void Run(StagingRun run)
@@ -27,8 +25,8 @@ internal sealed class QualityStep(string name) : StagingStep
 
     private int Level()
     {
-        var level = Array.IndexOf(QualitySettings.names, _name);
+        var level = Array.IndexOf(QualitySettings.names, name);
         return level >= 0 ? level : throw new InvalidOperationException(
-            $"has a 'quality' of '{_name}', not one of {string.Join(", ", QualitySettings.names)}");
+            $"has a 'quality' of '{name}', not one of {string.Join(", ", QualitySettings.names)}");
     }
 }

@@ -11,17 +11,15 @@ namespace HyperRTS.Editor.PlayMode.Staging;
 /// <summary>The units one spawn step made, under the label later steps use for them.</summary>
 internal sealed class StagingGroup(string name, byte owner, List<Entity> units)
 {
-    private readonly List<Entity> _units = units;
-
     public string Name { get; } = name;
 
     public byte Owner { get; } = owner;
 
-    public int Total => _units.Count;
+    public int Total => units.Count;
 
-    public IReadOnlyList<Entity> Members => _units;
+    public IReadOnlyList<Entity> Members => units;
 
-    public List<Entity> Alive(EntityManager entityManager) => _units.FindAll(unit => IsAlive(entityManager, unit));
+    public List<Entity> Alive(EntityManager entityManager) => units.FindAll(unit => IsAlive(entityManager, unit));
 
     /// <summary>The group's count with nothing left alive, for a run whose world is gone.</summary>
     public StagingReport.Group Count() => new() { name = Name, total = Total };
@@ -30,7 +28,7 @@ internal sealed class StagingGroup(string name, byte owner, List<Entity> units)
     public StagingReport.Group Count(EntityManager entityManager)
     {
         var count = Count();
-        foreach (var unit in _units)
+        foreach (var unit in units)
         {
             if (!IsAlive(entityManager, unit))
             {
@@ -54,7 +52,7 @@ internal sealed class StagingGroup(string name, byte owner, List<Entity> units)
     {
         centre = default;
         var count = 0;
-        foreach (var unit in _units)
+        foreach (var unit in units)
         {
             if (IsAlive(entityManager, unit))
             {

@@ -9,9 +9,7 @@ namespace HyperRTS.Editor.PlayMode.Staging.Steps;
 /// <summary>Selects a group for the local player and clears the selection before it, so rings, markers and previews show.</summary>
 internal sealed class SelectStep(string units) : StagingStep
 {
-    private readonly string _units = units;
-
-    public override IEnumerable<string> Uses => new[] { _units };
+    public override IEnumerable<string> Uses => [units];
 
     public override void Run(StagingRun run)
     {
@@ -22,14 +20,14 @@ internal sealed class SelectStep(string units) : StagingStep
             throw new InvalidOperationException("the selection lives in another world than the one the staging writes to");
         }
 
-        var units = run.LiveUnits(_units, "select");
+        var live = run.LiveUnits(units, "select");
         using var query = entityManager.CreateEntityQuery(typeof(Selected));
         foreach (var entity in query.ToEntityArray(Allocator.Temp))
         {
             entityManager.SetComponentEnabled<Selected>(entity, false);
         }
 
-        foreach (var unit in units)
+        foreach (var unit in live)
         {
             if (entityManager.HasComponent<Selectable>(unit))
             {
