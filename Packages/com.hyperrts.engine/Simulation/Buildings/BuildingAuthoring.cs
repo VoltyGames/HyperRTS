@@ -45,6 +45,9 @@ public class BuildingAuthoring : GameEntityAuthoring
     [Tooltip("What a squad's members do at the site while they build it, which picks their clip and gear.")]
     public MemberAction buildAction = MemberAction.Dig;
 
+    [Tooltip("Carries no team markers on its model, such as a sandbag line: its owner shows only through selection and the minimap.")]
+    public bool unmarked;
+
     [Header("Worn ground")]
     [Tooltip("Metres of trodden mud round the footprint, laid in ragged overlapping patches once the building is built and seen, for the rest of the match; 0 for none. Trenches never get it.")]
     [Min(0f)]

@@ -82,7 +82,12 @@ public sealed class TeamColorRule : AuthoringRule<GameEntityAuthoring>
             return !entity.TryGetComponent<SquadAuthoring>(out _);
         }
 
-        return entity is BuildingAuthoring && !entity.TryGetComponent<TeamStripAuthoring>(out _);
+        if (entity is not BuildingAuthoring building || building.unmarked)
+        {
+            return false;
+        }
+
+        return !entity.TryGetComponent<TeamStripAuthoring>(out _);
     }
 
     // A neutral entity takes an owner only by capture or by a garrison moving in.

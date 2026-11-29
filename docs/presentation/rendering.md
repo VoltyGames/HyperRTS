@@ -16,7 +16,8 @@ in step with the maps and toggles.
 **Team markers.** A team marker is a child mesh (a roof panel, pennant, flag or placard) on a LitTeam material with a
 white team mask, which `TeamColorSystem` paints like every mesh under the root. `TeamMarkerAuthoring` bakes nothing; it
 lets `TeamColorRule` count markers against `TeamMarkerSettings.minMarkers` on vehicles and buildings that can take an
-owner (not neutral, or capturable, or a neutral garrison), have no team strip and are no base prefab that variants
+owner (not neutral, or capturable, or a neutral garrison), have no team strip, aren't marked `unmarked` on their
+Building (low works such as a sandbag line, whose owner shows only through overlays) and are no base prefab that variants
 derive from; a variant's inherited markers count. A building placed in lines needs one marker, since its segments
 repeat. A marker hides with the damage stage it sits under and dies with its entity, since remains are their own
 prefab. On a sectioned building **Fill from model** lists each marker as a part of the section it sits on, so a banner

@@ -35,7 +35,7 @@ public class TeamColorRuleTests : TemplateFixture
     }
 
     [Test]
-    public void TeamColorRule_AsksOneMarkerOfABuildingPlacedInLines()
+    public void TeamColorRule_AsksOneMarkerOfABuildingPlacedInLines_AndNoneOfAnUnmarkedOne()
     {
         var wall = Template<BuildingAuthoring>(TemplateObjects.Building("Wall"));
         Object.DestroyImmediate(wall.GetComponentInChildren<TeamMarkerAuthoring>().gameObject);
@@ -43,6 +43,11 @@ public class TeamColorRuleTests : TemplateFixture
 
         wall.placedInLines = true;
         Assert.IsEmpty(MarkerWarnings(wall), "its segments repeat along the line, and so would a second marker");
+
+        Object.DestroyImmediate(wall.GetComponentInChildren<TeamMarkerAuthoring>().gameObject);
+        Assert.IsNotEmpty(MarkerWarnings(wall));
+        wall.unmarked = true;
+        Assert.IsEmpty(MarkerWarnings(wall), "an unmarked building shows its owner only through overlays");
     }
 
     // A base prefab only exists to be derived from; its variant is placed, with the base's markers and its own.
