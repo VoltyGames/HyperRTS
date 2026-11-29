@@ -130,7 +130,6 @@ public struct Shooter
         fired.CountShot();
         poses[pose] = fired;
         var firing = _firings.Start(shooter, owner, pose, fired, aim.Point);
-        firing.Tracer = mount.Cycle.TakeTracer(mount.Weapon);
         for (var round = 0; round < mount.Carriers; round++)
         {
             var origin = _firings.NextOrigin(firing, mount.Weapon, ref mount.Cycle);
@@ -170,11 +169,6 @@ public struct Shooter
         if (cue)
         {
             AddImpact(firing, hit, origin.Hit, aim.Point);
-            if (firing.Tracer)
-            {
-                _cues.PlayAlong(firing.Shooter, CueSlot.Tracer, origin.Launch, hit.Position, firing.Owner,
-                    firing.PoseIndex);
-            }
         }
     }
 

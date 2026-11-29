@@ -1,11 +1,7 @@
-using System.Collections.Generic;
-using HyperRTS.Simulation.Common.Players;
 using HyperRTS.Simulation.Cues;
-using HyperRTS.Simulation.Cues.Effects;
 using HyperRTS.Simulation.Cues.Sounds;
 using NUnit.Framework;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace HyperRTS.Simulation.Tests.Cues;
 
@@ -92,37 +88,5 @@ public class WeaponCueTests : CueFixture
         Assert.Less(World.GetHealth(enemy), 75f, "both weapons fired");
         Assert.AreEqual(1, fired.Count, "the mount doesn't borrow the primary's cue");
         Assert.AreEqual(0, fired[0].Variant);
-    }
-
-    [TestCase(3)]
-    [TestCase(0)]
-    public void Tracer_PlaysOnEveryNthShot_FromTheMuzzleToTheHit_AndNoneWithoutAnInterval(byte tracerEvery)
-    {
-        var heard = Fight(tracerEvery);
-
-        var shots = heard.FindAll(cue => cue.Slot == CueSlot.Fire).Count;
-        var tracers = heard.FindAll(cue => cue.Slot == CueSlot.Tracer);
-        Assert.GreaterOrEqual(shots, 6);
-        Assert.AreEqual(tracerEvery == 0 ? 0 : shots / tracerEvery, tracers.Count, "every Nth shot, none for 0");
-        if (tracers.Count == 0)
-        {
-            return;
-        }
-
-        var end = tracers[0].Position + tracers[0].Direction * tracers[0].Radius;
-        Assert.That(math.distance(new float3(6f, 0f, 0f), end), Is.LessThan(1f));
-    }
-
-    private List<CueEvent> Fight(byte tracerEvery)
-    {
-        var gun = World.AddWeapon(World.SpawnUnit(1, float3.zero), new TestWeapon { Range = 10f, Damage = 1f });
-        var weapon = World.Primary(gun);
-        weapon.TracerEvery = tracerEvery;
-        World.SetPrimary(gun, weapon);
-        var effects = EntityEffectsAuthoring.Add(World.Writer(gun));
-        EntityEffectsAuthoring.Set(effects, CueSlot.Fire, _rig, float3.zero);
-        EntityEffectsAuthoring.Set(effects, CueSlot.Tracer, _rig, float3.zero);
-        World.SpawnUnit(2, new float3(6f, 0f, 0f), new TestUnit { MaxHealth = 1000f });
-        return World.QueuedOver(4f);
     }
 }

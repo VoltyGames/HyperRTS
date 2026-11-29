@@ -155,10 +155,6 @@ public class WeaponStats
     [Min(0f)]
     public float spread;
 
-    [Tooltip("Every this many shots of an instant-hit weapon shows a tracer, if its entity has a tracer rig: 3 for every third, 1 for every shot, 0 for none.")]
-    [Min(0)]
-    public int tracerEvery;
-
     /// <summary>A weapon that targets projectiles is an interceptor, whatever else it names.</summary>
     public WeaponRole Role
     {
@@ -211,7 +207,6 @@ public class WeaponStats
             SalvoSize = salvoSize,
             SalvoInterval = salvoInterval,
             Spread = spread,
-            TracerEvery = (byte)math.clamp(tracerEvery, 0, byte.MaxValue),
             NeedsDeploy = needsDeploy,
             Strategic = strategic,
             Role = BakeRole(root),

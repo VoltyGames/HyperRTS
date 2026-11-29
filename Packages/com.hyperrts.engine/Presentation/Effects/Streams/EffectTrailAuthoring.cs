@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HyperRTS.Presentation.Effects.Streams;
 
-/// <summary>A rig streamed along this projectile's path (rocket smoke, a tracer glow).</summary>
+/// <summary>A rig streamed along this projectile's path (rocket smoke, a glow).</summary>
 [AddComponentMenu(HyperRTSMenu.Look + "Effects/Effect Trail")]
 [Icon(HyperRTSIcons.EffectTrailAuthoring)]
 [HelpURL(HyperRTSDocs.Effects)]

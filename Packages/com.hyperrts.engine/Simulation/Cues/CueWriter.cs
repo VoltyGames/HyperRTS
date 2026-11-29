@@ -78,33 +78,20 @@ public struct CueWriter
 
     /// <summary>Plays <paramref name="source"/>'s cue at <paramref name="position"/>, such as a muzzle turned with its turret.</summary>
     public bool PlayAt(Entity source, CueSlot slot, float3 position, float3 direction, byte owner,
-        byte variant = 0) =>
-        Add(Describe(source, slot, position, direction, owner, variant));
-
-    /// <summary>Plays <paramref name="source"/>'s cue along the line from <paramref name="from"/> to <paramref name="to"/>: the cue's length is the line's.</summary>
-    public bool PlayAlong(Entity source, CueSlot slot, float3 from, float3 to, byte owner, byte variant = 0)
-    {
-        var path = to - from;
-        var cue = Describe(source, slot, from, math.normalizesafe(path, math.forward()), owner, variant);
-        cue.Radius = math.length(path);
-        return Add(cue);
-    }
-
-    private CueEvent Describe(Entity source, CueSlot slot, float3 position, float3 direction, byte owner,
-        byte variant)
+        byte variant = 0)
     {
         var typeId = TypeIdFor(source, slot, variant);
         if (typeId == 0)
         {
-            return default;
+            return false;
         }
 
         var number = _numbers.TryGetComponent(source, out var spawn) ? spawn.Value : 0;
-        return new CueEvent
+        return Add(new CueEvent
         {
             TypeId = typeId, Slot = slot, Variant = variant, SourceNumber = number, Owner = owner, Position = position,
             Direction = direction, Concealment = _concealment.Find(source), Layer = _concealment.Layer(source),
-        };
+        });
     }
 
     /// <summary>

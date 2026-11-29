@@ -54,11 +54,6 @@ public class EffectRig : PresentationBehaviour
     [ShowIf(nameof(shake))]
     public float shakeSeconds;
 
-    [Tooltip("Metres a second a tracer streams along its shot, when the rig is a weapon's tracer.")]
-    [Unit("m/s")]
-    [Min(1f)]
-    public float tracerSpeed = 200f;
-
     [Tooltip("Alternative rigs, each without variants of its own. Each play picks this rig or one of them.")]
     public GameObject[] variants = [];
 

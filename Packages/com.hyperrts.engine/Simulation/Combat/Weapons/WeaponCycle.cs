@@ -18,9 +18,6 @@ public struct WeaponCycle
 
     public byte NextMuzzle;
 
-    /// <summary>Shots since the last tracer.</summary>
-    public byte SinceTracer;
-
     public readonly bool CoolingDown => CooldownRemaining > 0f;
 
     public void Tick(float deltaTime) => CooldownRemaining = math.max(0f, CooldownRemaining - deltaTime);
@@ -50,24 +47,6 @@ public struct WeaponCycle
 
         SalvoShot = 0;
         CooldownRemaining = math.max(0f, CooldownRemaining + weapon.Cooldown - weapon.SalvoInterval);
-    }
-
-    /// <summary>Counts a shot and says whether it shows a tracer, every <see cref="Weapon.TracerEvery"/>th.</summary>
-    public bool TakeTracer(in Weapon weapon)
-    {
-        if (weapon.TracerEvery == 0)
-        {
-            return false;
-        }
-
-        SinceTracer++;
-        if (SinceTracer < weapon.TracerEvery)
-        {
-            return false;
-        }
-
-        SinceTracer = 0;
-        return true;
     }
 
     /// <summary>The <see cref="WeaponMuzzle"/> index the next round leaves from, moving the turn on.</summary>

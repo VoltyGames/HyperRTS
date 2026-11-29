@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Presentation.Common;
-using HyperRTS.Presentation.Effects.Streams;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Common.Prefabs;
 using HyperRTS.Simulation.Common.Systems;
@@ -26,7 +25,6 @@ namespace HyperRTS.Presentation.Effects.Rig
         private TypeCatalog<EffectSet> _catalog;
         private EffectPool _pool;
         private CueVisibility _visibility;
-        private TracerFlights _tracers;
         private FigureMuzzles _muzzles;
         private readonly List<FigureMuzzles.Muzzle> _found = [];
 
@@ -37,7 +35,6 @@ namespace HyperRTS.Presentation.Effects.Rig
                 EffectSet.Read);
             _pool = World.GetOrCreateSystemManaged<EffectPoolSystem>().Pool;
             _visibility = new CueVisibility(ref CheckedStateRef);
-            _tracers = new TracerFlights(_pool);
             _muzzles = new FigureMuzzles(EntityManager);
             RequireForUpdate<PrefabRegistry>();
             RequireForUpdate<CueQueue>();
@@ -61,20 +58,12 @@ namespace HyperRTS.Presentation.Effects.Rig
                 {
                     PlayImpact(cue, registry, terrain, hasTerrain);
                 }
-                else if (cue.Slot == CueSlot.Tracer)
-                {
-                    _tracers.Launch(FindRig(cue, registry), cue);
-                }
                 else
                 {
                     PlayAt(cue, FindRig(cue, registry), now);
                 }
             }
-
-            _tracers.Advance(SystemAPI.Time.DeltaTime);
         }
-
-        protected override void OnStopRunning() => _tracers.Clear();
 
         // A squad drawn as figures flashes at each firing figure's muzzle, and nowhere else.
         private void PlayAt(in CueEvent cue, GameObject rig, float now)

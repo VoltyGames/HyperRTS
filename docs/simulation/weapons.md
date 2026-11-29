@@ -18,8 +18,7 @@ its target dies or is lost, firing the rest at the point it last aimed at (`Weap
 and interceptors drop the rest, and so does any weapon whose unit packs up. With `extraMuzzles`, shots leave from
 each muzzle in turn; aim uses the first. `spread` scatters the aim point, seeded by shooter, target and shot count.
 A homing shot with a spread gives up its lock, so a rocket ripple covers an area; missiles that must stay locked
-keep 0. A hit-scan weapon with `tracerEvery` above 0 raises a `Tracer` cue on every Nth shot, drawn by the entity's
-tracer rig ([tracers](../presentation/effects.md#tracers)).
+keep 0.
 
 Limited `rounds` sit in each mount's `Ammo` and refill by `AmmoRefill`: `Docked` (at an airfield), `Round` (one per
 `reloadTime` anywhere) or `Magazine` (all together after the magazine runs empty). `AmmoRefillSystem` and the air
