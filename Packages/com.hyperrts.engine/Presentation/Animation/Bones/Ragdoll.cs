@@ -69,9 +69,20 @@ public struct Ragdoll
         var hips = texture.Pose(0, lower);
         for (var bone = 0; bone < BoneCount; bone++)
         {
-            skins[bone] = UpperBones[bone] ? math.mul(hips, texture.Pose(bone, upper)) : texture.Pose(bone, lower);
+            skins[bone] = Skin(bone, hips, texture, lower, upper);
         }
     }
+
+    /// <summary>One bone's skinning matrix, as <see cref="Skins"/> would write it.</summary>
+    public float4x4 Skin(int bone, in BoneTexture texture, in BoneSide lower, in BoneSide upper) =>
+        Skin(bone, texture.Pose(0, lower), texture, lower, upper);
+
+    private float4x4 Skin(int bone, in float4x4 hips, in BoneTexture texture, in BoneSide lower, in BoneSide upper) =>
+        UpperBones[bone] ? math.mul(hips, texture.Pose(bone, upper)) : texture.Pose(bone, lower);
+
+    /// <summary>Where <paramref name="bone"/> is, its origin and axes, in the world for <paramref name="skin"/> drawn at <paramref name="world"/>.</summary>
+    public float4x4 BoneWorld(int bone, in float4x4 skin, in float4x4 world) =>
+        math.mul(world, math.mul(skin, math.inverse(BindPoses[bone])));
 
     /// <summary>Where body <paramref name="body"/> is in the world for <paramref name="skins"/> drawn at <paramref name="world"/>.</summary>
     public RigidTransform BodyWorld(int body, NativeArray<float4x4> skins, in float4x4 world)

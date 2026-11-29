@@ -21,9 +21,10 @@ internal sealed class BoneRig : IDisposable
     private readonly bool[] _upper;
     private readonly Dictionary<string, int> _index = [];
     private readonly List<SocketBone> _sockets = [];
+    private readonly Dictionary<string, SocketBone> _socketBones = [];
 
     public BoneRig(GameObject model, string skeleton, string upperRoot, string rootBone,
-        IEnumerable<BoneAnimationSet.Socket> sockets)
+        IEnumerable<BoneAnimationSet.Socket> sockets, IEnumerable<BoneAnimationSet.Part> parts)
     {
         _root = Object.Instantiate(model);
         _root.hideFlags = HideFlags.HideAndDontSave;
@@ -48,6 +49,12 @@ internal sealed class BoneRig : IDisposable
             var bone = CreateSocketBone(socket);
             _index.Add(socket.node, _bones.Length + _sockets.Count);
             _sockets.Add(bone);
+            _socketBones.Add(socket.name, bone);
+        }
+
+        foreach (var part in parts.Where(part => !string.IsNullOrEmpty(part.muzzle)))
+        {
+            AddMuzzleBone(part, part.model != null ? part.model : model);
         }
 
         _upper = UpperFlags(Find(_root, upperRoot));
@@ -74,7 +81,7 @@ internal sealed class BoneRig : IDisposable
     }
 
     public List<string> BoneNames() =>
-        _bones.Select(bone => bone.name).Concat(_sockets.Select(socket => socket.Node.name)).ToList();
+        _bones.Select(bone => bone.name).Concat(_sockets.Select(socket => socket.Name)).ToList();
 
     /// <summary>Which bones, in texture order, belong to the upper body.</summary>
     public bool[] UpperBones() => (bool[])_upper.Clone();
@@ -165,7 +172,32 @@ internal sealed class BoneRig : IDisposable
 
         // Like a bind pose: from the skeleton mesh's rest space into the socket node's space.
         var bind = node.worldToLocalMatrix * _bones[carrier].localToWorldMatrix * _bindposes[carrier];
-        return new SocketBone(node, carrier, support, hand, bind);
+        return new SocketBone(node.name, node, carrier, support, hand, Matrix4x4.identity, bind);
+    }
+
+    // The muzzle is placed in the socket node's frame as the part's mesh is: relative to the part's first node.
+    private void AddMuzzleBone(BoneAnimationSet.Part part, GameObject model)
+    {
+        if (!_socketBones.TryGetValue(part.socket ?? "", out var socket))
+        {
+            throw new InvalidOperationException($"Part '{part.name}' has a muzzle but no socket of the set to carry it.");
+        }
+
+        var frame = Find(model, part.nodes[0]);
+        var muzzle = Find(model, part.muzzle);
+        if (!muzzle.IsChildOf(frame))
+        {
+            throw new InvalidOperationException($"Muzzle '{part.muzzle}' of part '{part.name}' is not under the part's node '{part.nodes[0]}'.");
+        }
+
+        if (_index.ContainsKey(part.muzzle))
+        {
+            throw new InvalidOperationException($"Muzzle '{part.muzzle}' of part '{part.name}' has the name of another bone or muzzle.");
+        }
+
+        var local = frame.worldToLocalMatrix * muzzle.localToWorldMatrix;
+        _index.Add(part.muzzle, _bones.Length + _sockets.Count);
+        _sockets.Add(socket with { Name = part.muzzle, Local = local, Bind = local.inverse * socket.Bind });
     }
 
     // Index of the skeleton bone at or above the node, if any.

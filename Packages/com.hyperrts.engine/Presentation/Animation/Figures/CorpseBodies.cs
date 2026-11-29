@@ -6,9 +6,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
-using Unity.Rendering;
 using Unity.Transforms;
-using UnityEngine;
 using Collider = Unity.Physics.Collider;
 using FloatRange = Unity.Physics.Math.FloatRange;
 
@@ -19,9 +17,6 @@ internal sealed class CorpseBodies(EntityManager entities) : IDisposable
 {
     private readonly Dictionary<BlobAssetReference<FigureClips>, BlobAssetReference<Collider>[]> _colliders = [];
 
-    private static readonly int BoneTextureId = Shader.PropertyToID("_BoneTex");
-    private static readonly int FadeTimeId = Shader.PropertyToID("_BoneFadeTime");
-
     /// <summary>
     /// Hands a corpse playing its fall clip over to physics: <paramref name="slot"/> takes the pose its copies draw
     /// now, and the bodies start there, moving as the clip did over its last row.
@@ -31,19 +26,10 @@ internal sealed class CorpseBodies(EntityManager entities) : IDisposable
         var corpse = entities.GetComponentData<Corpse>(root);
         ref var ragdoll = ref corpse.Clips.Value.Ragdoll;
         var copy = entities.GetBuffer<LinkedEntityGroup>(root)[1].Value;
-        var meshInfo = entities.GetComponentData<MaterialMeshInfo>(copy);
-        var material = entities.GetSharedComponent<RenderMeshArray>(copy).GetMaterial(meshInfo);
-        if (material == null || material.GetTexture(BoneTextureId) is not Texture2D texture)
-        {
-            throw new InvalidOperationException(
-                $"Corpse copy '{entities.GetName(copy)}' has no material with a bone texture to take its pose from.");
-        }
-
-        var step = entities.GetComponentData<LowerClip>(copy).Clip.FrameStep;
-        var bones = new BoneTexture(texture);
-        var fadeTime = material.GetFloat(FadeTimeId);
-        using var skins = Skins(copy, bones, fadeTime, ref ragdoll, now);
-        using var before = Skins(copy, bones, fadeTime, ref ragdoll, now - step);
+        var pose = new PartPose(entities, copy);
+        var step = pose.Step;
+        using var skins = pose.Skins(ref ragdoll, now);
+        using var before = pose.Skins(ref ragdoll, now - step);
         var corpseBones = entities.GetBuffer<CorpseBone>(root);
         for (var bone = 0; bone < skins.Length; bone++)
         {
@@ -62,17 +48,6 @@ internal sealed class CorpseBodies(EntityManager entities) : IDisposable
         corpse.Slow = false;
         entities.SetComponentData(root, corpse);
         SpawnBodies(root, corpse, skins, before, step);
-    }
-
-    private NativeArray<float4x4> Skins(Entity copy, in BoneTexture texture, float fadeTime, ref Ragdoll ragdoll, float time)
-    {
-        var lowerClip = entities.GetComponentData<LowerClip>(copy).Clip;
-        var upperClip = entities.GetComponentData<UpperClip>(copy).Clip;
-        var lower = BoneSide.At(lowerClip, entities.GetComponentData<LowerFade>(copy).Fade, time, fadeTime);
-        var upper = BoneSide.At(upperClip, entities.GetComponentData<UpperFade>(copy).Fade, time, fadeTime);
-        var skins = new NativeArray<float4x4>(ragdoll.BoneCount, Allocator.Temp);
-        ragdoll.Skins(texture, lower, upper, skins);
-        return skins;
     }
 
     private void SpawnBodies(Entity root, in Corpse corpse, NativeArray<float4x4> skins, NativeArray<float4x4> before, float step)

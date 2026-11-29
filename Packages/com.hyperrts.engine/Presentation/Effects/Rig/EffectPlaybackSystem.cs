@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Presentation.Common;
 using HyperRTS.Presentation.Effects.Streams;
 using HyperRTS.Simulation.Common;
@@ -13,16 +15,20 @@ namespace HyperRTS.Presentation.Effects.Rig
 {
     /// <summary>
     /// Bursts the frame's <see cref="CueEvent"/>s from the pool at their sockets; an impact plays the shooter's
-    /// <see cref="SurfaceEffects"/> rig for the material struck. Skips what the local player can't see or is beyond a rig's range.
+    /// <see cref="SurfaceEffects"/> rig for the material struck, and a squad's fire plays at each firing figure's muzzle.
+    /// Skips what the local player can't see or is beyond a rig's range.
     /// </summary>
     [WorldSystemFilter(SimulationWorlds.Presented)]
     [UpdateInGroup(typeof(PresentationSystemGroup))]
+    [UpdateAfter(typeof(SquadFigureSystem))]
     public partial class EffectPlaybackSystem : SystemBase
     {
         private TypeCatalog<EffectSet> _catalog;
         private EffectPool _pool;
         private CueVisibility _visibility;
         private TracerFlights _tracers;
+        private FigureMuzzles _muzzles;
+        private readonly List<FigureMuzzles.Muzzle> _found = [];
 
         protected override void OnCreate()
         {
@@ -32,6 +38,7 @@ namespace HyperRTS.Presentation.Effects.Rig
             _pool = World.GetOrCreateSystemManaged<EffectPoolSystem>().Pool;
             _visibility = new CueVisibility(ref CheckedStateRef);
             _tracers = new TracerFlights(_pool);
+            _muzzles = new FigureMuzzles(EntityManager);
             RequireForUpdate<PrefabRegistry>();
             RequireForUpdate<CueQueue>();
         }
@@ -39,6 +46,8 @@ namespace HyperRTS.Presentation.Effects.Rig
         protected override void OnUpdate()
         {
             _visibility.Begin();
+            _muzzles.Begin();
+            var now = (float)SystemAPI.Time.ElapsedTime;
             var registry = SystemAPI.GetSingleton<PrefabRegistry>();
             var hasTerrain = SystemAPI.TryGetSingleton(out TerrainHeight terrain);
             foreach (var cue in SystemAPI.GetSingletonBuffer<CueEvent>(true))
@@ -58,7 +67,7 @@ namespace HyperRTS.Presentation.Effects.Rig
                 }
                 else
                 {
-                    _pool.Play(FindRig(cue, registry), cue.Position, EffectPose.Facing(cue.Direction));
+                    PlayAt(cue, FindRig(cue, registry), now);
                 }
             }
 
@@ -66,6 +75,22 @@ namespace HyperRTS.Presentation.Effects.Rig
         }
 
         protected override void OnStopRunning() => _tracers.Clear();
+
+        // A squad drawn as figures flashes at each firing figure's muzzle, and nowhere else.
+        private void PlayAt(in CueEvent cue, GameObject rig, float now)
+        {
+            _found.Clear();
+            if (cue.Slot != CueSlot.Fire || !_muzzles.Find(cue, now, _found))
+            {
+                _pool.Play(rig, cue.Position, EffectPose.Facing(cue.Direction));
+                return;
+            }
+
+            foreach (var muzzle in _found)
+            {
+                _pool.Play(rig, muzzle.Position, EffectPose.Facing(muzzle.Direction));
+            }
+        }
 
         private GameObject FindRig(in CueEvent effect, in PrefabRegistry registry)
         {

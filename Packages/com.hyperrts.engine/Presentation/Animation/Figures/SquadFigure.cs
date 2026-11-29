@@ -79,6 +79,12 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Baked height of the shown model above its parent.</summary>
     public float Height;
 
+    /// <summary>Whether the shown model fires, so <see cref="MuzzleBone"/> is set.</summary>
+    public bool HasMuzzle;
+
+    /// <summary>The bone of the shown model's clip table at its weapon's muzzle, its +Z along the barrel.</summary>
+    public int MuzzleBone;
+
     public FigureLook Look;
 
     /// <summary>Baked rotation in its parent's frame, the squad's facing.</summary>
@@ -86,6 +92,9 @@ public struct SquadFigure : IBufferElementData
 
     /// <summary>The way the figure faces in the world, eased, so a squad that turns at once doesn't turn its figures at once.</summary>
     public quaternion Facing;
+
+    /// <summary>True while the figure stands or moves on show: placed and neither fallen nor hidden.</summary>
+    public readonly bool IsShown => State is FigureState.Idle or FigureState.Walk or FigureState.Run;
 
     public readonly bool HasOtherModel => Other.Model.Root != Entity.Null;
 
@@ -104,10 +113,15 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Shows the other model; it is placed and posed afresh, as a figure not yet shown.</summary>
     public void SwapModel()
     {
-        var shown = new FigureModel { Root = Model, Clips = Clips, Height = Height };
+        var shown = new FigureModel
+        {
+            Root = Model, Clips = Clips, Height = Height, HasMuzzle = HasMuzzle, MuzzleBone = MuzzleBone,
+        };
         Model = Other.Model.Root;
         Clips = Other.Model.Clips;
         Height = Other.Model.Height;
+        HasMuzzle = Other.Model.HasMuzzle;
+        MuzzleBone = Other.Model.MuzzleBone;
         Other.Model = shown;
         ShowsOther = !ShowsOther;
         State = FigureState.Unset;

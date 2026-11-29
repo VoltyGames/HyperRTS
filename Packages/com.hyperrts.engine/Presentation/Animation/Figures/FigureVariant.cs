@@ -12,12 +12,18 @@ public enum VariantReason : byte
     Emplaced,
 }
 
-/// <summary>What a <see cref="SquadFigure"/> keeps for the model it shows: the entity, clips and baked height.</summary>
+/// <summary>What a <see cref="SquadFigure"/> keeps for the model it shows: the entity, clips, baked height and muzzle.</summary>
 public struct FigureModel
 {
     public Entity Root;
     public BlobAssetReference<FigureClips> Clips;
     public float Height;
+
+    /// <summary>Whether the model fires, so <see cref="MuzzleBone"/> is set.</summary>
+    public bool HasMuzzle;
+
+    /// <summary>The bone of the clips' table at the weapon's muzzle, its +Z along the barrel.</summary>
+    public int MuzzleBone;
 }
 
 /// <summary>A figure model a squad figure can show instead of its own.</summary>

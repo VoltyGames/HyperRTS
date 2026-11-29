@@ -21,7 +21,7 @@ internal sealed class HumanRagdoll(BoneAnimationSet set)
     public List<RagdollBodyEntry> Build()
     {
         var boneNames = HumanBoneNames();
-        using var posed = new BoneRig(set.rig, set.skeleton, set.upperRoot, set.rootBone, set.sockets);
+        using var posed = new BoneRig(set.rig, set.skeleton, set.upperRoot, set.rootBone, set.sockets, set.parts);
         var binds = posed.BindPoses();
         string Bone(HumanBodyBones bone) => boneNames.TryGetValue(HumanTrait.BoneName[(int)bone], out var found)
             ? found

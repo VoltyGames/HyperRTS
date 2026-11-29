@@ -34,6 +34,9 @@ public class BoneAnimatedAuthoring : AuthoringBehaviour
     [Tooltip("Clip both halves of the body play until game code plays another.")]
     public string startClip;
 
+    [Tooltip("Empty unless this renderer draws a weapon. Else the bone of the clip table at its muzzle, +Z along the barrel, which a squad figure's fire cue plays its flash at: the muzzle node of the weapon's part in the bone set.")]
+    public string muzzle;
+
     /// <summary>Turns a LitTeam material's bone skinning on and points it at a bake's texture.</summary>
     public static void SetUpMaterial(Material material, Texture bones)
     {

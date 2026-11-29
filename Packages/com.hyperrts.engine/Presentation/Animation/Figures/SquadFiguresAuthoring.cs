@@ -116,11 +116,14 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
             for (var i = 0; i < authoring.figures.Count; i++)
             {
                 var figure = authoring.figures[i];
+                var muzzle = authoring.Muzzle(i, figure.root);
                 entities.Add(new SquadFigure
                 {
                     Model = GetEntity(figure.root, TransformUsageFlags.Dynamic),
                     Clips = Clips(authoring, i, figure.root, figure.clips),
                     Height = figure.root.localPosition.y,
+                    HasMuzzle = muzzle >= 0,
+                    MuzzleBone = muzzle,
                     Baked = figure.root.localRotation,
                     Other = Variant(authoring, i),
                 });
@@ -161,6 +164,7 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
 
         private FigureVariant Variant(SquadFiguresAuthoring authoring, int index, Transform root, FigureClipSet set, VariantReason reason)
         {
+            var muzzle = authoring.Muzzle(index, root);
             return new FigureVariant
             {
                 Reason = reason,
@@ -169,6 +173,8 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
                     Root = GetEntity(root, TransformUsageFlags.Dynamic),
                     Clips = Clips(authoring, index, root, set),
                     Height = root.localPosition.y,
+                    HasMuzzle = muzzle >= 0,
+                    MuzzleBone = muzzle,
                 },
             };
         }
@@ -229,6 +235,31 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
         return set.Build(table);
     }
 
+    /// <summary>
+    /// The bone of <paramref name="model"/>'s clip table that its weapon renderer names as its muzzle, or -1 when no
+    /// renderer names one. Fails when two do, or the table has no such bone.
+    /// </summary>
+    public int Muzzle(int index, Transform model)
+    {
+        var named = Array.FindAll(Renderers(model), renderer => !string.IsNullOrEmpty(renderer.muzzle));
+        if (named.Length == 0)
+        {
+            return -1;
+        }
+
+        if (named.Length > 1)
+        {
+            throw new InvalidOperationException(
+                $"Squad Figures on '{name}': figure {index} has more than one renderer naming a muzzle.");
+        }
+
+        var bone = named[0].clips.bones.IndexOf(named[0].muzzle);
+        return bone >= 0
+            ? bone
+            : throw new InvalidOperationException(
+                $"Squad Figures on '{name}': figure {index} names muzzle '{named[0].muzzle}', which clip table '{named[0].clips.name}' lacks as a bone.");
+    }
+
     /// <summary>Fails when a figure or its other model lacks a clip table, a set, or a clip its set names.</summary>
     public void CheckClips()
     {
@@ -241,14 +272,17 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
         {
             var figure = figures[i];
             BuildClips(i, figure.root, figure.clips).Dispose();
+            Muzzle(i, figure.root);
             if (figure.upgradedRoot != null)
             {
                 BuildClips(i, figure.upgradedRoot, figure.upgradedClips).Dispose();
+                Muzzle(i, figure.upgradedRoot);
             }
 
             if (figure.emplacedRoot != null)
             {
                 BuildClips(i, figure.emplacedRoot, figure.emplacedClips).Dispose();
+                Muzzle(i, figure.emplacedRoot);
             }
         }
     }

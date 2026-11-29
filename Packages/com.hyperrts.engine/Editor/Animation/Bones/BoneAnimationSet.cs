@@ -59,6 +59,9 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         [Tooltip("Empty for a skinned mesh. Else the socket a plain mesh, such as a weapon, sits at, its origin on the socket's node.")]
         public string socket;
 
+        [Tooltip("Empty for gear that shoots nothing. Else an empty node under the first of Nodes, in the part's model, at the muzzle with its +Z along the barrel, placed as the mesh is on the socket. It bakes as a bone named after it, carried and swung with the socket, which a figure's weapon renderer names as its muzzle.")]
+        public string muzzle;
+
         [Tooltip("Empty for none. Else the socket a plain mesh also bakes at, as <Set>_<Part>_Slung, where it rides while the hands hold action gear, such as a rifle slung on the back.")]
         public string sling;
     }
@@ -145,7 +148,7 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         }
 
         Directory.CreateDirectory(Folder);
-        using var posed = new BoneRig(rig, skeleton, upperRoot, rootBone, sockets);
+        using var posed = new BoneRig(rig, skeleton, upperRoot, rootBone, sockets, parts);
         var slung = parts.Where(part => !string.IsNullOrEmpty(part.sling)).ToList();
         var paths = parts.Select(MeshPath).Concat(slung.Select(SlungMeshPath)).ToList();
         var meshes = parts.Select(part => MakeMesh(posed, part, part.socket))
@@ -247,6 +250,12 @@ public class BoneAnimationSet : ScriptableObject, IAnimationSet
         if (loose != null)
         {
             throw new InvalidOperationException($"Bone set '{name}' part '{loose.name}' has a sling but no socket: only gear on a socket slings.");
+        }
+
+        var armless = parts.Find(part => !string.IsNullOrEmpty(part.muzzle) && string.IsNullOrEmpty(part.socket));
+        if (armless != null)
+        {
+            throw new InvalidOperationException($"Bone set '{name}' part '{armless.name}' has a muzzle but no socket: only gear on a socket shoots.");
         }
 
         var missing = clips.Find(clip => clip.source == null || string.IsNullOrEmpty(clip.name));

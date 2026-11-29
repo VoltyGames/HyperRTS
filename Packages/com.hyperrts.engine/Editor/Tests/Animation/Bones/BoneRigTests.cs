@@ -112,6 +112,32 @@ public class BoneRigTests : BoneRigFixture
     }
 
     [Test]
+    public void TwoPartsOnOneSocket_EachGetsItsOwnMuzzleBoneAtItsBarrelEnd()
+    {
+        using var rig = Rig(Gun("Short", 1f), Gun("Long", 2f));
+
+        Assert.AreEqual(new[] { "Hips", "Hand", "OffHand", "Grip", "ShortMuzzle", "LongMuzzle" }, rig.BoneNames());
+        var pose = rig.Pose(Still(), 0f, false, false);
+        var binds = rig.BindPoses();
+        var grip = HandAt + new Vector3(0.1f, 0f, 0f);
+        for (var i = 0; i < 2; i++)
+        {
+            var bone = GripBone + 1 + i;
+            var muzzle = (pose[bone] * binds[bone].inverse).MultiplyPoint3x4(Vector3.zero);
+            Assert.AreEqual(0f, Vector3.Distance(grip + Vector3.right * (1 + i), muzzle), 1e-4f, "the barrel is the grip's +Z turned to +X");
+        }
+    }
+
+    [Test]
+    public void MuzzleOfAPartWithoutSocket_Fails()
+    {
+        var part = Gun("Short", 1f);
+        part.socket = null;
+
+        Assert.Throws<InvalidOperationException>(() => Rig(part));
+    }
+
+    [Test]
     public void BothHands_SwingTheWeaponAboutItsGripToTheOtherHand()
     {
         using var rig = Rig();

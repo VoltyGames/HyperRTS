@@ -56,10 +56,24 @@ public abstract class BoneRigFixture : TemplateFixture
         name = "Rifle", node = "Grip", support = "Support", supportHand = "OffHand",
     };
 
-    internal BoneRig Rig() => new(Model("Rig", Quaternion.identity), "Body", "Hand", "Hips", new[] { _grip });
+    internal BoneRig Rig(params BoneAnimationSet.Part[] parts) =>
+        new(Model("Rig", Quaternion.identity), "Body", "Hand", "Hips", new[] { _grip }, parts);
 
-    // Bone texture order: Hips, Hand, OffHand, then the Grip socket.
+    // Bone texture order: Hips, Hand, OffHand, then the Grip socket and the muzzles of the parts on it.
     protected const int GripBone = 3;
+
+    // A weapon model: a node with a muzzle empty under it, the given metres along the barrel (+Z).
+    protected BoneAnimationSet.Part Gun(string name, float length) => new()
+    {
+        name = name, model = GunModel(name, length), nodes = [name], socket = "Rifle", muzzle = name + "Muzzle",
+    };
+
+    private GameObject GunModel(string name, float length)
+    {
+        var gun = Make(name);
+        Child(gun.transform, name + "Muzzle", new Vector3(0f, 0f, length), Quaternion.identity);
+        return gun;
+    }
 
     protected AnimationClip Still()
     {

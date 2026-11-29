@@ -17,6 +17,10 @@ one or a missing name fails the bake and nothing falls back. `SquadFigureSystem`
 `groundSpeed` plays at the figure's speed over that, so feet don't slide. A shot while the fire clip still plays lets
 it run on, and one after it ends plays it again.
 
+A squad's fire cue plays its flash at every shown figure firing that weapon pose, at the muzzle bone its weapon
+renderer names (`BoneAnimatedAuthoring.muzzle`) in the figure's current pose, along the barrel. A figure squad plays
+no flash at the squad itself; its fire sound plays once there.
+
 A figure's speed is measured from its movement and averaged over a short time, but one that has stayed under the walk
 stop speed for `HaltAfter` takes speed 0 and idles at once.
 

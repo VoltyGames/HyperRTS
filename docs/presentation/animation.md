@@ -22,7 +22,9 @@ build):
   a `supportHand` bone swings its gear about the socket in `bothHands` clips, so the support meets that hand.
 - `parts`: meshes to export. A node with a `socket` is gear carried by that socket's bone, so weapons are swappable
   meshes modelled about their grip, in the rig's own axes. A `sling` socket bakes the same part a second time,
-  `<Set>_<Part>_Slung`, where it rides while the hands hold a tool (a rifle on the back).
+  `<Set>_<Part>_Slung`, where it rides while the hands hold a tool (a rifle on the back). A part that shoots names
+  its `muzzle`, an empty under its node at the barrel's end with +Z along the barrel, which bakes as a bone of its
+  own swinging with the part; its name must be unique in the set.
 - `meshLods`: Mesh LOD levels Unity generates below each part mesh, so one renderer per part draws near and far
   without a LOD Group. They are index ranges over the same vertices, which the bone texture still finds.
 
