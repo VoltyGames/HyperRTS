@@ -13,18 +13,17 @@ namespace HyperRTS.Presentation.Environment.Ground.Stamps
 {
     /// <summary>Lists the seen units standing in water, the only ones that can leave a wake.</summary>
     [BurstCompile]
-    [WithAll(typeof(NavAgent))]
     [WithNone(typeof(FogHidden), typeof(Inside))]
     public partial struct AfloatScanJob : IJobEntity
     {
         [ReadOnly] public NavGrid Grid;
-        public NativeList<Entity> Afloat;
+        public NativeList<AfloatUnit> Afloat;
 
-        private void Execute(Entity entity, in LocalToWorld transform)
+        private void Execute(Entity entity, in LocalToWorld transform, in NavAgent agent)
         {
             if (InWater(transform.Position))
             {
-                Afloat.Add(entity);
+                Afloat.Add(new AfloatUnit { Entity = entity, Position = transform.Position, Radius = agent.Radius });
             }
         }
 

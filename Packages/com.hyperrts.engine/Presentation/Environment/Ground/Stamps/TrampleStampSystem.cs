@@ -212,18 +212,18 @@ namespace HyperRTS.Presentation.Environment.Ground.Stamps
                 return;
             }
 
-            var afloat = new NativeList<Entity>(WorldUpdateAllocator);
+            var afloat = new NativeList<AfloatUnit>(WorldUpdateAllocator);
             new AfloatScanJob { Grid = grid, Afloat = afloat }.Run();
-            foreach (var entity in afloat)
+            foreach (var unit in afloat)
             {
-                var position = SystemAPI.GetComponent<LocalToWorld>(entity).Position;
-                _afloat.Record(entity, position.xz);
-                var step = _afloat.TryGetLast(entity, out var last) ? position.xz - last : float2.zero;
+                var position = unit.Position;
+                _afloat.Record(unit.Entity, position.xz);
+                var step = _afloat.TryGetLast(unit.Entity, out var last) ? position.xz - last : float2.zero;
                 var travelled = math.length(step);
                 var speed = travelled / deltaTime;
                 if (speed >= MinWakeSpeed && travelled <= MaxStep)
                 {
-                    Stamps.AddWake(position.xz, step / travelled, speed, SystemAPI.GetComponent<NavAgent>(entity).Radius);
+                    Stamps.AddWake(position.xz, step / travelled, speed, unit.Radius);
                 }
             }
 
