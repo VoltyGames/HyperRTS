@@ -1,3 +1,4 @@
+using HyperRTS.Simulation.Common.Infantry;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -7,9 +8,11 @@ namespace HyperRTS.Simulation.Squads.Cover;
 
 /// <summary>
 /// The <see cref="CoverSpot"/>s of one prop in world space, and the ones a squad standing on a given side of it
-/// should take: the free spots facing away from the squad, so it stays behind the work and faces over it.
+/// should take: the free spots whose front arc, as <see cref="CoverRules"/> sets it, faces away from the squad,
+/// so it stays behind the work and faces over it.
 /// </summary>
-public readonly struct CoverWork(Entity prop, DynamicBuffer<CoverSpot> spots, LocalTransform transform, CoverSpots index)
+public readonly struct CoverWork(Entity prop, DynamicBuffer<CoverSpot> spots, LocalTransform transform, CoverSpots index,
+    CoverRules rules)
 {
     public float3 Position(int spot) => transform.TransformPoint(spots[spot].Position);
 
@@ -28,7 +31,7 @@ public readonly struct CoverWork(Entity prop, DynamicBuffer<CoverSpot> spots, Lo
 
         for (var i = 0; i < spots.Length; i++)
         {
-            if ((!anyFree || IsFree(i)) && math.dot(Facing(i), Position(i).xz - squad) > 0f)
+            if ((!anyFree || IsFree(i)) && rules.Faces(Facing(i), math.normalizesafe(Position(i).xz - squad)))
             {
                 chosen.Add(i);
             }

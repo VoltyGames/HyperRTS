@@ -57,7 +57,7 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
 
         if (hovered.Value != Entity.Null)
         {
-            GatherWork(entityManager, hovered.Value, spots, center, style);
+            GatherWork(entityManager, hovered.Value, spots, rules, center, style);
             return;
         }
 
@@ -93,8 +93,8 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
     }
 
     /// <summary>The spots a right-click on the hovered work would send the squads to, when that click is a take-cover order.</summary>
-    private void GatherWork(EntityManager entityManager, Entity work, in CoverSpots spots, float2 center,
-        OverlayStyle style)
+    private void GatherWork(EntityManager entityManager, Entity work, in CoverSpots spots, in CoverRules rules,
+        float2 center, OverlayStyle style)
     {
         if (!_intent.TryGet(entityManager, out var intent) || intent.Kind != CursorKind.Garrison
             || !entityManager.HasBuffer<CoverSpot>(work))
@@ -103,7 +103,7 @@ public sealed class CoverPreview(Mesh ring) : IDisposable
         }
 
         var buffer = entityManager.GetBuffer<CoverSpot>(work, true);
-        var cover = new CoverWork(work, buffer, entityManager.GetComponentData<LocalTransform>(work), spots);
+        var cover = new CoverWork(work, buffer, entityManager.GetComponentData<LocalTransform>(work), spots, rules);
         _near.Clear();
         cover.Choose(center, _near);
         foreach (var index in _near)

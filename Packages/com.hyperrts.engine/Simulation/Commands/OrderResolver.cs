@@ -44,6 +44,7 @@ public struct OrderResolver
     private BufferLookup<SquadMember> _squads;
     private ComponentLookup<LocalTransform> _transforms;
     private EntityQuery _coverIndex;
+    private EntityQuery _coverRules;
     private EntityManager _entityManager;
 
     public OrderResolver(ref SystemState state)
@@ -52,6 +53,7 @@ public struct OrderResolver
         _squads = state.GetBufferLookup<SquadMember>(true);
         _transforms = state.GetComponentLookup<LocalTransform>(true);
         _coverIndex = state.GetEntityQuery(ComponentType.ReadOnly<CoverSpots>());
+        _coverRules = state.GetEntityQuery(ComponentType.ReadOnly<CoverRules>());
         _owners = state.GetComponentLookup<Owner>(true);
         _targets = new TargetLookup(ref state);
         TargetLookup.Require(ref state);
@@ -104,7 +106,8 @@ public struct OrderResolver
     public Order CoverMove(in Order order, Entity unit)
     {
         _coverIndex.TryGetSingleton<CoverSpots>(out var index);
-        var work = new CoverWork(order.Target, _coverSpots[order.Target], _transforms[order.Target], index);
+        _coverRules.TryGetSingleton<CoverRules>(out var rules);
+        var work = new CoverWork(order.Target, _coverSpots[order.Target], _transforms[order.Target], index, rules);
         work.Plan(_transforms[unit].Position.xz, out var position, out var facing);
         return new Order { Type = OrderType.Move, Position = position, Facing = facing };
     }
@@ -278,12 +281,7 @@ public struct OrderResolver
 
     private bool CanTakeCover(Entity unit, Entity target, in OwnerRelations relations)
     {
-        if (!_squads.HasBuffer(unit))
-        {
-            return false;
-        }
-
-        if (!_coverSpots.TryGetBuffer(target, out var spots) || spots.IsEmpty)
+        if (!_squads.HasBuffer(unit) || !_coverSpots.TryGetBuffer(target, out var spots) || spots.IsEmpty)
         {
             return false;
         }
