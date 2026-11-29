@@ -1,3 +1,4 @@
+using System;
 using HyperRTS.Editor.Validation.Issues;
 using HyperRTS.Presentation.Animation.Figures;
 using HyperRTS.Simulation.Squads;
@@ -14,7 +15,16 @@ public sealed class SquadFiguresRule : AuthoringRule<SquadFiguresAuthoring>
 {
     protected override void Check(SquadFiguresAuthoring squad, ValidationIssues issues)
     {
-        squad.CheckClips();
+        try
+        {
+            squad.CheckClips();
+        }
+        catch (InvalidOperationException e)
+        {
+            // The bake throws on a missing clip; report it so the rest of the squad is still checked.
+            issues.Error(squad, e.Message);
+        }
+
         var members = squad.TryGetComponent<SquadAuthoring>(out var authoring) ? authoring.members.Count : 0;
         if (members != squad.figures.Count)
         {
