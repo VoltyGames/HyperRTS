@@ -88,8 +88,7 @@ public struct Ragdoll
     public RigidTransform BodyWorld(int body, NativeArray<float4x4> skins, in float4x4 world)
     {
         var bone = Bodies[body].bone;
-        var pose = math.mul(skins[bone], math.inverse(BindPoses[bone]));
-        return Rigid(math.mul(world, pose));
+        return Rigid(BoneWorld(bone, skins[bone], world));
     }
 
     public CapsuleGeometry Capsule(int body) => new()
