@@ -122,7 +122,6 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
                     Model = GetEntity(figure.root, TransformUsageFlags.Dynamic),
                     Clips = Clips(authoring, i, figure.root, figure.clips),
                     Height = figure.root.localPosition.y,
-                    HasMuzzle = muzzle >= 0,
                     MuzzleBone = muzzle,
                     Baked = figure.root.localRotation,
                     Other = Variant(authoring, i),
@@ -173,7 +172,6 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
                     Root = GetEntity(root, TransformUsageFlags.Dynamic),
                     Clips = Clips(authoring, index, root, set),
                     Height = root.localPosition.y,
-                    HasMuzzle = muzzle >= 0,
                     MuzzleBone = muzzle,
                 },
             };
@@ -236,15 +234,15 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
     }
 
     /// <summary>
-    /// The bone of <paramref name="model"/>'s clip table that its weapon renderer names as its muzzle, or -1 when no
-    /// renderer names one. Fails when two do, or the table has no such bone.
+    /// The bone of <paramref name="model"/>'s clip table that its weapon renderer names as its muzzle, or 0, the root, when
+    /// no renderer names one. Fails when two do, or the table has no such bone past the root.
     /// </summary>
     public int Muzzle(int index, Transform model)
     {
         var named = Array.FindAll(Renderers(model), renderer => !string.IsNullOrEmpty(renderer.muzzle));
         if (named.Length == 0)
         {
-            return -1;
+            return 0;
         }
 
         if (named.Length > 1)
@@ -254,10 +252,10 @@ public class SquadFiguresAuthoring : AuthoringBehaviour
         }
 
         var bone = named[0].clips.bones.IndexOf(named[0].muzzle);
-        return bone >= 0
+        return bone > 0
             ? bone
             : throw new InvalidOperationException(
-                $"Squad Figures on '{name}': figure {index} names muzzle '{named[0].muzzle}', which clip table '{named[0].clips.name}' lacks as a bone.");
+                $"Squad Figures on '{name}': figure {index} names muzzle '{named[0].muzzle}', which clip table '{named[0].clips.name}' lacks as a bone past the root.");
     }
 
     /// <summary>Fails when a figure or its other model lacks a clip table, a set, or a clip its set names.</summary>

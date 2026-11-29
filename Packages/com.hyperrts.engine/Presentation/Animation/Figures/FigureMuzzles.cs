@@ -76,7 +76,7 @@ public sealed class FigureMuzzles(EntityManager entities)
 
     private void AddMuzzle(in SquadFigure figure, in DynamicBuffer<FigureRenderer> parts, float now, List<Muzzle> muzzles)
     {
-        if (!figure.HasMuzzle)
+        if (figure.MuzzleBone == 0)
         {
             return;
         }

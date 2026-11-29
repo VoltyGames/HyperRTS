@@ -19,10 +19,7 @@ public struct FigureModel
     public BlobAssetReference<FigureClips> Clips;
     public float Height;
 
-    /// <summary>Whether the model fires, so <see cref="MuzzleBone"/> is set.</summary>
-    public bool HasMuzzle;
-
-    /// <summary>The bone of the clips' table at the weapon's muzzle, its +Z along the barrel.</summary>
+    /// <summary>The bone of the clips' table at the weapon's muzzle, its +Z along the barrel; 0, the root, when it fires nothing.</summary>
     public int MuzzleBone;
 }
 

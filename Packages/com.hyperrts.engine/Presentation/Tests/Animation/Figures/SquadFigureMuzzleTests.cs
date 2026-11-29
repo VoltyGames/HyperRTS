@@ -19,7 +19,6 @@ public class SquadFigureMuzzleTests : SquadFigureRagdollFixture
         var figures = _em.GetBuffer<SquadFigure>(_squad);
         for (var i = 0; i < figures.Length; i++)
         {
-            figures.ElementAt(i).HasMuzzle = true;
             figures.ElementAt(i).MuzzleBone = 1;
         }
 

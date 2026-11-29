@@ -79,10 +79,7 @@ public struct SquadFigure : IBufferElementData
     /// <summary>Baked height of the shown model above its parent.</summary>
     public float Height;
 
-    /// <summary>Whether the shown model fires, so <see cref="MuzzleBone"/> is set.</summary>
-    public bool HasMuzzle;
-
-    /// <summary>The bone of the shown model's clip table at its weapon's muzzle, its +Z along the barrel.</summary>
+    /// <summary>The bone of the shown model's clip table at its weapon's muzzle, its +Z along the barrel; 0, the root, when it fires nothing.</summary>
     public int MuzzleBone;
 
     public FigureLook Look;
@@ -115,12 +112,11 @@ public struct SquadFigure : IBufferElementData
     {
         var shown = new FigureModel
         {
-            Root = Model, Clips = Clips, Height = Height, HasMuzzle = HasMuzzle, MuzzleBone = MuzzleBone,
+            Root = Model, Clips = Clips, Height = Height, MuzzleBone = MuzzleBone,
         };
         Model = Other.Model.Root;
         Clips = Other.Model.Clips;
         Height = Other.Model.Height;
-        HasMuzzle = Other.Model.HasMuzzle;
         MuzzleBone = Other.Model.MuzzleBone;
         Other.Model = shown;
         ShowsOther = !ShowsOther;
