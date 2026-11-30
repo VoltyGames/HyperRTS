@@ -21,6 +21,10 @@
   --minimap-unit-radius: 2.2;
   --minimap-structure-radius: 3.2;
   --minimap-node-radius: 2.4;
+  --minimap-beacon-color: rgba(255, 70, 50, 0.9);
+  --minimap-beacon-radius: 9;
+  --minimap-beacon-width: 1.5;
+  --minimap-beacon-period: 1.6;
 }
 
 .hud-minimap__view {

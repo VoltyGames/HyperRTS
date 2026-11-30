@@ -118,7 +118,7 @@ public sealed class ComponentIconGenerator : Generator
     // Vision
     (new Color(0.60f, 0.60f, 0.25f), new[]
     {
-        "CropCoverAuthoring", "DetectorAuthoring", "FogOfWarRenderer", "SightBlockAuthoring", "StealthAuthoring",
+        "CropCoverAuthoring", "DetectorAuthoring", "FogOfWarRenderer", "MinimapBeaconAuthoring", "SightBlockAuthoring", "StealthAuthoring",
     }),
     ];
 

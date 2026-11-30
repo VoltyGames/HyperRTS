@@ -129,6 +129,22 @@ public class StatTests : SimulationFixture
     }
 
     [Test]
+    public void GuidedDamage_ScalesOnlyGuidedWeapons()
+    {
+        var unit = World.AddWeapon(World.SpawnUnit(1, float3.zero), new TestWeapon { Damage = 100f });
+        World.AddMount(unit, new TestMount { Damage = 100f, Guided = true });
+        var modifiers = World.Buffer<StatModifier>(unit);
+        modifiers.Add(new StatModifier { Stat = Stat.Damage, Percent = 0.5f, Source = StatSource.Upgrade(7) });
+        modifiers.Add(new StatModifier { Stat = Stat.GuidedDamage, Percent = -0.4f, Source = StatSource.Aura(8) });
+
+        World.Tick();
+
+        var mounts = World.Buffer<WeaponMount>(unit);
+        Assert.AreEqual(150f, mounts[0].Weapon.Damage.Amount, 1e-3f, "unguided ignores the guided stat");
+        Assert.AreEqual(90f, mounts[1].Weapon.Damage.Amount, 1e-3f, "guided: 100 x 1.5 x 0.6");
+    }
+
+    [Test]
     public void Kill_EarnsExperience_AndRankBonus()
     {
         var veteran = Veteran(float3.zero);

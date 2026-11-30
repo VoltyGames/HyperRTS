@@ -23,6 +23,9 @@ public enum Stat : byte
     /// <summary>On a player: resources its harvesters deliver, as a multiplier (base 1).</summary>
     Income = 9,
 
+    /// <summary>Damage of guided weapons only, applied on top of <see cref="Damage"/>; unguided weapons ignore it.</summary>
+    GuidedDamage = 10,
+
     /// <summary>
     /// First value a game may use for its own stats, held by a field marked with <see cref="StatFieldAttribute"/>;
     /// the engine never defines one from here up.

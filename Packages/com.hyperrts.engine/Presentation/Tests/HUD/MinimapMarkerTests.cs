@@ -36,6 +36,26 @@ public class MinimapMarkerTests
     }
 
     [Test]
+    public void Job_DrawsARingWithAClearCentre()
+    {
+        const int Side = 20;
+        using var markers = new NativeArray<MinimapMarker>(
+        [
+            new MinimapMarker { Point = new float2(0.5f, 0.5f), Color = Red, Radius = 6f, RingWidth = 2f },
+        ], Allocator.TempJob);
+        using var pixels = new NativeArray<Color32>(Side * Side, Allocator.TempJob);
+
+        new MinimapMarkerJob
+        {
+            Markers = markers, Pixels = pixels, Size = new int2(Side, Side), OutlineWidth = 1f,
+        }.Run();
+
+        Assert.AreEqual(Red, pixels[10 * Side + 15], "on the ring");
+        Assert.AreEqual(0, pixels[10 * Side + 10].a, "inside the ring");
+        Assert.AreEqual(0, pixels[10 * Side + 19].a, "outside the ring");
+    }
+
+    [Test]
     public void Job_PutsTheTopOfTheMinimapAtTheTopRow()
     {
         const int Side = 20;

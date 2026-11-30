@@ -132,7 +132,8 @@ namespace HyperRTS.Simulation.GameEntities
                 for (var i = 0; i < mounts.Length; i++)
                 {
                     var mount = mounts[i];
-                    mount.Weapon.Damage.Amount = stats.Evaluate(Stat.Damage, mount.BaseDamage);
+                    var damage = stats.Evaluate(Stat.Damage, mount.BaseDamage);
+                    mount.Weapon.Damage.Amount = mount.Weapon.Guided ? stats.Evaluate(Stat.GuidedDamage, damage) : damage;
                     mount.Weapon.Range = stats.Evaluate(Stat.Range, mount.BaseRange);
                     mount.Weapon.Cooldown = Cooldown(modifiers, mount.BaseCooldown);
                     mounts[i] = mount;

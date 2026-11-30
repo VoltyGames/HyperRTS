@@ -13,6 +13,10 @@ internal sealed class MinimapStyle
     private readonly CustomStyleProperty<float> _unitRadius = new("--minimap-unit-radius");
     private readonly CustomStyleProperty<float> _structureRadius = new("--minimap-structure-radius");
     private readonly CustomStyleProperty<float> _nodeRadius = new("--minimap-node-radius");
+    private readonly CustomStyleProperty<Color> _beaconColor = new("--minimap-beacon-color");
+    private readonly CustomStyleProperty<float> _beaconRadius = new("--minimap-beacon-radius");
+    private readonly CustomStyleProperty<float> _beaconWidth = new("--minimap-beacon-width");
+    private readonly CustomStyleProperty<float> _beaconPeriod = new("--minimap-beacon-period");
 
     public MinimapStyle(VisualElement viewLayer, VisualElement markerLayer)
     {
@@ -36,6 +40,14 @@ internal sealed class MinimapStyle
             UnitRadius = unit;
             StructureRadius = structure;
             NodeRadius = node;
+            evt.customStyle.TryGetValue(_beaconColor, out var beaconColor);
+            evt.customStyle.TryGetValue(_beaconRadius, out var beaconRadius);
+            evt.customStyle.TryGetValue(_beaconWidth, out var beaconWidth);
+            evt.customStyle.TryGetValue(_beaconPeriod, out var beaconPeriod);
+            BeaconColor = beaconColor;
+            BeaconRadius = beaconRadius;
+            BeaconWidth = beaconWidth;
+            BeaconPeriod = beaconPeriod;
         });
     }
 
@@ -46,4 +58,13 @@ internal sealed class MinimapStyle
     public float UnitRadius { get; private set; }
     public float StructureRadius { get; private set; }
     public float NodeRadius { get; private set; }
+
+    /// <summary>A beacon's ring starts at the structure radius, grows to <see cref="BeaconRadius"/> and fades each period.</summary>
+    public Color BeaconColor { get; private set; }
+
+    public float BeaconRadius { get; private set; }
+    public float BeaconWidth { get; private set; }
+
+    /// <summary>Seconds one pulse takes.</summary>
+    public float BeaconPeriod { get; private set; }
 }

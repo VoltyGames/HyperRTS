@@ -68,6 +68,7 @@ public static class HyperRTSIcons
     public const string MachinePartAuthoring = Dir + "MachinePartAuthoring.png";
     public const string MatchAuthoring = Dir + "MatchAuthoring.png";
     public const string MatchStateAuthoring = Dir + "MatchStateAuthoring.png";
+    public const string MinimapBeaconAuthoring = Dir + "MinimapBeaconAuthoring.png";
     public const string MinimapImage = Dir + "MinimapImage.png";
     public const string MissileStrikeAuthoring = Dir + "MissileStrikeAuthoring.png";
     public const string ModelVariantsAuthoring = Dir + "ModelVariantsAuthoring.png";

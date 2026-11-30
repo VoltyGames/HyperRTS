@@ -12,6 +12,7 @@ public sealed class TestMount
     public float Cooldown = 0.5f;
     public WeaponTargets Targets = WeaponTargets.Surface;
     public bool Independent;
+    public bool Guided;
     public float MinEffect;
     public UnityObjectRef<DamageType> DamageType;
     public int Rounds;

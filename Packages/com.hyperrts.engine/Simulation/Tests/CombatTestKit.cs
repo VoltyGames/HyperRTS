@@ -69,6 +69,7 @@ public static class CombatTestKit
                 Cooldown = settings.Cooldown,
                 Targets = settings.Targets,
                 MinEffect = settings.MinEffect,
+                Guided = settings.Guided,
                 Aim = new WeaponAim { Course = ShotCourse.Direct },
             };
             Aim(ref weapon, 360f);

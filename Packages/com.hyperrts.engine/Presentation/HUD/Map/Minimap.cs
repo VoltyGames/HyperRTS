@@ -18,7 +18,8 @@ namespace HyperRTS.Presentation.HUD.Map;
 
 /// <summary>
 /// Map overview: the scene's <see cref="MinimapImage"/>, the local fog of war, owner-coloured markers (squares for
-/// structures, dimmed for remembered ones), resource nodes and the camera view; click or drag to move the camera.
+/// structures, dimmed for remembered ones), hostile beacons as pulsing rings, resource nodes and the camera view;
+/// click or drag to move the camera. Entities under hostile minimap cover are left off.
 /// </summary>
 public sealed class Minimap : HUDPanel
 {
@@ -28,8 +29,13 @@ public sealed class Minimap : HUDPanel
     /// <summary>Remembered buildings show at this share of their owner's brightness.</summary>
     private const float MemoryShade = 0.5f;
 
-    private readonly LiveQuery _units = Markers(ComponentType.Exclude<NavObstacle>());
-    private readonly LiveQuery _structures = Markers(ComponentType.ReadOnly<NavObstacle>());
+    private readonly LiveQuery _units = Markers(ComponentType.Exclude<NavObstacle>(), ComponentType.Exclude<MinimapCover>());
+
+    private readonly LiveQuery _structures = Markers(ComponentType.ReadOnly<NavObstacle>(),
+        ComponentType.Exclude<MinimapCover>());
+
+    private readonly LiveQuery _covered = Markers(ComponentType.ReadOnly<MinimapCover>());
+    private readonly MinimapBeacons _beacons = new();
 
     private readonly LiveQuery _memories = new(entityManager =>
         entityManager.CreateEntityQuery(ComponentType.ReadOnly<FogMemory>()));
@@ -99,20 +105,25 @@ public sealed class Minimap : HUDPanel
             GatherNodes(context.EntityManager, markers);
             GatherEntities(view, _units, _style.UnitRadius, false, markers);
             GatherEntities(view, _structures, _style.StructureRadius, true, markers);
+            GatherCovered(view, markers);
+            _beacons.Gather(view, _style, Time.unscaledTime, markers);
             GatherMemories(view, markers);
         }
 
         _markerLayer.Draw(markers.AsArray(), _style);
     }
 
-    // Units and structures differ only by NavObstacle, which sets their marker size.
-    private static LiveQuery Markers(ComponentType obstacle) => new(entityManager => entityManager.CreateEntityQuery(
-        ComponentType.ReadOnly<EntityInfo>(),
-        ComponentType.ReadOnly<Owner>(),
-        ComponentType.ReadOnly<LocalToWorld>(),
-        obstacle,
-        ComponentType.Exclude<FogHidden>(),
-        ComponentType.Exclude<Inside>()));
+    // Units and structures differ only by NavObstacle, which sets their marker size. Covered ones are the same
+    // entities under an enabled MinimapCover, drawn unless the local player is hostile to its owner.
+    private static LiveQuery Markers(params ComponentType[] filters) => new(entityManager =>
+        entityManager.CreateEntityQuery([
+            ComponentType.ReadOnly<EntityInfo>(),
+            ComponentType.ReadOnly<Owner>(),
+            ComponentType.ReadOnly<LocalToWorld>(),
+            ComponentType.Exclude<FogHidden>(),
+            ComponentType.Exclude<Inside>(),
+            .. filters,
+        ]));
 
     /// <summary>The scene's map picture, looked up once per match; without one the canvas keeps its plain fill.</summary>
     private void FindImage()
@@ -149,6 +160,26 @@ public sealed class Minimap : HUDPanel
         for (var i = 0; i < owners.Length; i++)
         {
             AddMarker(markers, transforms[i].Position.xz, view.GetColor(owners[i].Value), radius, square);
+        }
+    }
+
+    private void GatherCovered(MatchView view, NativeList<MinimapMarker> markers)
+    {
+        var query = _covered.In(view.EntityManager);
+        using var entities = query.ToEntityArray(Allocator.Temp);
+        using var owners = query.ToComponentDataArray<Owner>(Allocator.Temp);
+        using var transforms = query.ToComponentDataArray<LocalToWorld>(Allocator.Temp);
+        using var covers = query.ToComponentDataArray<MinimapCover>(Allocator.Temp);
+        for (var i = 0; i < entities.Length; i++)
+        {
+            if (covers[i].HidesFrom(view.Relations, view.Local.Owner))
+            {
+                continue;
+            }
+
+            var structure = view.EntityManager.HasComponent<NavObstacle>(entities[i]);
+            var radius = structure ? _style.StructureRadius : _style.UnitRadius;
+            AddMarker(markers, transforms[i].Position.xz, view.GetColor(owners[i].Value), radius, structure);
         }
     }
 

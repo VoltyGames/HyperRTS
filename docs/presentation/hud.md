@@ -70,8 +70,12 @@ or reinforce status. `SquadCommands` adds Retreat and Reinforce to the card.
 
 ### Minimap
 
-The minimap shows the baked map image, local fog, markers and the camera view. Colours are `--minimap-*` custom
-properties in `Map/Minimap.uss`, which a theme overrides.
+The minimap shows the baked map image, local fog, markers and the camera view. Colours, radii and the beacon's pulse
+are `--minimap-*` custom properties in `Map/Minimap.uss`, which a theme overrides.
+
+Entities under an enabled `MinimapCover` are drawn only for players not hostile to its owner. `MinimapBeacons` adds a
+pulsing ring (`RingWidth` on the marker) for each hostile `MinimapBeacon` that is alive and not `Offline`, even where
+fog hides it. Both read ghost state, so every client sees the same.
 
 ## Cursors
 

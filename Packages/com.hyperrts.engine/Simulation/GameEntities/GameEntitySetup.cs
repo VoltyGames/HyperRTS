@@ -30,6 +30,8 @@ public static class GameEntitySetup
         writer.Set(new Owner { Value = spec.Owner });
         writer.Set(new Health { Current = spec.MaxHealth, Max = spec.MaxHealth });
         writer.SetEnabled<Dead>(false);
+        writer.Add<MinimapCover>();
+        writer.SetEnabled<MinimapCover>(false);
         writer.Set(new AppliedUpgrades { Owner = spec.Owner });
         writer.Set(new Producible { BuildTime = spec.BuildTime, Population = spec.Population });
         writer.SetBuffer(cost);

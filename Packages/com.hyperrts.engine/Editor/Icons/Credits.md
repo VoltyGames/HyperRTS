@@ -99,6 +99,7 @@ file is named after the component it marks. `FigureBodyAuthoring.svg` and `Figur
 | DeployableAuthoring | delapouite/transform | Delapouite |
 | DestructibleAuthoring | delapouite/brick-wall | Delapouite |
 | DetectorAuthoring | lorc/radar-sweep | Lorc |
+| MinimapBeaconAuthoring | delapouite/radio-tower | Delapouite |
 | EffectLight | lorc/light-bulb | Lorc |
 | EffectRig | lorc/firework-rocket | Lorc |
 | EffectTrailAuthoring | lorc/comet-spark | Lorc |

@@ -5,6 +5,7 @@ using HyperRTS.Simulation.Common.Players;
 using HyperRTS.Simulation.Common.Systems;
 using HyperRTS.Simulation.Navigation.Spatial;
 using HyperRTS.Simulation.Stats;
+using HyperRTS.Simulation.Vision;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -25,6 +26,8 @@ namespace HyperRTS.Simulation.Auras
         public const float Interval = 0.25f;
 
         private NativeParallelMultiHashMap<Entity, AuraPresence> _hits;
+        private NativeParallelMultiHashMap<Entity, AuraPresence> _coverage;
+        private NativeParallelMultiHashMap<Entity, AuraPresence> _covers;
         private EventWriter<DamageEvent> _damage;
         private EntityQuery _auraQuery;
         private bool _hadAuras;
@@ -33,6 +36,8 @@ namespace HyperRTS.Simulation.Auras
         public void OnCreate(ref SystemState state)
         {
             _hits = new NativeParallelMultiHashMap<Entity, AuraPresence>(256, Allocator.Persistent);
+            _coverage = new NativeParallelMultiHashMap<Entity, AuraPresence>(64, Allocator.Persistent);
+            _covers = new NativeParallelMultiHashMap<Entity, AuraPresence>(64, Allocator.Persistent);
             _damage = new EventWriter<DamageEvent>(ref state);
             _auraQuery = SystemAPI.QueryBuilder().WithAll<Aura>().Build();
             state.RequireForUpdate<SpatialIndex>();
@@ -43,6 +48,8 @@ namespace HyperRTS.Simulation.Auras
         {
             state.CompleteDependency();
             _hits.Dispose();
+            _coverage.Dispose();
+            _covers.Dispose();
         }
 
         [BurstCompile]
@@ -55,16 +62,21 @@ namespace HyperRTS.Simulation.Auras
 
             _damage.Update(ref state);
 
-            state.Dependency = new ClearJob { Hits = _hits }.Schedule(state.Dependency);
+            state.Dependency = new ClearJob { Hits = _hits, Coverage = _coverage, Covers = _covers }.Schedule(state.Dependency);
             new CollectJob
             {
                 Index = SystemAPI.GetSingleton<SpatialIndex>(),
                 Relations = SystemAPI.GetSingleton<OwnerRelations>(),
                 Hits = _hits,
+                Coverage = _coverage,
+                Covers = _covers,
             }.Schedule();
             new ApplyJob
             {
                 Hits = _hits,
+                Coverage = _coverage,
+                Covers = _covers,
+                Relations = SystemAPI.GetSingleton<OwnerRelations>(),
                 Auras = SystemAPI.GetComponentLookup<Aura>(true),
                 Bonuses = SystemAPI.GetBufferLookup<GrantedModifier>(true),
                 Modifiers = SystemAPI.GetBufferLookup<StatModifier>(false),
@@ -94,8 +106,15 @@ namespace HyperRTS.Simulation.Auras
         private struct ClearJob : IJob
         {
             public NativeParallelMultiHashMap<Entity, AuraPresence> Hits;
+            public NativeParallelMultiHashMap<Entity, AuraPresence> Coverage;
+            public NativeParallelMultiHashMap<Entity, AuraPresence> Covers;
 
-            public void Execute() => Hits.Clear();
+            public void Execute()
+            {
+                Hits.Clear();
+                Coverage.Clear();
+                Covers.Clear();
+            }
         }
 
         [BurstCompile]
@@ -105,6 +124,8 @@ namespace HyperRTS.Simulation.Auras
             [ReadOnly] public SpatialIndex Index;
             public OwnerRelations Relations;
             public NativeParallelMultiHashMap<Entity, AuraPresence> Hits;
+            public NativeParallelMultiHashMap<Entity, AuraPresence> Coverage;
+            public NativeParallelMultiHashMap<Entity, AuraPresence> Covers;
 
             private void Execute(Entity entity, in Aura aura, in LocalTransform transform, in Owner owner)
             {
@@ -113,7 +134,13 @@ namespace HyperRTS.Simulation.Auras
                     Relations = Relations,
                     Affects = aura.Affects,
                     Hits = Hits,
-                    Presence = new AuraPresence { AuraId = aura.AuraId, Source = entity, SourceOwner = owner.Value },
+                    Coverage = Coverage,
+                    Covers = Covers,
+                    Presence = new AuraPresence
+                    {
+                        AuraId = aura.AuraId, Source = entity, SourceOwner = owner.Value, Countered = aura.Countered,
+                        CoversMinimap = aura.CoversMinimap,
+                    },
                 };
                 Index.Query(transform.Position, aura.Radius, ref collector);
             }
@@ -121,18 +148,23 @@ namespace HyperRTS.Simulation.Auras
 
         /// <summary>Single-threaded: aura damage goes to the one damage queue in a stable order.</summary>
         [BurstCompile]
+        [WithPresent(typeof(MinimapCover))]
         private partial struct ApplyJob : IJobEntity
         {
             [ReadOnly] public NativeParallelMultiHashMap<Entity, AuraPresence> Hits;
+            [ReadOnly] public NativeParallelMultiHashMap<Entity, AuraPresence> Coverage;
+            [ReadOnly] public NativeParallelMultiHashMap<Entity, AuraPresence> Covers;
+            public OwnerRelations Relations;
             [ReadOnly] public ComponentLookup<Aura> Auras;
             [ReadOnly] public BufferLookup<GrantedModifier> Bonuses;
             [ReadOnly] public ComponentLookup<LocalTransform> Transforms;
             public BufferLookup<StatModifier> Modifiers;
             public EventWriter<DamageEvent> Damage;
 
-            private void Execute(Entity entity, DynamicBuffer<AuraPresence> presence)
+            private void Execute(Entity entity, DynamicBuffer<AuraPresence> presence, ref MinimapCover cover,
+                EnabledRefRW<MinimapCover> covered)
             {
-                var current = AuraPresences.Resolve(Hits, entity).Items;
+                var current = AuraPresences.Resolve(Hits, Coverage, Relations, entity).Items;
                 if (!AuraPresences.Matches(presence, current))
                 {
                     SwapBonuses(entity, presence, current);
@@ -146,6 +178,22 @@ namespace HyperRTS.Simulation.Auras
                 foreach (var item in current)
                 {
                     Tick(entity, item);
+                }
+
+                UpdateCover(entity, ref cover, covered);
+            }
+
+            private readonly void UpdateCover(Entity entity, ref MinimapCover cover, EnabledRefRW<MinimapCover> covered)
+            {
+                var hidden = AuraPresences.TryResolveCover(Covers, Coverage, Relations, entity, out var owner);
+                if (hidden && cover.SourceOwner != owner)
+                {
+                    cover.SourceOwner = owner;
+                }
+
+                if (covered.ValueRO != hidden)
+                {
+                    covered.ValueRW = hidden;
                 }
             }
 

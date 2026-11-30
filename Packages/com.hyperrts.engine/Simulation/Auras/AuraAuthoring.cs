@@ -32,6 +32,12 @@ public class AuraAuthoring : AuthoringBehaviour
     [Tooltip("Who is affected: relations to the owner and entity kinds.")]
     public AuraTargets affects = AuraTargets.Friendly | AuraTargets.AllKinds;
 
+    [Tooltip("Whoever it affects is unaffected while also inside a hostile aura of the same name, so opposing fields cancel where they overlap.")]
+    public bool countered;
+
+    [Tooltip("The owner's and allies' entities inside the radius, whatever Affects says, are left off the minimap of players hostile to the owner; the main view is unchanged.")]
+    public bool coversMinimap;
+
     [Tooltip("Bonuses while inside; negative percents weaken (e.g. -0.3 Range for jamming).")]
     public List<StatBonus> bonuses = [];
 
@@ -75,6 +81,8 @@ public class AuraAuthoring : AuthoringBehaviour
                 HealPerSecond = authoring.healPerSecond,
                 DamagePerSecond = authoring.damagePerSecond,
                 Damage = DamageProfile.FromType(authoring.damageType),
+                Countered = authoring.countered,
+                CoversMinimap = authoring.coversMinimap,
             }, modifiers);
         }
     }

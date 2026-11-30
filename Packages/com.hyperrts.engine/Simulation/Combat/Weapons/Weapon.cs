@@ -47,6 +47,9 @@ public struct Weapon
 
     public float SalvoInterval;
 
+    /// <summary>Steered to its target; the guided damage stat scales its damage.</summary>
+    public bool Guided;
+
     /// <summary>Metres around the aim point a ballistic shot lands at random; homing shots ignore it.</summary>
     public float Spread;
 

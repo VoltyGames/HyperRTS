@@ -32,7 +32,8 @@ of one tier never form a cycle. `ModuleLayoutTests` enforces this, and a new mod
 | [Core](core.md) | Common, Stats, GameEntities, MatchStart, Match, Orders, Commands, Selection |
 | [Movement](movement.md) | Navigation, Movement, Air, Transport |
 | [Driving](driving.md) | Locomotion, Chassis, reflexes |
-| [Combat](combat.md) | Combat, Destruction, Stats, Veterancy, Upgrades, Auras, Abilities, Status, Vision |
+| [Combat](combat.md) | Combat, Stats, Veterancy, Upgrades, Auras, Abilities, Status, Vision |
+| [Destruction](destruction.md) | Building sections, toppling scenery |
 | [Weapons](weapons.md) | Trajectories, Salvos, Ammo, Aim, Deploying, Fire missions, Interception, Death and remains |
 | [Squads](squads.md) | Squads, Suppression, Retreat, Reinforce, Cover |
 | [Economy](economy.md) | Resources, Buildings, Power, Production, Capture, Airdrops |

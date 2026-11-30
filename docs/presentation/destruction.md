@@ -4,7 +4,7 @@
 
 How the client shows damage and death: damage stage models, falling trees, wrecks, debris and the sections of a
 building breaking. For game developers giving units and buildings their remains. The rules behind them are in
-[combat](../simulation/combat.md#destruction).
+[combat](../simulation/destruction.md).
 
 ## Stages and falls
 
@@ -48,7 +48,7 @@ thread.
 
 ## Sections
 
-A building with `SectionsAuthoring` ([combat](../simulation/combat.md#sections)) gives each section models
+A building with `SectionsAuthoring` ([combat](../simulation/destruction.md#sections)) gives each section models
 (`SectionModel`): intact, rigid pieces, a stub and a heap, or a broken model, and holed variants (`SectionHole`).
 Models other than the intact one are saved at scale 0, so editor views show the standing building, and bake as prefabs copied in while they
 show (see [model copies](#model-copies)). `SectionViewSystem` shows each section by the simulation's broken mask:

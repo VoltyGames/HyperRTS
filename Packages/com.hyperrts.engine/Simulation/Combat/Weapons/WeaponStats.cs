@@ -126,6 +126,9 @@ public class WeaponStats
     [Tooltip("Never picks targets itself: fires only when ordered, at a ground point (a fire mission) or a unit, which it takes as the unit's position.")]
     public bool firesOnOrder;
 
+    [Tooltip("Missiles and other munitions steered to the target: the Guided Damage stat scales their damage.")]
+    public bool guided;
+
     [Header("Ammo")]
     [Tooltip("Shots before it must reload; 0 never runs dry. An empty weapon holds fire (an aircraft with a pad flies home).")]
     [Min(0)]
@@ -207,6 +210,7 @@ public class WeaponStats
             SalvoSize = salvoSize,
             SalvoInterval = salvoInterval,
             Spread = spread,
+            Guided = guided,
             NeedsDeploy = needsDeploy,
             Strategic = strategic,
             Role = BakeRole(root),

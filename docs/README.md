@@ -23,7 +23,8 @@ Gameplay modules, server-side and headless. [Overview and tiers](simulation/READ
 | [Core](simulation/core.md) | Common, Stats, GameEntities, MatchStart, Match, Orders, Commands, Selection |
 | [Movement](simulation/movement.md) | Navigation, Movement, Air, Transport |
 | [Driving](simulation/driving.md) | Locomotion, Chassis, reflexes |
-| [Combat](simulation/combat.md) | Combat, Destruction, Veterancy, Upgrades, Auras, Abilities, Status, Vision |
+| [Combat](simulation/combat.md) | Combat, Veterancy, Upgrades, Auras, Abilities, Status, Vision |
+| [Destruction](simulation/destruction.md) | Building sections, toppling scenery |
 | [Weapons](simulation/weapons.md) | Trajectories, Salvos, Ammo, Aim, Deploying, Fire missions, Interception, Death and remains |
 | [Squads](simulation/squads.md) | Squads, Suppression, Retreat, Reinforce, Cover |
 | [Economy](simulation/economy.md) | Resources, Buildings, Power, Production, Capture, Airdrops |
