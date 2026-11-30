@@ -19,7 +19,8 @@ Players spend resources to build and train. Each resource is a `ResourceType` as
 
 Nodes are finite or regrow, and harvesters move on when one runs dry. Steady income, refills and casualty income scale
 with the player's `Income` stat. `ResourceStagesAuthoring` on a node swaps child models by the share of its starting
-amount left, and steps back up as a renewable node regrows.
+amount left, and steps back up as a renewable node regrows. On an income entity with a finite `reserve` it does the
+same by the share of the reserve left, and steps back up on a refill.
 
 A harvester works a node or drop-off from any side, at a spot of its own: `TargetReach.Approach` sends it to the
 spot round the footprint cheapest to drive to that no other harvester holds ([target reach](movement.md#navigation)),

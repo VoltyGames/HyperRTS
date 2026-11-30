@@ -1,4 +1,5 @@
 using Unity.Entities;
+using Unity.Netcode;
 
 namespace HyperRTS.Simulation.Resources.Income;
 
@@ -35,8 +36,11 @@ public struct CasualtyIncome : IComponentData
 /// </summary>
 public struct ResourceReserve : IComponentData
 {
-    public int Remaining;
-    public int Capacity;
+    [GhostField] public int Remaining;
+    [GhostField] public int Capacity;
+
+    /// <summary>The share of the capacity still left, 0 to 1.</summary>
+    public readonly float Share => (float)Remaining / Capacity;
 }
 
 /// <summary>

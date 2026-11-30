@@ -1,6 +1,7 @@
 using System;
 using HyperRTS.Presentation.Rendering.Parts;
 using HyperRTS.Simulation.Resources.Gathering;
+using HyperRTS.Simulation.Resources.Income;
 using NUnit.Framework;
 using Unity.Collections;
 using Unity.Entities;
@@ -57,11 +58,44 @@ public class ResourceStageTests
         AssertOnlyShown(visuals, 0);
     }
 
-    // A pile whose stage models each hold a child mesh, linked as an instantiated prefab is.
+    [Test]
+    public void IncomeReserve_ShrinksAsItPaysOut_AndGrowsBackOnRefill()
+    {
+        var depot = Staged(out var visuals);
+        _em.AddComponentData(depot, new ResourceReserve { Remaining = 300, Capacity = 300 });
+        _stages.Update(_kit.World.Unmanaged);
+        AssertOnlyShown(visuals, 0);
+
+        foreach (var (remaining, expected) in new[] { (190, 1), (90, 2), (10, 3) })
+        {
+            SetRemaining(depot, remaining);
+            _stages.Update(_kit.World.Unmanaged);
+            AssertOnlyShown(visuals, expected);
+        }
+
+        SetRemaining(depot, 250);
+        _stages.Update(_kit.World.Unmanaged);
+        AssertOnlyShown(visuals, 0);
+    }
+
     private Entity Pile(int amount, out Entity[] visuals)
     {
-        var pile = _em.CreateEntity(typeof(HiddenBy));
+        var pile = Staged(out visuals);
         _em.AddComponentData(pile, new ResourceNode { Amount = amount, MaxAmount = 300 });
+        return pile;
+    }
+
+    private void SetRemaining(Entity depot, int remaining)
+    {
+        var reserve = _em.GetComponentData<ResourceReserve>(depot);
+        reserve.Remaining = remaining;
+        _em.SetComponentData(depot, reserve);
+    }
+
+    // An entity whose stage models each hold a child mesh, linked as an instantiated prefab is.
+    private Entity Staged(out Entity[] visuals)
+    {
+        var pile = _em.CreateEntity(typeof(HiddenBy));
         _em.AddComponentData(pile, new ShownResourceStage { Index = -1 });
         var stages = new ResourceStage[Thresholds.Length];
         var group = new NativeList<LinkedEntityGroup>(Allocator.Temp) { pile };
