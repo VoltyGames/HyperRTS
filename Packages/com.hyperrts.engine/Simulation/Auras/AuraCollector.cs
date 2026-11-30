@@ -22,27 +22,33 @@ public struct AuraCollector : ISpatialVisitor
 
     public void Visit(in SpatialEntry entry)
     {
-        if (Presence.Countered && Kind(entry) != AuraTargets.None)
+        var kind = Kind(entry);
+        if (kind == AuraTargets.None)
+        {
+            return;
+        }
+
+        var relation = Relation(entry.Owner);
+        if (Presence.Countered)
         {
             Coverage.Add(entry.Entity, Presence);
         }
 
-        if (Presence.CoversMinimap && IsFriendly(entry))
+        if (Presence.CoversMinimap && (relation & AuraTargets.Friendly) != 0)
         {
             Covers.Add(entry.Entity, Presence);
         }
 
-        if (Reaches(entry))
+        if (Reaches(kind, relation))
         {
             Hits.Add(entry.Entity, Presence);
         }
     }
 
-    public readonly bool Reaches(in SpatialEntry entry) =>
-        (Affects & Kind(entry)) != 0 && (Affects & Relation(entry.Owner)) != 0;
+    public readonly bool Reaches(in SpatialEntry entry) => Reaches(Kind(entry), Relation(entry.Owner));
 
-    private readonly bool IsFriendly(in SpatialEntry entry) =>
-        Kind(entry) != AuraTargets.None && (Relation(entry.Owner) & AuraTargets.Friendly) != 0;
+    private readonly bool Reaches(AuraTargets kind, AuraTargets relation) =>
+        (Affects & kind) != 0 && (Affects & relation) != 0;
 
     private static AuraTargets Kind(in SpatialEntry entry)
     {

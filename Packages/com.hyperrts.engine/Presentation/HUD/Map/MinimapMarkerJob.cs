@@ -43,8 +43,8 @@ public struct MinimapMarkerJob : IJob
 
     private void Blend(int index, in MinimapMarker marker, float2 offset, float half)
     {
-        var ink = ToFloat(marker.Color);
-        var alpha = marker.RingWidth > 0f ? RingAlpha(marker, offset, ink.w) : FillAlpha(marker, offset, half, ref ink);
+        var ink = marker.RingWidth > 0f ? RingInk(marker, offset) : FillInk(marker, offset, half);
+        var alpha = ink.w;
         if (alpha <= 0f)
         {
             return;
@@ -57,17 +57,23 @@ public struct MinimapMarkerJob : IJob
         Pixels[index] = new Color32((byte)packed.x, (byte)packed.y, (byte)packed.z, (byte)packed.w);
     }
 
-    private float FillAlpha(in MinimapMarker marker, float2 offset, float half, ref float4 ink)
+    // The marker's colour and alpha at this pixel: the fill blends into the outline at its edge.
+    private float4 FillInk(in MinimapMarker marker, float2 offset, float half)
     {
         var distance = marker.Square ? math.cmax(math.abs(offset)) : math.length(offset);
         var outer = math.saturate(marker.Radius + half + 0.5f - distance);
         var inner = math.saturate(marker.Radius - half + 0.5f - distance);
-        ink = math.lerp(ToFloat(Outline), ink, inner);
-        return outer * ink.w;
+        var ink = math.lerp(ToFloat(Outline), ToFloat(marker.Color), inner);
+        ink.w *= outer;
+        return ink;
     }
 
-    private static float RingAlpha(in MinimapMarker marker, float2 offset, float opacity) =>
-        math.saturate(marker.RingWidth * 0.5f + 0.5f - math.abs(math.length(offset) - marker.Radius)) * opacity;
+    private static float4 RingInk(in MinimapMarker marker, float2 offset)
+    {
+        var ink = ToFloat(marker.Color);
+        ink.w *= math.saturate(marker.RingWidth * 0.5f + 0.5f - math.abs(math.length(offset) - marker.Radius));
+        return ink;
+    }
 
     private static float4 ToFloat(Color32 color) => new float4(color.r, color.g, color.b, color.a) / 255f;
 }

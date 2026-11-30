@@ -23,7 +23,7 @@ public struct AuraPresences
 
         do
         {
-            if (!hit.Countered || !IsCancelled(coverage, relations, entity, hit))
+            if (!IsCancelled(coverage, relations, entity, hit))
             {
                 result.Merge(hit);
             }
@@ -50,8 +50,7 @@ public struct AuraPresences
 
         do
         {
-            var cancelled = cover.Countered && IsCancelled(coverage, relations, entity, cover);
-            if (!cancelled && cover.Source.Index < lowest)
+            if (cover.Source.Index < lowest && !IsCancelled(coverage, relations, entity, cover))
             {
                 lowest = cover.Source.Index;
                 owner = cover.SourceOwner;
@@ -65,7 +64,7 @@ public struct AuraPresences
     private static bool IsCancelled(in NativeParallelMultiHashMap<Entity, AuraPresence> coverage,
         in OwnerRelations relations, Entity entity, in AuraPresence hit)
     {
-        if (!coverage.TryGetFirstValue(entity, out var other, out var iterator))
+        if (!hit.Countered || !coverage.TryGetFirstValue(entity, out var other, out var iterator))
         {
             return false;
         }

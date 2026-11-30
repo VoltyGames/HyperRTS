@@ -49,35 +49,44 @@ internal sealed class OrderStep : StagingStep
             ("command", command != null),
             ("stop", stop != null));
         RejectExtras(action);
+        if (!CheckAction(action))
+        {
+            CheckRaw(action == "ability");
+        }
+    }
+
+    // The actions that map to one engine command; false for abilities and raw commands.
+    private bool CheckAction(string action)
+    {
         switch (action)
         {
             case "move":
                 _type = CommandType.Move;
                 _point = Point(move, action);
-                return;
+                return true;
             case "attackGround":
                 _type = CommandType.FireMission;
                 _point = Point(attackGround, action);
-                return;
+                return true;
             case "attack":
                 _type = CommandType.Attack;
                 _target = attack;
-                return;
+                return true;
             case "stop":
                 _type = stop == true ? CommandType.Stop : throw new InvalidOperationException("has 'stop' false; leave the key out instead");
-                return;
+                return true;
             case "place":
                 _type = CommandType.PlaceBuilding;
                 _prefab = place;
                 _point = at != null ? Point(at, "at") : throw new InvalidOperationException("has 'place' without 'at'");
-                return;
+                return true;
             case "produce":
                 _type = CommandType.Produce;
                 _prefab = produce;
-                return;
+                return true;
+            default:
+                return false;
         }
-
-        CheckRaw(action == "ability");
     }
 
     // Abilities go by the hash of their name, as the command card sends them.
@@ -130,10 +139,15 @@ internal sealed class OrderStep : StagingStep
             return;
         }
 
+        CommandEachAtTarget(run, live, player, command);
+    }
+
+    // One command per unit, spread over the target group in turn.
+    private void CommandEachAtTarget(StagingRun run, List<Entity> live, Entity player, PlayerCommand command)
+    {
         // The target lookup can change the world's structure, which drops a buffer taken before it.
         var targets = run.LiveUnits(_target, "target");
-        var commands = entityManager.GetBuffer<PlayerCommand>(player);
-
+        var commands = run.World.GetBuffer<PlayerCommand>(player);
         for (var i = 0; i < live.Count; i++)
         {
             var each = command;
