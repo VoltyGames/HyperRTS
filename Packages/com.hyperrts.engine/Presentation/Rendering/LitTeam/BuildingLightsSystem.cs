@@ -54,8 +54,10 @@ namespace HyperRTS.Presentation.Rendering.LitTeam
                 commands.Playback(state.EntityManager);
             }
 
-            // After playback, so the painter sees the meshes that just got the property.
+            // After playback, so the painter sees the meshes that just got the property and the lookup survives the
+            // structural change.
             _painter.Update(ref state);
+            sites.Update(ref state);
             var deltaTime = SystemAPI.Time.DeltaTime;
             foreach (var (lights, offline, root) in SystemAPI.Query<RefRW<BuildingLights>, EnabledRefRO<Offline>>()
                          .WithOptions(EntityQueryOptions.IgnoreComponentEnabledState).WithEntityAccess())
