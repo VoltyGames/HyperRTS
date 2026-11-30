@@ -4,6 +4,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using HyperRTS.Simulation.Common;
 using HyperRTS.Simulation.Orders;
+using HyperRTS.Simulation.Production;
+using HyperRTS.Simulation.Resources;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -19,6 +21,7 @@ internal sealed class OrderStep : StagingStep
     public float[] attackGround;
     public string ability;
     public string place;
+    public string produce;
     public JsonNode command;
     public bool? stop;
     public int? argument;
@@ -29,7 +32,7 @@ internal sealed class OrderStep : StagingStep
     private float2? _point;
     private string _target;
     private int _argument;
-    private string _place;
+    private string _prefab;
 
     public override IEnumerable<string> Uses => _target == null ? [units] : [units, _target];
 
@@ -42,6 +45,7 @@ internal sealed class OrderStep : StagingStep
             ("attackGround", attackGround != null),
             ("ability", ability != null),
             ("place", place != null),
+            ("produce", produce != null),
             ("command", command != null),
             ("stop", stop != null));
         RejectExtras(action);
@@ -64,8 +68,12 @@ internal sealed class OrderStep : StagingStep
                 return;
             case "place":
                 _type = CommandType.PlaceBuilding;
-                _place = place;
+                _prefab = place;
                 _point = at != null ? Point(at, "at") : throw new InvalidOperationException("has 'place' without 'at'");
+                return;
+            case "produce":
+                _type = CommandType.Produce;
+                _prefab = produce;
                 return;
         }
 
@@ -96,11 +104,17 @@ internal sealed class OrderStep : StagingStep
         var entityManager = run.World;
         var live = run.LiveUnits(units, "order");
 
-        var player = run.FindPlayer(run.FindGroup(units).Owner);
+        var owner = run.FindGroup(units).Owner;
+        var player = run.FindPlayer(owner);
         var command = new PlayerCommand { Type = _type, Argument = _argument };
-        if (_place != null)
+        if (_prefab != null)
         {
-            command.Prefab = SpawnStep.FindPrefab(entityManager, _place);
+            command.Prefab = SpawnStep.FindPrefab(entityManager, _prefab);
+        }
+
+        if (_type == CommandType.Produce)
+        {
+            CheckPurchase(entityManager, live, player, owner, command.Prefab);
         }
 
         if (_point.HasValue)
@@ -126,6 +140,22 @@ internal sealed class OrderStep : StagingStep
             each.Unit = live[i];
             each.Target = targets[i % targets.Count];
             commands.Add(each);
+        }
+    }
+
+    // The production system drops a refused purchase without a word, so the staging names why first.
+    private void CheckPurchase(EntityManager entityManager, List<Entity> producers, Entity player, byte owner, Entity prefab)
+    {
+        if (!producers.Exists(producer => Producer.CanQueue(entityManager, producer, owner, prefab)))
+        {
+            throw new InvalidOperationException($"has none of '{units}' able to queue '{_prefab}': unfinished, queue full or not one of its options");
+        }
+
+        var stock = new Stockpile(entityManager.GetBuffer<ResourceStock>(player, true));
+        var refusal = new BuyerQueries(entityManager).Snapshot(entityManager, player).FindRefusal(entityManager, prefab, stock);
+        if (refusal != PurchaseRefusal.None)
+        {
+            throw new InvalidOperationException($"can't buy '{_prefab}' for '{units}': {refusal}");
         }
     }
 
