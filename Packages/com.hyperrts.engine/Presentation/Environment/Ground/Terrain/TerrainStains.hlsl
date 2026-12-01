@@ -16,7 +16,7 @@
 #define FUEL_SMOOTHNESS 0.88
 #define FUEL_SHEEN 0.08
 #define MUD_DARKENING 0.35
-#define MUD_GLOSS 0.6
+#define MUD_GLOSS 0.35
 #define CHAR_START 0.6       // ash from which the ground turns to char: field fires, not craters
 #define CHAR_PATCH_SIZE 11.0 // metres over which the char shades lighter or darker
 #define CHAR_DARKENING 0.6   // share of the ash stain's brightness char keeps
