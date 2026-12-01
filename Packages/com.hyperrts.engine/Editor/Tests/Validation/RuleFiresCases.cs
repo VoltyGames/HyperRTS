@@ -130,7 +130,11 @@ internal static class RuleFiresCases
         yield return Case<MatchRule>("no players", f => f.Add<MatchAuthoring>(new GameObject("Match"))
             .With(match => match.players.Clear()));
         yield return Case<ProducerRule>("inside the footprint", f => f.Template<ProducerAuthoring>(TemplateObjects.Producer())
-            .With(producer => producer.spawnOffset = Vector3.zero));
+            .With(producer =>
+            {
+                producer.spawnOffset = Vector3.zero;
+                producer.productionOptions.Add(f.Template<UnitAuthoring>(TemplateObjects.Unit()));
+            }));
         yield return Case<RequiredAuthoringRule>("needs a Unit", f => f.Add<HarvesterAuthoring>(TemplateObjects.Building()));
         yield return Case<RequiresGhostRule>("Not a ghost", f => f.Add<ResourceNodeAuthoring>(new GameObject("Node")));
         yield return Case<ResourceNodeRule>("no resource type",
