@@ -18,7 +18,7 @@ exterior. The building's health is the sum of its sections'.
 
 - **Filling the list.** **Fill from parts** lists sections from `<Name>_Intact` children and their `<Name>_Broken`
   siblings and guesses the rest. For a building from the structure tool
-  ([tools](../../../docs/art/generators.md#structure-builds)), **Fill from model** reads the sections its model's import
+  ([tools](../../../docs/art/structure-builds.md)), **Fill from model** reads the sections its model's import
   keeps (`ModelSections`, from the intact and holed meshes' FBX properties): materials,
   floors, supports, rests (what its debris lies on, as `supports`), facing, holes and parts (nodes with `section` but no `order`), and gives a mount to the section whose parts hold its
   muzzle, turret or barrel. It measures each box from the intact mesh and takes the `In`, `Out` and `Collapse` break clips from the
