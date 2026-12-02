@@ -113,25 +113,6 @@ void ApplyWetness(inout GroundSurface surface, half dampness, half rut, float2 p
     surface.occlusion = lerp(surface.occlusion, 1.0, puddles * 0.5);
 }
 
-InputData TerrainInputData(TerrainForwardVaryings input, GroundPixel pixel, half3 normalTS)
-{
-    InputData inputData = GroundInputData(input.positionWS, input.positionCS, pixel.frame, normalTS);
-
-    // Per pixel, so the receiver normal bias applies and screen-space shadows resolve inside the call.
-    const bool isSurfaceTypeTransparent = false;
-    inputData.shadowCoord = TransformWorldToShadowCoord(input.positionWS, isSurfaceTypeTransparent,
-        inputData.geometricNormalWS);
-
-    GIParams giParams = (GIParams)0;
-    giParams.vertexSH = input.vertexSH;
-    giParams.positionWS = inputData.positionWS;
-    giParams.normalWS = inputData.normalWS;
-    giParams.viewDirWS = inputData.viewDirectionWS;
-    giParams.positionSS = input.positionCS.xy;
-    InitializeBakedGI(giParams, inputData.bakedGI, inputData.shadowMask);
-    return inputData;
-}
-
 void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     ClipHoles(input.uv);
@@ -146,7 +127,8 @@ void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : S
     half mud = ApplyStains(surface, pixel, 1.0h);
     ApplyCraterGround(surface, pixel, tracks.crater, tracks.scorch);
     ApplyWetness(surface, dampness, max(rut, mud), input.positionWS.xz);
-    InputData inputData = TerrainInputData(input, pixel, surface.normalTS);
+    InputData inputData = GroundInputData(input.positionWS, input.positionCS, pixel.frame, surface.normalTS,
+        input.vertexSH);
     SurfaceData surfaceData = GroundSurfaceData(surface);
     #ifdef _DBUFFER
         const bool isSpecularSetup = false;

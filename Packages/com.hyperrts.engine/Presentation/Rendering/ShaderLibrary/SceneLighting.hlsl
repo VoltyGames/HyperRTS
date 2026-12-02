@@ -25,9 +25,9 @@ InputData LightLoopInput(float3 positionWS, float2 normalizedScreenSpaceUV)
     return inputData;
 }
 
-// A ground pixel's position, tangent basis, normal and screen position. Callers add the shadow coordinate, the GI
-// and any vertex lighting, which differ between terrain and roads.
-InputData GroundInputData(float3 positionWS, float4 positionCS, half3x3 tangentToWorld, half3 normalTS)
+// A ground pixel's lighting inputs, shared by terrain and roads so they light alike. The vertex SH feeds the
+// EVALUATE_SH_VERTEX and EVALUATE_SH_MIXED ambient modes.
+InputData GroundInputData(float3 positionWS, float4 positionCS, half3x3 tangentToWorld, half3 normalTS, half3 vertexSH)
 {
     InputData inputData = (InputData)0;
     inputData.positionWS = positionWS;
@@ -37,6 +37,19 @@ InputData GroundInputData(float3 positionWS, float4 positionCS, half3x3 tangentT
     inputData.geometricNormalWS = tangentToWorld[2];
     inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(positionWS);
     inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(positionCS);
+
+    // Per pixel, so the receiver normal bias applies and screen-space shadows resolve inside the call.
+    const bool isSurfaceTypeTransparent = false;
+    inputData.shadowCoord = TransformWorldToShadowCoord(positionWS, isSurfaceTypeTransparent,
+        inputData.geometricNormalWS);
+
+    GIParams giParams = (GIParams)0;
+    giParams.vertexSH = vertexSH;
+    giParams.positionWS = positionWS;
+    giParams.normalWS = inputData.normalWS;
+    giParams.viewDirWS = inputData.viewDirectionWS;
+    giParams.positionSS = positionCS.xy;
+    InitializeBakedGI(giParams, inputData.bakedGI, inputData.shadowMask);
     return inputData;
 }
 

@@ -7,6 +7,7 @@
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamDetail.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamWeathering.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamInterior.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 #if defined(_INTERIOR)
     #define REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR 1
 #endif
@@ -86,10 +87,7 @@ void LitTeamForwardFragment(
     Varyings input
     , float3 restOS : RESTPOSITION
     , half3 restNormalOS : RESTNORMAL
-    , out half4 outColor : SV_Target0
-#ifdef _WRITE_RENDERING_LAYERS
-    , out uint outRenderingLayers : SV_Target1
-#endif
+    , out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET
 )
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -100,10 +98,7 @@ void LitTeamForwardFragment(
     LitTeamBaseSurface(input, restOS, restNormalOS, surfaceData);
     LitTeamPaintSurface(input, restOS, surfaceData);
     outColor = LitTeamLight(input, surfaceData);
-
-#ifdef _WRITE_RENDERING_LAYERS
-    outRenderingLayers = EncodeMeshRenderingLayer();
-#endif
+    WRITE_RENDERING_LAYERS;
 }
 
 #endif

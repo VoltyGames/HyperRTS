@@ -147,23 +147,6 @@ void ApplyScars(inout GroundSurface surface, Varyings input, half3x3 tangentToWo
     ApplyCraterGround(surface, pixel, GroundSunk(tracks.a), tracks.b);
 }
 
-InputData Inputs(Varyings input, half3x3 tangentToWorld, half3 normalTS)
-{
-    InputData data = GroundInputData(input.positionWS, input.positionCS, tangentToWorld, normalTS);
-    const bool isSurfaceTypeTransparent = false;
-    data.shadowCoord = TransformWorldToShadowCoord(input.positionWS, isSurfaceTypeTransparent, data.geometricNormalWS);
-    // The vertex SH feeds the EVALUATE_SH_VERTEX and EVALUATE_SH_MIXED ambient modes.
-    GIParams giParams = (GIParams)0;
-    giParams.vertexSH = input.vertexSH;
-    giParams.positionWS = data.positionWS;
-    giParams.normalWS = data.normalWS;
-    giParams.viewDirWS = data.viewDirectionWS;
-    giParams.positionSS = input.positionCS.xy;
-    InitializeBakedGI(giParams, data.bakedGI, data.shadowMask);
-    data.shadowMask = half4(1.0, 1.0, 1.0, 1.0);
-    return data;
-}
-
 // Below one step of an 8-bit target, a road pixel blends to nothing.
 #define ROAD_MIN_COVERAGE (1.0 / 255.0)
 
@@ -187,7 +170,9 @@ void Frag(Varyings input, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGE
     ApplyScars(surface, input, tangentToWorld, tracks);
     ApplyRain(surface, input);
 
-    InputData inputData = Inputs(input, tangentToWorld, surface.normalTS);
+    InputData inputData = GroundInputData(input.positionWS, input.positionCS, tangentToWorld, surface.normalTS,
+        input.vertexSH);
+    inputData.shadowMask = half4(1.0, 1.0, 1.0, 1.0);
     SurfaceData surfaceData = GroundSurfaceData(surface);
     #if defined(_DBUFFER)
         const bool isSpecularSetup = false;
