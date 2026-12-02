@@ -118,6 +118,7 @@ Shader "HyperRTS/Foliage"
             HLSLPROGRAM
             #pragma vertex DepthVert
             #pragma fragment DepthNormalsFrag
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/FoliageKeywords.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/FoliagePasses.hlsl"

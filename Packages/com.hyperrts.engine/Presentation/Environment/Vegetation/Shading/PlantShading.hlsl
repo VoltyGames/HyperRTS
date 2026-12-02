@@ -9,6 +9,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneLighting.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/VegetationMath.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wetness.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/WorldRect.hlsl"
@@ -196,7 +197,7 @@ ForwardVaryings PlantForwardVaryings(float3 positionWS, float3 origin, float2 uv
     return output;
 }
 
-half4 ForwardFrag(ForwardVaryings input, bool front : SV_IsFrontFace) : SV_Target
+void ForwardFrag(ForwardVaryings input, bool front : SV_IsFrontFace, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
     half4 texel = SamplePlant(input.uv.xy);
@@ -212,7 +213,8 @@ half4 ForwardFrag(ForwardVaryings input, bool front : SV_IsFrontFace) : SV_Targe
 
     half3 normal = PlantNormal(input.normalWS, front, root);
     half3 color = PlantLight(albedo.rgb, input, normal, root);
-    return half4(color, 1.0);
+    outColor = half4(color, 1.0);
+    WRITE_RENDERING_LAYERS;
 }
 
 #endif

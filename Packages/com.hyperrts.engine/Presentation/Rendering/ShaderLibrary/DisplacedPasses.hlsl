@@ -7,6 +7,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MotionVectorsCommon.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/CasterPasses.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wind.hlsl"
 
 #if !defined(DISPLACED_VIEW_FADE)
@@ -85,7 +86,7 @@ half4 DepthFrag(DisplacedVaryings input) : SV_Target
     return input.positionCS.z;
 }
 
-half4 DepthNormalsFrag(DisplacedVaryings input, bool front : SV_IsFrontFace) : SV_Target
+void DepthNormalsFrag(DisplacedVaryings input, bool front : SV_IsFrontFace, out half4 outNormalWS : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
     ClipDisplaced(input.uv, input.positionCS);
@@ -94,7 +95,8 @@ half4 DepthNormalsFrag(DisplacedVaryings input, bool front : SV_IsFrontFace) : S
 #if defined(DISPLACED_FACING_NORMALS)
     normalWS *= (front ? 1.0 : -1.0);
 #endif
-    return half4(normalWS, 0.0);
+    outNormalWS = half4(normalWS, 0.0);
+    WRITE_RENDERING_LAYERS;
 }
 
 float4 MotionFrag(DisplacedMotionVaryings input) : SV_Target

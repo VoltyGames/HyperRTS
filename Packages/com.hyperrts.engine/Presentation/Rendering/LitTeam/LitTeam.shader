@@ -76,12 +76,12 @@ Shader "HyperRTS/LitTeam"
         _Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
         _Smoothness("Smoothness", Range(0.0, 1.0)) = 0.5
         _Metallic("Metallic", Range(0.0, 1.0)) = 0.0
-        _MetallicGlossMap("Metallic (R) Smoothness (A) Map", 2D) = "white" {}
+        _MetallicGlossMap("Mask (R metallic, G occlusion, A smoothness)", 2D) = "white" {}
+        [ToggleUI] _MaskSetsSurface("Mask Sets Metallic And Smoothness", Float) = 1.0
 
         _BumpScale("Normal Scale", Float) = 1.0
         _BumpMap("Normal Map", 2D) = "bump" {}
         _OcclusionStrength("Occlusion Strength", Range(0.0, 1.0)) = 1.0
-        _OcclusionMap("Occlusion Map", 2D) = "white" {}
 
         [Header(Emission)]
         [HDR] _EmissionColor("Emission Color", Color) = (0,0,0)

@@ -6,6 +6,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneLighting.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundColor.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/WorldRect.hlsl"
@@ -166,11 +167,7 @@ InputData Inputs(Varyings input, half3x3 tangentToWorld, half3 normalTS)
 // Below one step of an 8-bit target, a road pixel blends to nothing.
 #define ROAD_MIN_COVERAGE (1.0 / 255.0)
 
-void Frag(Varyings input, out half4 outColor : SV_Target0
-    #ifdef _WRITE_RENDERING_LAYERS
-        , out uint outRenderingLayers : SV_Target1
-    #endif
-    )
+void Frag(Varyings input, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
     float2 uv = float2(input.uv.x, input.uv.y / _TileLength);
@@ -198,9 +195,7 @@ void Frag(Varyings input, out half4 outColor : SV_Target0
     #endif
     half4 color = GroundFragmentPBR(inputData, surfaceData);
     outColor = half4(color.rgb, coverage);
-    #ifdef _WRITE_RENDERING_LAYERS
-        outRenderingLayers = EncodeMeshRenderingLayer();
-    #endif
+    WRITE_RENDERING_LAYERS;
 }
 
 #endif

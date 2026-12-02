@@ -81,13 +81,16 @@ Shader "HyperRTS/Bird"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ _EXPOSURE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+            #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 
-            half4 Frag(Varyings input) : SV_Target
+            void Frag(Varyings input, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
             {
                 half4 color = BirdColor(input);
                 color.rgb = BlendDistanceFogExposed(color.rgb, input.positionCS, GetPreExposureMultiplier());
-                return half4(color.rgb, 1.0);
+                outColor = half4(color.rgb, 1.0);
+                WRITE_RENDERING_LAYERS;
             }
             ENDHLSL
         }
@@ -118,11 +121,14 @@ Shader "HyperRTS/Bird"
             HLSLPROGRAM
             #pragma vertex BirdVert
             #pragma fragment Frag
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+            #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 
-            half4 Frag(Varyings input) : SV_Target
+            void Frag(Varyings input, out half4 outNormalWS : SV_Target0 RENDERING_LAYERS_TARGET)
             {
                 BirdColor(input);
-                return half4(normalize(input.normalWS), 0.0);
+                outNormalWS = half4(normalize(input.normalWS), 0.0);
+                WRITE_RENDERING_LAYERS;
             }
             ENDHLSL
         }

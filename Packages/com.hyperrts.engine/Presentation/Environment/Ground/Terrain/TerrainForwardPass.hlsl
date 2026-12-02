@@ -6,6 +6,7 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneLighting.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainPixel.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainLayers.hlsl"
@@ -131,11 +132,7 @@ InputData TerrainInputData(TerrainForwardVaryings input, GroundPixel pixel, half
     return inputData;
 }
 
-void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : SV_Target0
-    #ifdef _WRITE_RENDERING_LAYERS
-        , out uint outRenderingLayers : SV_Target1
-    #endif
-    )
+void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     ClipHoles(input.uv);
     GroundPixel pixel = GetTerrainPixel(input.uv, input.positionWS, TerrainNormalWS(input.uv, input.normalWS));
@@ -158,9 +155,7 @@ void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : S
 
     half4 color = GroundFragmentPBR(inputData, surfaceData);
     outColor = half4(color.rgb, 1.0);
-    #ifdef _WRITE_RENDERING_LAYERS
-        outRenderingLayers = EncodeMeshRenderingLayer();
-    #endif
+    WRITE_RENDERING_LAYERS;
 }
 
 #endif

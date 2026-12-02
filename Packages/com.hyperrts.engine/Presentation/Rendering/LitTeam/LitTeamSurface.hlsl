@@ -10,11 +10,17 @@ inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfa
     outSurfaceData.alpha = AlphaDiscard(albedoAlpha.a * GetBaseColor().a, GetCutoff());
     outSurfaceData.albedo = albedoAlpha.rgb * GetBaseColor().rgb;
 
-    half4 specGloss = SampleMetallicSpecGloss(uv, albedoAlpha.a);
-    outSurfaceData.metallic = specGloss.r;
-    outSurfaceData.smoothness = specGloss.a;
+#if defined(_METALLICSPECGLOSSMAP)
+    half4 mask = SampleMetallicGlossMap(uv);
+    outSurfaceData.metallic = mask.r;
+    outSurfaceData.smoothness = mask.a * GetSmoothness();
+    outSurfaceData.occlusion = LerpWhiteTo(mask.g, GetOcclusionStrength());
+#else
+    outSurfaceData.metallic = GetMetallic();
+    outSurfaceData.smoothness = GetSmoothness();
+    outSurfaceData.occlusion = 1.0;
+#endif
     outSurfaceData.normalTS = SampleNormal(uv);
-    outSurfaceData.occlusion = SampleOcclusion(uv);
 #if !defined(_INTERIOR)
     outSurfaceData.emission = SampleEmission(uv) * _LightLevel;
 #endif

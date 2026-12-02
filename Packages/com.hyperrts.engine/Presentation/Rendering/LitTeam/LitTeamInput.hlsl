@@ -69,6 +69,7 @@ half _Smoothness;
 half _Metallic;
 half _BumpScale;
 half _OcclusionStrength;
+half _MaskSetsSurface;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -170,7 +171,6 @@ void SetupDOTSLitTeamMaterialPropertyCaches()
 #endif
 
 TEXTURE2D(_EmissionMap);        SAMPLER(sampler_EmissionMap);
-TEXTURE2D(_OcclusionMap);       SAMPLER(sampler_OcclusionMap);
 TEXTURE2D(_MetallicGlossMap);   SAMPLER(sampler_MetallicGlossMap);
 TEXTURE2D(_TeamMask);           SAMPLER(sampler_TeamMask);
 
@@ -185,8 +185,19 @@ float4 GetBaseMapST()           { return _BaseMap_ST; }
 float4 GetBaseMapTexelSize()    { return _BaseMap_TexelSize; }
 
 half4 SampleEmissionMap(float2 uv)      { return SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, uv); }
-half4 SampleOcclusionMap(float2 uv)     { return SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap, uv); }
-half4 SampleMetallicGlossMap(float2 uv) { return SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv); }
+
+// One mask map: R metallic, G occlusion, A smoothness. With _MaskSetsSurface off the mask gives occlusion alone and
+// metallic and smoothness stay on their sliders (paint over a rusted metal's creases).
+half4 SampleMetallicGlossMap(float2 uv)
+{
+    half4 mask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv);
+    mask.r = lerp(_Metallic, mask.r, _MaskSetsSurface);
+    mask.a = lerp(1.0, mask.a, _MaskSetsSurface);
+    return mask;
+}
+
+// Occlusion comes from the mask map; URP's occlusion helper still names this behind a keyword that is never set.
+half4 SampleOcclusionMap(float2 uv)     { return half4(1.0, 1.0, 1.0, 1.0); }
 
 // There is no specular workflow, but URP's passes still name it behind IsSpecularSetup(), which is always false.
 static const half4 _SpecColor = half4(0.0, 0.0, 0.0, 0.0);

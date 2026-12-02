@@ -10,8 +10,11 @@ developers writing shaders.
 `HyperRTS/LitTeam` is URP Lit that repaints the albedo in the owner's colour where the `_TeamMask` red channel allows
 (UV0), inside the `TeamStripAuthoring` height band if there is one. `OwnerPalette` holds this client's colours;
 `TeamColorOverride` swaps them. The mask's green channel marks fabric, which a squad figure's `FabricTint`
-(`_FabricTint`) shifts in value and hue; team colour and the rest stay as painted. LitTeam takes the metallic workflow, opaque, alpha-tested or transparent, and `LitTeamGUI` keeps its keywords, blend, queue and passes
-in step with the maps and toggles.
+(`_FabricTint`) shifts in value and hue; team colour and the rest stay as painted. LitTeam takes the metallic
+workflow, opaque, alpha-tested or transparent, and `LitTeamGUI` keeps its keywords, blend, queue and passes in step
+with the maps and toggles. One mask map holds metallic in R, occlusion in G and smoothness in A, read in one sample;
+with **Mask Sets Metallic And Smoothness** off it gives occlusion alone and the two sliders set the rest, as paint
+over a rusted metal's creases does.
 
 **Team markers.** A team marker is a child mesh (a roof panel, pennant, flag or placard) on a LitTeam material with a
 white team mask, which `TeamColorSystem` paints like every mesh under the root. `TeamMarkerAuthoring` bakes nothing; it
@@ -145,6 +148,8 @@ structured buffer the shader reads as `_Instances[SV_InstanceID]`.
 - Shaders that code draws with (full-screen passes, map painting, the cloud cookie) are found by name through
   `EngineShaders`, an `IRenderPipelineResources` that URP's global settings fill in and keep in player builds: a new
   one is a field there with its `ResourcePath`, and `EngineShadersTests` fails if a name finds nothing.
+- An opaque shader's forward and depth-normals fragments write rendering layers through `RenderingLayersTarget.hlsl`
+  and declare URP's `RenderingLayers.hlsl` pragmas, so decal layers work on every surface.
 - Shader code with no owning system lives in `Presentation/Rendering/ShaderLibrary/`. An include that reads a
   system's globals (`Wind.hlsl`, `Trample.hlsl`, `FogOfWar.hlsl`) sits beside the C# that publishes them, and other
   folders include it from there. URP keyword lists shared across passes are in the library's `Keywords/` and pulled
@@ -161,6 +166,8 @@ structured buffer the shader reads as `_Instances[SV_InstanceID]`.
 - Shaders that move vertices share prepasses through `DisplacedPasses.hlsl`: write one `Displace` hook and get the
   shadow, depth, depth-normals and motion vector entries, so plants reproject under TAA. One built on URP's own Lit
   pass files, as Bark and LitTeam are, hooks them through `DisplacedURPPasses.hlsl` instead.
+- URP's exposure is not supported: only the shaders built on URP's Lit passes apply its multiplier, so a project
+  keeps **Use Exposure** off in the URP graphics settings.
 - A transparent shader applies both fogs with `ApplySceneFog` from `SceneFog.hlsl` and needs
   `#pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC`. One that samples the opaque texture first removes URP's
   fog with `RemoveAtmosphereFog`, as water does, so it fogs once.

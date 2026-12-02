@@ -15,7 +15,6 @@ public sealed class LitTeamGUI : ShaderGUI
 
     private static readonly int BumpMap = Shader.PropertyToID("_BumpMap");
     private static readonly int MetallicGlossMap = Shader.PropertyToID("_MetallicGlossMap");
-    private static readonly int OcclusionMap = Shader.PropertyToID("_OcclusionMap");
     private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
     private static readonly int AlphaClip = Shader.PropertyToID("_AlphaClip");
     private static readonly int Transparent = Shader.PropertyToID("_Transparent");
@@ -44,7 +43,6 @@ public sealed class LitTeamGUI : ShaderGUI
         // The detail normal tilts the tangent-space normal, so detail turns the normal path on.
         Follow(material, "_NORMALMAP", material.GetTexture(BumpMap) != null || material.IsKeywordEnabled("_DETAIL"));
         Follow(material, "_METALLICSPECGLOSSMAP", material.GetTexture(MetallicGlossMap) != null);
-        Follow(material, "_OCCLUSIONMAP", material.GetTexture(OcclusionMap) != null);
         var glows = material.GetColor(EmissionColor).maxColorComponent > 0f;
         Follow(material, "_EMISSION", glows);
         material.globalIlluminationFlags = glows ? Glowing : MaterialGlobalIlluminationFlags.EmissiveIsBlack;

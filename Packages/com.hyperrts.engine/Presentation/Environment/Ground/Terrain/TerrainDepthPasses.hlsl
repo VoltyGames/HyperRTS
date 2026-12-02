@@ -5,6 +5,7 @@
 
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainInput.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/CasterPasses.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 
 struct TerrainDepthVaryings
 {
@@ -36,17 +37,11 @@ half4 TerrainDepthFragment(TerrainDepthVaryings input) : SV_Target
 
 // The terrain's own normal, not the layers' detail: SSAO and decal angle fades work at the scale of the relief,
 // and blending the layers again here would double the terrain's cost.
-void TerrainDepthNormalsFragment(TerrainDepthVaryings input, out half4 outNormalWS : SV_Target0
-    #ifdef _WRITE_RENDERING_LAYERS
-        , out uint outRenderingLayers : SV_Target1
-    #endif
-    )
+void TerrainDepthNormalsFragment(TerrainDepthVaryings input, out half4 outNormalWS : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     ClipHoles(input.uv);
     outNormalWS = half4(NormalizeNormalPerPixel(TerrainNormalWS(input.uv, input.normalWS)), 0.0);
-    #ifdef _WRITE_RENDERING_LAYERS
-        outRenderingLayers = EncodeMeshRenderingLayer();
-    #endif
+    WRITE_RENDERING_LAYERS;
 }
 
 TerrainDepthVaryings TerrainShadowVertex(TerrainAttributes input)

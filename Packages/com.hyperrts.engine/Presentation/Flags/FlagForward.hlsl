@@ -4,6 +4,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneLighting.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 
 struct Varyings
 {
@@ -62,7 +63,7 @@ half3 FlagAmbient(Varyings input, half3 normal)
     return ambient;
 }
 
-half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
+void Frag(Varyings input, bool front : SV_IsFrontFace, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
     half3 albedo = FlagAlbedo(input.uv);
@@ -70,7 +71,8 @@ half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
     Light sun = SunLight(input.positionWS, input.normalWS);
     half3 lit = sun.color * (sun.shadowAttenuation * FlagFacing(normal, sun.direction));
     lit += FlagAdditionalLights(input, normal);
-    return half4(albedo * (lit + FlagAmbient(input, normal)), 1.0);
+    outColor = half4(albedo * (lit + FlagAmbient(input, normal)), 1.0);
+    WRITE_RENDERING_LAYERS;
 }
 
 #endif
