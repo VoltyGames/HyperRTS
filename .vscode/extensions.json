@@ -1,5 +1,9 @@
 {
-    "recommendations": [
-      "visualstudiotoolsforunity.vstuc"
-    ]
+  "recommendations": [
+    "visualstudiotoolsforunity.vstuc",
+    "antaalt.shader-validator",
+    "redhat.vscode-yaml",
+    "redhat.vscode-xml",
+    "vscode-icons-team.vscode-icons"
+  ]
 }

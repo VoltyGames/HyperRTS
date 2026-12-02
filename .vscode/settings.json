@@ -23,10 +23,33 @@
   },
   "files.associations": {
     "*.asset": "yaml",
+    "*.mat": "yaml",
     "*.meta": "yaml",
+    "*.mixer": "yaml",
     "*.prefab": "yaml",
-    "*.unity": "yaml"
+    "*.preset": "yaml",
+    "*.terrainlayer": "yaml",
+    "*.unity": "yaml",
+    "*.vfx": "yaml",
+    "*.inputactions": "json",
+    "*.shadergraph": "json",
+    "*.shadersubgraph": "json",
+    "*.shader": "hlsl",
+    "*.compute": "hlsl",
+    "*.cginc": "hlsl",
+    "*.uxml": "xml",
+    "*.uss": "css",
+    "*.tss": "css"
   },
+  "vsicons.associations.files": [
+    {
+      "icon": "shaderlab",
+      "extensions": ["asset", "mat", "mixer", "prefab", "preset", "terrainlayer", "unity", "vfx"],
+      "format": "svg"
+    }
+  ],
+  "shader-validator.includes": ["${workspaceFolder}"],
+  "shader-validator.validate": false,
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
     "*.sln": "*.csproj",
