@@ -81,8 +81,9 @@ public partial struct PresentationQuality
     [NoAutoStaticsCleanup]
     private static readonly Dictionary<UniversalRenderPipelineAsset, float> AuthoredScales = [];
 
-    // Unset reads 0, which shows caustics, so edit mode and map captures, which run without the game, show them.
+    // Unset reads 0, which shows them, so edit mode and map captures, which run without the game, show them.
     private static readonly int CausticsHiddenId = Shader.PropertyToID("_HyperRTSWaterCausticsHidden");
+    private static readonly int FoamHiddenId = Shader.PropertyToID("_HyperRTSWaterFoamHidden");
 
     private void Check()
     {
@@ -104,7 +105,7 @@ public partial struct PresentationQuality
         quality.Check();
         var pipeline = ActivePipeline();
         TerrainDetail.SetKeywords(quality.Ground);
-        SetCausticsHidden(!quality.WaterCaustics);
+        SetWater(quality);
         if (AuthoredScales.Count == 0)
         {
             Application.quitting += RestoreScales;
@@ -115,11 +116,16 @@ public partial struct PresentationQuality
         Current = quality;
     }
 
-    private static void SetCausticsHidden(bool hidden) => Shader.SetGlobalFloat(CausticsHiddenId, hidden ? 1f : 0f);
+    // Water drops its bank foam and pier wakes at the lowest ground detail.
+    private static void SetWater(in PresentationQuality quality)
+    {
+        Shader.SetGlobalFloat(CausticsHiddenId, quality.WaterCaustics ? 0f : 1f);
+        Shader.SetGlobalFloat(FoamHiddenId, quality.Ground == TerrainQuality.Low ? 1f : 0f);
+    }
 
     // Global shader values outlive Play mode in the editor.
     [OnEnteringPlayMode]
-    private static void ResetCaustics() => SetCausticsHidden(!Default.WaterCaustics);
+    private static void ResetWater() => SetWater(Default);
 
     private static void RestoreScales()
     {

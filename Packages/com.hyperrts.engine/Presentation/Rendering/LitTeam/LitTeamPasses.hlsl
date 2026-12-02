@@ -3,6 +3,7 @@
 #define HYPERRTS_LIT_TEAM_PASSES_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamDeform.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 
 // The forward pass reads UV1 as the lightmap UV, which animated meshes never use; other passes take it apart.
 #if defined(UNIVERSAL_FORWARD_LIT_PASS_INCLUDED)
@@ -47,19 +48,11 @@ half LitTeamDepthOnlyFragment(Varyings input) : SV_TARGET
     return DepthOnlyFragment(input);
 }
 #elif defined(UNIVERSAL_FORWARD_LIT_DEPTH_NORMALS_PASS_INCLUDED)
-void LitTeamDepthNormalsFragment(Varyings input, out half4 outNormalWS : SV_Target0
-#ifdef _WRITE_RENDERING_LAYERS
-    , out uint outRenderingLayers : SV_Target1
-#endif
-)
+void LitTeamDepthNormalsFragment(Varyings input, out half4 outNormalWS : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
     ClipReveal(input.positionCS);
-    DepthNormalsFragment(input, outNormalWS
-#ifdef _WRITE_RENDERING_LAYERS
-        , outRenderingLayers
-#endif
-    );
+    DepthNormalsFragment(input, outNormalWS PASS_RENDERING_LAYERS);
 }
 #elif defined(UNIVERSAL_OBJECT_MOTION_VECTORS_INCLUDED)
 // URP's vertex takes last frame's position from the posed mesh, which reports the object's motion but not its

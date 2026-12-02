@@ -6,8 +6,8 @@ using UnityEngine.Rendering;
 namespace HyperRTS.Presentation.Quality;
 
 /// <summary>
-/// The terrain shader's detail level, as global keywords, and the water's as one global float. No keyword and an unset
-/// float mean Ultra, so edit mode and map view captures, which run without the game, render the full ground.
+/// The terrain shader's detail level, as global keywords. No keyword means Ultra, so edit mode and map view captures,
+/// which run without the game, render the full ground.
 /// </summary>
 public static partial class TerrainDetail
 {
@@ -24,9 +24,6 @@ public static partial class TerrainDetail
     private static readonly GlobalKeyword NoFar = GlobalKeyword.Create(NoFarKeyword);
     private static readonly GlobalKeyword NoParallax = GlobalKeyword.Create(NoParallaxKeyword);
 
-    // Water drops its bank foam and pier wakes at Low, the same level the terrain goes simple.
-    private static readonly int GroundSimpleId = Shader.PropertyToID("_HyperRTSGroundSimple");
-
     /// <summary>Sets the one keyword <paramref name="level"/> needs and clears the others.</summary>
     internal static void SetKeywords(TerrainQuality level)
     {
@@ -34,7 +31,6 @@ public static partial class TerrainDetail
         Shader.SetKeyword(Simple, keyword == SimpleKeyword);
         Shader.SetKeyword(NoFar, keyword == NoFarKeyword);
         Shader.SetKeyword(NoParallax, keyword == NoParallaxKeyword);
-        Shader.SetGlobalFloat(GroundSimpleId, keyword == SimpleKeyword ? 1f : 0f);
     }
 
     /// <summary>The one keyword a level sets, or null for Ultra, which is the shader's full path.</summary>

@@ -174,7 +174,7 @@ Shader "HyperRTS/Water"
             half FoamAmount(Varyings input, float depth, float drift, half pierFoam, half wakeFoam)
             {
                 half amount = max(FordFoam(input.uv, drift, input.color.g), wakeFoam);
-                [branch] if (_HyperRTSGroundSimple < 0.5)
+                [branch] if (_HyperRTSWaterFoamHidden < 0.5)
                 {
                     amount = max(amount, max(BankFoam(depth) * (1.0 - input.color.a), pierFoam));
                 }
@@ -193,7 +193,7 @@ Shader "HyperRTS/Water"
                 float drift = _Time.y * _FlowSpeed * (1.0 - input.color.b);
                 half3 bitangent = input.tangentWS.w * cross(input.normalWS, input.tangentWS.xyz);
                 half2 pier = half2(0.0, 0.0);
-                [branch] if (_HyperRTSWaterPierCount > 0.5 && _HyperRTSGroundSimple < 0.5)
+                [branch] if (_HyperRTSWaterPierCount > 0.5 && _HyperRTSWaterFoamHidden < 0.5)
                 {
                     pier = PierWake(input.positionWS, normalize(bitangent.xz + 1e-5), normalize(input.tangentWS.xz + 1e-5));
                 }
