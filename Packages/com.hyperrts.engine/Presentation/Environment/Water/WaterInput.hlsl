@@ -59,4 +59,8 @@ CBUFFER_END
 float4 _HyperRTSWaterPiers[MAX_WATER_PIERS];
 float _HyperRTSWaterPierCount;
 
+// Set by PresentationQuality and TerrainDetail; 0 when unset, which is full detail.
+float _HyperRTSWaterCausticsHidden;
+float _HyperRTSGroundSimple;
+
 #endif

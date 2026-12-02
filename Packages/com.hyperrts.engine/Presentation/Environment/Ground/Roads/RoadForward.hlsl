@@ -34,9 +34,6 @@ struct Varyings
     half3 normalWS : TEXCOORD2;
     half4 tangentWS : TEXCOORD3;
     half opacity : TEXCOORD4;
-    #if defined(_ADDITIONAL_LIGHTS_VERTEX)
-        half3 vertexLighting : TEXCOORD5;
-    #endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -56,9 +53,6 @@ Varyings Vert(Attributes input)
     output.normalWS = normals.normalWS;
     output.tangentWS = half4(normals.tangentWS, input.tangentOS.w * GetOddNegativeScale());
     output.opacity = input.color.a;
-    #if defined(_ADDITIONAL_LIGHTS_VERTEX)
-        output.vertexLighting = VertexLighting(position.positionWS, normals.normalWS);
-    #endif
     return output;
 }
 
@@ -162,9 +156,6 @@ InputData Inputs(Varyings input, half3x3 tangentToWorld, half3 normalTS)
     data.shadowCoord = TransformWorldToShadowCoord(input.positionWS, isSurfaceTypeTransparent, data.geometricNormalWS);
     data.bakedGI = SurfaceCacheAmbient(input.positionWS, data.normalWS, data.viewDirectionWS, input.positionCS.xy);
     data.shadowMask = half4(1.0, 1.0, 1.0, 1.0);
-    #if defined(_ADDITIONAL_LIGHTS_VERTEX)
-        data.vertexLighting = input.vertexLighting;
-    #endif
     return data;
 }
 

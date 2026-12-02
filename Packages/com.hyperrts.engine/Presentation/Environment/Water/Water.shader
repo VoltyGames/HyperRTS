@@ -77,8 +77,6 @@ Shader "HyperRTS/Water"
             #pragma vertex Vert
             #pragma fragment Frag
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/MainLightKeywords.hlsl"
-            #pragma multi_compile_fragment _ _TERRAIN_SIMPLE
-            #pragma multi_compile_fragment _ _WATER_NO_CAUSTICS
             #pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -176,9 +174,10 @@ Shader "HyperRTS/Water"
             half FoamAmount(Varyings input, float depth, float drift, half pierFoam, half wakeFoam)
             {
                 half amount = max(FordFoam(input.uv, drift, input.color.g), wakeFoam);
-                #if !defined(_TERRAIN_SIMPLE)
+                [branch] if (_HyperRTSGroundSimple < 0.5)
+                {
                     amount = max(amount, max(BankFoam(depth) * (1.0 - input.color.a), pierFoam));
-                #endif
+                }
                 return amount * saturate(depth / (_ShoreFadeDepth * 0.5));
             }
 
@@ -194,12 +193,10 @@ Shader "HyperRTS/Water"
                 float drift = _Time.y * _FlowSpeed * (1.0 - input.color.b);
                 half3 bitangent = input.tangentWS.w * cross(input.normalWS, input.tangentWS.xyz);
                 half2 pier = half2(0.0, 0.0);
-                #if !defined(_TERRAIN_SIMPLE)
-                    [branch] if (_HyperRTSWaterPierCount > 0.5)
-                    {
-                        pier = PierWake(input.positionWS, normalize(bitangent.xz + 1e-5), normalize(input.tangentWS.xz + 1e-5));
-                    }
-                #endif
+                [branch] if (_HyperRTSWaterPierCount > 0.5 && _HyperRTSGroundSimple < 0.5)
+                {
+                    pier = PierWake(input.positionWS, normalize(bitangent.xz + 1e-5), normalize(input.tangentWS.xz + 1e-5));
+                }
 
                 half3 ripple;
                 half3 normalWS = SurfaceNormal(input, bitangent, drift, pier.y, cameraDistance, ripple);

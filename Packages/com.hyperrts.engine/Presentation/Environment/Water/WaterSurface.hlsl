@@ -62,15 +62,13 @@ half Caustics(float2 bedXZ, half depth)
 {
     half shallow = 1.0 - saturate(depth / WATER_CAUSTIC_DEPTH);
     half lines = 0.0;
-#ifndef _WATER_NO_CAUSTICS
-    [branch] if (shallow > 0.0 && _Caustics > 0.0)
+    [branch] if (shallow > 0.0 && _Caustics > 0.0 && _HyperRTSWaterCausticsHidden < 0.5)
     {
         float drift = _Time.y * 0.15;
         half2 a = UnpackNormal(SAMPLE_TEXTURE2D_LOD(_NormalMap, sampler_NormalMap, bedXZ / 1.3 + drift, 0)).xy;
         half2 b = UnpackNormal(SAMPLE_TEXTURE2D_LOD(_NormalMap, sampler_NormalMap, bedXZ / 1.9 - drift * 0.7, 0)).xy;
         lines = pow(saturate(1.0 - (abs(a.x + b.x) + abs(a.y + b.y)) * 1.6), 6.0);
     }
-#endif
 
     return lines * shallow * shallow * _Caustics;
 }

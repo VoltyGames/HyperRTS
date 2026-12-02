@@ -32,7 +32,7 @@ struct TerrainBlend
 half4 LayerAlbedo(inout TerrainHex hex, float2 st, float2 dx, float2 dy, half far)
 {
     half4 albedo = SampleHexAlbedo(hex);
-    #ifdef TERRAIN_FAR_SAMPLE
+    #ifdef TERRAIN_HIGH_DETAIL
         [branch] if (far > 0.0)
         {
             albedo.rgb = lerp(albedo.rgb, SampleFarAlbedo(st, dx, dy, hex.slice), far);

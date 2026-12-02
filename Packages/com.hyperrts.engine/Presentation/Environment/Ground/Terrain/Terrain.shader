@@ -1,5 +1,4 @@
 // Map ground: up to 16 terrain layers blended in one pass, lit by URP PBR. Use it as Terrain.materialTemplate.
-// TerrainDetail picks a cheaper variant (compile-time switch): _TERRAIN_SIMPLE, _TERRAIN_NO_FAR, _TERRAIN_NO_PARALLAX.
 Shader "HyperRTS/Terrain"
 {
     Properties

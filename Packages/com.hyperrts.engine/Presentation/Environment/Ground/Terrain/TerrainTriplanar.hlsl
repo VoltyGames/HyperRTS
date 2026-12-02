@@ -26,7 +26,7 @@ TerrainSides GetSides(TerrainPixel pixel, TerrainLayerParams params, float slice
         sides.dx[i] = SideProjection(pixel.dPdx, i, sides.axisSign) * params.tiling;
         sides.dy[i] = SideProjection(pixel.dPdy, i, sides.axisSign) * params.tiling;
     }
-    #ifdef TERRAIN_TRIPLANAR
+    #ifdef TERRAIN_HIGH_DETAIL
         sides.weights = pixel.side * params.triplanar * pixel.sideWeights;
     #else
         sides.weights = 0.0;

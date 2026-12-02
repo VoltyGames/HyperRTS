@@ -30,7 +30,6 @@ struct TerrainForwardVaryings
     float3 positionWS : TEXCOORD1;
     half3 normalWS : TEXCOORD2;
     half3 vertexSH : TEXCOORD3;
-    half3 vertexLight : TEXCOORD4;
     #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
         float4 shadowCoord : TEXCOORD5;
     #endif
@@ -47,10 +46,6 @@ TerrainForwardVaryings TerrainForwardVertex(TerrainAttributes input)
     output.uv = input.uv;
     output.normalWS = TransformObjectToWorldNormal(input.normalOS);
     output.vertexSH = SampleSHVertex(output.normalWS);
-
-    #ifdef _ADDITIONAL_LIGHTS_VERTEX
-        output.vertexLight = VertexLighting(position.positionWS, output.normalWS);
-    #endif
 
     #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
         output.shadowCoord = GetShadowCoord(position);
@@ -97,8 +92,6 @@ InputData TerrainInputData(TerrainForwardVaryings input, TerrainPixel pixel, hal
             inputData.geometricNormalWS);
     #endif
 
-    inputData.vertexLighting = input.vertexLight;
-
     GIParams giParams = (GIParams)0;
     giParams.vertexSH = input.vertexSH;
     giParams.positionWS = inputData.positionWS;
@@ -118,7 +111,7 @@ void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : S
     ClipHoles(input.uv);
     TerrainPixel pixel = GetTerrainPixel(input.uv, input.positionWS, TerrainNormalWS(input.uv, input.normalWS));
     TerrainSurface surface = BlendLayers(input.uv, pixel);
-    #ifdef TERRAIN_MICRO
+    #ifdef TERRAIN_HIGH_DETAIL
         ApplyMicro(surface, pixel);
     #endif
     half dampness = ApplyGroundTint(surface, input.uv, input.positionWS.xz);

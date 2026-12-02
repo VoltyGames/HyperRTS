@@ -5,12 +5,10 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-// TerrainDetail's keywords (compile-time switches): Low is _TERRAIN_SIMPLE, Medium _TERRAIN_NO_FAR,
-// High _TERRAIN_NO_PARALLAX, Ultra none.
+// TerrainDetail's keywords pick the tier: TERRAIN_HIGH_DETAIL (far sample, micro detail, triplanar slopes) is High and
+// Ultra, TERRAIN_PARALLAX Ultra only.
 #if !defined(_TERRAIN_SIMPLE) && !defined(_TERRAIN_NO_FAR)
-    #define TERRAIN_FAR_SAMPLE
-    #define TERRAIN_MICRO
-    #define TERRAIN_TRIPLANAR
+    #define TERRAIN_HIGH_DETAIL
     #ifndef _TERRAIN_NO_PARALLAX
         #define TERRAIN_PARALLAX
     #endif

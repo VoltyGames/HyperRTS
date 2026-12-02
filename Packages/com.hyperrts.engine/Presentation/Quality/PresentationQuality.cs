@@ -81,8 +81,8 @@ public partial struct PresentationQuality
     [NoAutoStaticsCleanup]
     private static readonly Dictionary<UniversalRenderPipelineAsset, float> AuthoredScales = [];
 
-    // No keyword means caustics on, so edit mode and map captures, which run without the game, show them.
-    private static readonly GlobalKeyword NoCaustics = GlobalKeyword.Create("_WATER_NO_CAUSTICS");
+    // Unset reads 0, which shows caustics, so edit mode and map captures, which run without the game, show them.
+    private static readonly int CausticsHiddenId = Shader.PropertyToID("_HyperRTSWaterCausticsHidden");
 
     private void Check()
     {
@@ -104,7 +104,7 @@ public partial struct PresentationQuality
         quality.Check();
         var pipeline = ActivePipeline();
         TerrainDetail.SetKeywords(quality.Ground);
-        Shader.SetKeyword(NoCaustics, !quality.WaterCaustics);
+        SetCausticsHidden(!quality.WaterCaustics);
         if (AuthoredScales.Count == 0)
         {
             Application.quitting += RestoreScales;
@@ -115,9 +115,11 @@ public partial struct PresentationQuality
         Current = quality;
     }
 
-    // Global keywords outlive Play mode in the editor.
+    private static void SetCausticsHidden(bool hidden) => Shader.SetGlobalFloat(CausticsHiddenId, hidden ? 1f : 0f);
+
+    // Global shader values outlive Play mode in the editor.
     [OnEnteringPlayMode]
-    private static void ResetCaustics() => Shader.SetKeyword(NoCaustics, !Default.WaterCaustics);
+    private static void ResetCaustics() => SetCausticsHidden(!Default.WaterCaustics);
 
     private static void RestoreScales()
     {

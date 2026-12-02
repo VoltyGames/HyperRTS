@@ -1289,21 +1289,6 @@
             "id": 2,
             "displayName": "Soft",
             "referenceName": "SOFT"
-        },
-        {
-            "id": 3,
-            "displayName": "Low",
-            "referenceName": "SOFT_LOW"
-        },
-        {
-            "id": 4,
-            "displayName": "Medium",
-            "referenceName": "SOFT_MEDIUM"
-        },
-        {
-            "id": 5,
-            "displayName": "High",
-            "referenceName": "SOFT_HIGH"
         }
     ],
     "m_Value": 0,
