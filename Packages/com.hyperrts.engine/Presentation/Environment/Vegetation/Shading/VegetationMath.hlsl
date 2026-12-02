@@ -23,6 +23,16 @@ float3 LeanOffset(float3 offset, float2 lean)
     return float3(offset.x + lean.x * offset.y, offset.y * upright, offset.z + lean.y * offset.y);
 }
 
+/** Turns a point about a line through pivot along a unit axis by angle radians. */
+float3 RotateAboutUnitAxis(float3 pivot, float3 position, float3 axis, float angle)
+{
+    float3 foot = pivot + axis * dot(axis, position - pivot);
+    float3 across = position - foot;
+    float s, c;
+    sincos(angle, s, c);
+    return foot + across * c + cross(axis, across) * s;
+}
+
 /** Noise cells per metre of the coarse (10 m) and fine (about 4.4 m) octaves of the dry patches. */
 static const float PatchCoarseCellsPerMetre = 1.0 / 10.0;
 static const float PatchFineCellsPerMetre = 9.0 / 40.0;

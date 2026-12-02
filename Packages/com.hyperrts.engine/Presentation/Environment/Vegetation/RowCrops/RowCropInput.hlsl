@@ -64,16 +64,11 @@ float RowCropLean(RowCropInstance plant, WindFrame frame)
     return PlantWindLean(plant.position, _WindStrength, _WindSpeed, 1.0, frame);
 }
 
-/** World position of a placed vertex after wind and sinking into craters. */
-float3 SwayRowCrop(float3 placed, RowCropInstance plant, float lean, WindFrame frame)
-{
-    return SinkIntoCrater(PlantWindPosition(placed, plant.position, lean, _Flutter, 1.0, frame), plant.position);
-}
-
-/** Final world position of a vertex. */
+/** Final world position of a vertex: placed, then swayed by wind and sunk into craters. */
 float3 RowCropPosition(Attributes input, RowCropInstance plant, float lean, WindFrame frame)
 {
-    return SwayRowCrop(PlaceRowCrop(input, plant), plant, lean, frame);
+    float3 swayed = PlantWindPosition(PlaceRowCrop(input, plant), plant.position, lean, _Flutter, 1.0, frame);
+    return SinkIntoCrater(swayed, plant.position);
 }
 
 /** Light left under the field's heads, falling off fast below them so rows show dark gaps between lit tops. */

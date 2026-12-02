@@ -30,20 +30,25 @@ half RainStreak(float across, float depth, float height)
     float wander = (ValueNoise(float2(across * 0.7, height * 1.5 + depth)) - 0.5) * 0.12;
     float lane = (across + wander + depth * 1.37) * STREAK_LANES_PER_METRE;
     float laneIndex = floor(lane);
-    float cut = (height + depth * 0.71) / STREAK_CUT_METRES + Random(float3(laneIndex, 0.0, 1.0));
+    float cut = (height + depth * 0.71) / STREAK_CUT_METRES + Unit(Pcg((uint)(int)laneIndex));
     float cutIndex = floor(cut);
-    float3 seed = float3(laneIndex, cutIndex, 0.0);
-    if (Random(seed) > STREAK_SHARE)
+    uint cutHash = Pcg3(asuint(int3((int)laneIndex, (int)cutIndex, 0)));
+    if (Unit(cutHash) > STREAK_SHARE)
     {
         return 0.0;
     }
 
     // Centred somewhere in the lane, a fifth to a half of it wide, with soft edges.
-    float centre = 0.25 + Random(seed + 11.0) * 0.5;
-    float halfWidth = 0.1 + Random(seed + 23.0) * 0.15;
+    float centre = 0.25 + Channel(cutHash, 1u) * 0.5;
+    float halfWidth = 0.1 + Channel(cutHash, 2u) * 0.15;
     half profile = 1.0 - smoothstep(halfWidth * 0.4, halfWidth, abs(frac(lane) - centre));
+    if (profile <= 0.0)
+    {
+        return 0.0;
+    }
+
     // Starts a random way down its cut and runs on to the cut's foot, fading as it goes.
-    float start = 0.5 + Random(seed + 37.0) * 0.5;
+    float start = 0.5 + Channel(cutHash, 3u) * 0.5;
     half run = saturate(frac(cut) / start);
     half grain = 0.6 + 0.4 * ValueNoise(float2(lane * 4.0, height * 3.0));
     return profile * run * run * step(frac(cut), start) * grain;
@@ -67,9 +72,13 @@ void ApplyWallWeathering(float3 positionOS, float3 normalOS, half amount, inout 
     surface.albedo = lerp(surface.albedo, soiled, dirt);
     surface.smoothness *= 1.0 - dirt * 0.6;
 
-    half streak = RainStreak(across, depth, height) * amount * _WeatheringStreaks;
-    half3 stained = lerp(surface.albedo * 0.55, _WeatheringDirtColor.rgb * 0.7, 0.3);
-    surface.albedo = lerp(surface.albedo, stained, saturate(streak * 1.6));
+    [branch]
+    if (_WeatheringStreaks > 0.0)
+    {
+        half streak = RainStreak(across, depth, height) * amount * _WeatheringStreaks;
+        half3 stained = lerp(surface.albedo * 0.55, _WeatheringDirtColor.rgb * 0.7, 0.3);
+        surface.albedo = lerp(surface.albedo, stained, saturate(streak * 1.6));
+    }
 }
 
 /** Mottled roof grime with pooled dirt. */

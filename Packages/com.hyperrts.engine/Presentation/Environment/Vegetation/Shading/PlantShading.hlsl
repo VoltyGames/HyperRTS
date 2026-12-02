@@ -80,8 +80,8 @@ half3 PlantVertexLights(float3 positionWS, float4 positionCS, half3 normalWS)
 {
     half3 lighting = half3(0.0, 0.0, 0.0);
     #if defined(_ADDITIONAL_LIGHTS)
-        float4 ndc = positionCS * 0.5;
-        float2 screenUV = (float2(ndc.x, ndc.y * _ProjectionParams.x) + ndc.w) / positionCS.w;
+        float4 screen = ComputeScreenPos(positionCS);
+        float2 screenUV = screen.xy / screen.w;
         InputData inputData = LightLoopInput(positionWS, screenUV);
         half3 view = GetWorldSpaceNormalizeViewDir(positionWS);
         half3 normal = normalize(normalWS);
