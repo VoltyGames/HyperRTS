@@ -46,6 +46,7 @@ internal sealed class MapLookRun
     private int _readyFrame = -1;
     private int _startFrame = -1;
     private double _began = -1;
+    private SubScene[] _subScenes;
     private Camera _camera;
     private CameraController _controller;
     private WeatherSet _weatherSet;
@@ -159,9 +160,13 @@ internal sealed class MapLookRun
         if (_began < 0)
         {
             _began = EditorApplication.timeSinceStartup;
+            _subScenes = Object.FindObjectsByType<SubScene>();
         }
 
-        var waiting = UnloadedSubScenes();
+        // The presented world itself is the first thing to wait for.
+        var waiting = PlayWorld.TryGetPresented(out var entityManager)
+            ? MapSubScenes.Unloaded(entityManager.WorldUnmanaged, _subScenes)
+            : ["the match world"];
         if (waiting.Count == 0)
         {
             _startFrame = Time.frameCount;
@@ -173,27 +178,6 @@ internal sealed class MapLookRun
         }
 
         return false;
-    }
-
-    // The SubScenes the presented world has yet to stream in, or the world itself while there is none.
-    private static List<string> UnloadedSubScenes()
-    {
-        if (!PlayWorld.TryGetPresented(out var entityManager))
-        {
-            return ["the match world"];
-        }
-
-        var world = entityManager.WorldUnmanaged;
-        return Object.FindObjectsByType<SubScene>()
-            .Where(subScene => !Loaded(world, subScene))
-            .Select(subScene => $"SubScene '{subScene.name}'")
-            .ToList();
-    }
-
-    private static bool Loaded(WorldUnmanaged world, SubScene subScene)
-    {
-        var scene = SceneSystem.GetSceneEntity(world, subScene.SceneGUID);
-        return scene != Entity.Null && SceneSystem.IsSceneLoaded(world, scene);
     }
 
     private List<string> PlanShots(WeatherSet weatherSet, CameraController controller)

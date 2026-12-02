@@ -1,4 +1,5 @@
 using HyperRTS.Presentation.Environment.Weather;
+using HyperRTS.Presentation.Rendering.Parts;
 using HyperRTS.Simulation.Abilities;
 using HyperRTS.Simulation.Air;
 using HyperRTS.Simulation.Buildings;
@@ -26,12 +27,19 @@ namespace HyperRTS.Presentation.Animation.Machines
     [UpdateInGroup(typeof(PoseSystemGroup))]
     public partial struct MachineSystem : ISystem
     {
+        private RenderSwitch _switch;
+
         [BurstCompile]
-        public void OnCreate(ref SystemState state) => state.RequireForUpdate<MachineClock>();
+        public void OnCreate(ref SystemState state)
+        {
+            _switch = new RenderSwitch(ref state);
+            state.RequireForUpdate<MachineClock>();
+        }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            _switch.Update(ref state);
             // No Wind in the scene means still air.
             SystemAPI.TryGetSingleton(out WindState wind);
             state.Dependency = new ClockJob
@@ -57,7 +65,8 @@ namespace HyperRTS.Presentation.Animation.Machines
             state.Dependency = new StretchJob
             {
                 Clocks = SystemAPI.GetComponentLookup<MachineClock>(true),
-            }.ScheduleParallel(state.Dependency);
+                Switch = _switch,
+            }.Schedule(state.Dependency);
         }
 
         [BurstCompile]
@@ -239,17 +248,28 @@ namespace HyperRTS.Presentation.Animation.Machines
             }
         }
 
-        /// <summary>Only stretch parts carry a <see cref="PostTransformMatrix"/>, which the baker adds for them.</summary>
+        /// <summary>
+        /// Only stretch parts carry a <see cref="PostTransformMatrix"/> and a <see cref="HiddenBy"/>, which the baker adds
+        /// for them. Runs on one thread, since a flat part hides its child meshes too.
+        /// </summary>
         [BurstCompile]
         private partial struct StretchJob : IJobEntity
         {
             [ReadOnly] public ComponentLookup<MachineClock> Clocks;
+            public RenderSwitch Switch;
 
-            private void Execute(ref PostTransformMatrix stretch, in MachinePart part)
+            private void Execute(Entity entity, ref PostTransformMatrix stretch, in MachinePart part)
             {
-                if (part.Motion == MachineMotion.Stretch && Clocks.TryGetComponent(part.Machine, out var clock))
+                if (part.Motion != MachineMotion.Stretch || !Clocks.TryGetComponent(part.Machine, out var clock))
                 {
-                    stretch.Value = part.Stretched(clock.Ramp);
+                    return;
+                }
+
+                stretch.Value = part.Stretched(clock.Ramp);
+                var flat = part.IsFlat(clock.Ramp);
+                if (Switch.IsHidden(entity, HideReason.Flattened) != flat)
+                {
+                    Switch.SetGroup(entity, HideReason.Flattened, flat);
                 }
             }
         }

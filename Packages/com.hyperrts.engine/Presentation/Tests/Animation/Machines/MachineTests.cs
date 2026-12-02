@@ -187,11 +187,10 @@ public class MachineTests
         var machine = Machine(MachineRun.Loaded, truck);
         var crate = Part(machine, new MachinePart { Motion = MachineMotion.Extend, Axis = math.up(), Amplitude = 2f, From = 0f, To = 1f });
         var load = FlatLoad(machine);
-        var flattened = _world.CreateSystem<FlattenedPartSystem>();
 
         Run(Step);
         Assert.AreEqual(1f, _em.GetComponentData<LocalTransform>(crate).Position.y, 1e-4f, "half loaded, half raised");
-        Assert.IsTrue(Drawn(flattened, load), "half loaded, the load stands half height");
+        Assert.IsTrue(Drawn(load), "half loaded, the load stands half height");
 
         _em.SetComponentData(truck, new Harvester { Capacity = 10, CargoAmount = 10, UnloadSeconds = 4f });
         Run(Step);
@@ -204,7 +203,7 @@ public class MachineTests
         _em.SetComponentData(truck, new Harvester { Capacity = 10, UnloadSeconds = 4f });
         _em.SetComponentData(truck, new HarvestState());
         Run(Step);
-        Assert.IsFalse(Drawn(flattened, load), "empty, the load is flat and would draw as a card");
+        Assert.IsFalse(Drawn(load),"empty, the load is flat and would draw as a card");
     }
 
     [Test]
@@ -273,11 +272,7 @@ public class MachineTests
         return load;
     }
 
-    private bool Drawn(SystemHandle flattened, Entity part)
-    {
-        flattened.Update(_world.Unmanaged);
-        return _em.IsComponentEnabled<MaterialMeshInfo>(part);
-    }
+    private bool Drawn(Entity part) => _em.IsComponentEnabled<MaterialMeshInfo>(part);
 
     private void SetOffline(Entity building, OfflineReason reasons)
     {

@@ -1,4 +1,5 @@
 using HyperRTS.Presentation.Animation.Machines;
+using HyperRTS.Presentation.Rendering.Parts;
 using HyperRTS.Simulation.Air;
 using HyperRTS.Simulation.Production;
 using NUnit.Framework;
@@ -92,6 +93,7 @@ public class MachineReleaseTests
         part.OpenScale = new float3(1f, 0.05f, 1f);
         part.RestScale = rest;
         _em.SetComponentData(door, part);
+        _em.AddComponent<HiddenBy>(door);
         _em.AddComponentData(door, new PostTransformMatrix { Value = float4x4.Scale(rest) });
         Run(Step);
 

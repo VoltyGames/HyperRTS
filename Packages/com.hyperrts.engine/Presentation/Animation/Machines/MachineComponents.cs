@@ -181,8 +181,15 @@ public struct MachinePart : IComponentData
     public readonly float Unfolded(float ramp) => math.smoothstep(From, To, ramp);
 
     /// <summary>Stretch: the non-uniform scale at machine speed <paramref name="ramp"/>, about the part's own pivot.</summary>
-    public readonly float4x4 Stretched(float ramp) =>
-        float4x4.Scale(RestScale * math.lerp(new float3(1f), OpenScale, Unfolded(ramp)));
+    public readonly float4x4 Stretched(float ramp) => float4x4.Scale(StretchScale(ramp));
+
+    /// <summary>
+    /// Stretch: whether it is flat on some axis at <paramref name="ramp"/> (a metre-sized mesh under a centimetre
+    /// thick), when its squashed faces would still draw as a card.
+    /// </summary>
+    public readonly bool IsFlat(float ramp) => math.cmin(math.abs(StretchScale(ramp))) < 0.01f;
+
+    private readonly float3 StretchScale(float ramp) => RestScale * math.lerp(new float3(1f), OpenScale, Unfolded(ramp));
 
     // Turns the rest pose about the axis by the angle from have to want, both flattened onto the axis' plane.
     private readonly quaternion Turned(float3 have, float3 want, float extra)

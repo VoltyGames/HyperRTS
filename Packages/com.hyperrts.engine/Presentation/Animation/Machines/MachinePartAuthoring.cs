@@ -87,7 +87,7 @@ public class MachinePartAuthoring : AuthoringBehaviour
                 RestPosition = place.localPosition,
                 RestScale = place.localScale,
             });
-            // FlattenedPartSystem keeps the reason it gave the part's meshes here, as a root does for its group.
+            // MachineSystem keeps the reason it gave the part's meshes here, as a root does for its group.
             if (authoring.motion == MachineMotion.Stretch)
             {
                 writer.Add(new HiddenBy());

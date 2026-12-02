@@ -103,13 +103,9 @@ public class ShaderPassTests
 
         var stale = WithoutMeta.Where(name => shaders.All(shader => shader.name != name));
         Assert.That(stale, Is.Empty, "Exempt shaders that no longer exist.");
-    }
 
-    [Test]
-    public void EveryShadowExemptionNamesAnExistingShader()
-    {
-        var stale = WithoutShadows.Where(name => Shader.Find(name) == null);
-        Assert.That(stale, Is.Empty, "Exempt shaders that no longer exist.");
+        var staleShadows = WithoutShadows.Where(name => shaders.All(shader => shader.name != name));
+        Assert.That(staleShadows, Is.Empty, "Shadow-exempt shaders that no longer exist.");
     }
 
     [Test]

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Unity.Entities;
 using Unity.Rendering;
 using Unity.Scenes;
@@ -25,10 +24,12 @@ public static class MapSubScenes
         var world = World.DefaultGameObjectInjectionWorld
             ?? throw new InvalidOperationException("HyperRTS: no editor world to stream the map's SubScene into.");
         var flags = SceneLoadFlags.BlockOnImport | SceneLoadFlags.BlockOnStreamIn;
-        var scenes = Object.FindObjectsByType<SubScene>().ToDictionary(
-            subScene => subScene.name,
-            subScene => SceneSystem.LoadSceneAsync(world.Unmanaged, subScene.SceneGUID,
-                new SceneSystem.LoadParameters { Flags = flags }));
+        var subScenes = Object.FindObjectsByType<SubScene>();
+        foreach (var subScene in subScenes)
+        {
+            SceneSystem.LoadSceneAsync(world.Unmanaged, subScene.SceneGUID, new SceneSystem.LoadParameters { Flags = flags });
+        }
+
         using var unregistered = world.EntityManager.CreateEntityQuery(new EntityQueryDesc
         {
             All = [ComponentType.ReadOnly<MaterialMeshInfo>()],
@@ -42,19 +43,35 @@ public static class MapSubScenes
             var count = drawn.CalculateEntityCount();
             steady = count == lastCount ? steady + 1 : 0;
             lastCount = count;
-            if (Unloaded(world, scenes).Count == 0 && unregistered.IsEmpty && steady >= SettledUpdates)
+            if (Unloaded(world.Unmanaged, subScenes).Count == 0 && unregistered.IsEmpty && steady >= SettledUpdates)
             {
                 return;
             }
         }
 
         throw new InvalidOperationException(
-            $"HyperRTS: after {MaxUpdates} editor world updates, {Stuck(world, scenes, unregistered)}.");
+            $"HyperRTS: after {MaxUpdates} editor world updates, {Stuck(world, subScenes, unregistered)}.");
     }
 
-    private static string Stuck(World world, Dictionary<string, Entity> scenes, EntityQuery unregistered)
+    /// <summary>The names of <paramref name="subScenes"/> that <paramref name="world"/> hasn't finished streaming in.</summary>
+    public static List<string> Unloaded(WorldUnmanaged world, SubScene[] subScenes)
     {
-        var waiting = Unloaded(world, scenes);
+        var names = new List<string>();
+        foreach (var subScene in subScenes)
+        {
+            var scene = SceneSystem.GetSceneEntity(world, subScene.SceneGUID);
+            if (scene == Entity.Null || !SceneSystem.IsSceneLoaded(world, scene))
+            {
+                names.Add(subScene.name);
+            }
+        }
+
+        return names;
+    }
+
+    private static string Stuck(World world, SubScene[] subScenes, EntityQuery unregistered)
+    {
+        var waiting = Unloaded(world.Unmanaged, subScenes);
         if (waiting.Count > 0)
         {
             return $"SubScenes {string.Join(", ", waiting)} didn't load";
@@ -62,7 +79,4 @@ public static class MapSubScenes
 
         return unregistered.IsEmpty ? "the drawn entities kept changing" : "entity rendering didn't register every mesh";
     }
-
-    private static List<string> Unloaded(World world, Dictionary<string, Entity> scenes) =>
-        scenes.Where(scene => !SceneSystem.IsSceneLoaded(world.Unmanaged, scene.Value)).Select(scene => scene.Key).ToList();
 }
