@@ -1,4 +1,4 @@
-// Shadow caster and depth-normals outputs shared by HyperRTS's hand-written shaders.
+// Shadow caster output shared by HyperRTS's hand-written shaders.
 #ifndef HYPERRTS_CASTER_PASSES_INCLUDED
 #define HYPERRTS_CASTER_PASSES_INCLUDED
 
@@ -18,23 +18,8 @@ float4 ShadowCasterPositionCS(float3 positionWS, float3 normalWS)
         float3 toLight = _LightDirection;
     #endif
     float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, toLight));
-    #if UNITY_REVERSED_Z
-        positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
-    #else
-        positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
-    #endif
+    positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
     return positionCS;
-}
-
-// A unit normal as the depth-normals target stores it: octahedral when the renderer packs G-buffer normals.
-half4 DepthNormalOutput(float3 normalWS)
-{
-    #if defined(_GBUFFER_NORMALS_OCT)
-        float2 octahedral = PackNormalOctQuadEncode(normalWS);
-        return half4(PackFloat2To888(saturate(octahedral * 0.5 + 0.5)), 0.0);
-    #else
-        return half4(normalWS, 0.0);
-    #endif
 }
 
 #endif

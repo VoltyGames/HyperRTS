@@ -1,18 +1,10 @@
-// Plant geometry shared by wind, trample and the plant shaders (turning about a pivot, facing, lean), and the dry
+// Plant geometry shared by wind, trample and the plant shaders (facing, lean), and the dry
 // patches plants and the terrain both colour by. Plain HLSL, no textures.
 #ifndef HYPERRTS_VEGETATION_MATH_INCLUDED
 #define HYPERRTS_VEGETATION_MATH_INCLUDED
 
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/GeometricTools.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Hash.hlsl"
-
-// Rodrigues rotation of p about a unit axis through pivot.
-float3 RotateAbout(float3 p, float3 pivot, float3 axis, float angle)
-{
-    float3 v = p - pivot;
-    float s, c;
-    sincos(angle, s, c);
-    return pivot + v * c + cross(axis, v) * s + axis * dot(axis, v) * (1.0 - c);
-}
 
 // Object +Z faces the plant's way, +X to its right, +Y up.
 float3 PlantToWorld(float3 v, float2 facing)

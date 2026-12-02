@@ -15,7 +15,6 @@ Shader "HyperRTS/Overlay"
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
             "Queue" = "Transparent"
-            "IgnoreProjector" = "True"
         }
 
         Pass

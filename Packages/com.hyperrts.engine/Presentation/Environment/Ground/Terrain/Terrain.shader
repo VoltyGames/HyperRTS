@@ -146,7 +146,6 @@ Shader "HyperRTS/Terrain"
             HLSLPROGRAM
             #pragma vertex TerrainDepthVertex
             #pragma fragment TerrainDepthNormalsFragment
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/DepthNormalsKeywords.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainDepthPasses.hlsl"
             ENDHLSL

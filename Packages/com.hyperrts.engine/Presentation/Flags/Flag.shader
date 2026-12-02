@@ -89,7 +89,6 @@ Shader "HyperRTS/Flag"
             #pragma vertex DepthVert
             #pragma fragment DepthNormalsFrag
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/DepthNormalsKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Flags/FlagPasses.hlsl"
             ENDHLSL
         }

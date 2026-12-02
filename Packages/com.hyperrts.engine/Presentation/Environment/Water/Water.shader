@@ -12,7 +12,7 @@ Shader "HyperRTS/Water"
         _Absorption ("Absorption per m (RGB)", Vector) = (0.7, 0.5, 0.6, 0)
         _BedDarkening ("Bed Brightness Under Water", Range(0, 1)) = 0.5
         _Caustics ("Caustics In Shallows", Range(0, 2)) = 0.6
-        [Normal] _NormalMap ("Ripples", 2D) = "bump" {}
+        [Normal] [NoScaleOffset] _NormalMap ("Ripples", 2D) = "bump" {}
         _RippleSize ("Ripple Size (m)", Float) = 5
         _RippleStrength ("Ripple Strength", Range(0, 2)) = 0.55
         _RippleFadeStart ("Ripple Fade Start (m)", Float) = 60
@@ -58,7 +58,6 @@ Shader "HyperRTS/Water"
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
             "Queue" = "Transparent"
-            "IgnoreProjector" = "True"
         }
 
         HLSLINCLUDE
@@ -186,7 +185,7 @@ Shader "HyperRTS/Water"
             half4 Frag(Varyings input) : SV_Target
             {
                 float cameraDistance = length(_WorldSpaceCameraPos - input.positionWS);
-                float2 screenUV = input.positionCS.xy / _ScaledScreenParams.xy;
+                float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 float surface = EyeDepth(input.positionCS.z);
                 float rawDepth = SampleSceneDepth(screenUV);
                 float depth = max(0.0, EyeDepth(rawDepth) - surface);
@@ -216,8 +215,7 @@ Shader "HyperRTS/Water"
                 half3 body = Body(input.positionWS, bottom, bed, depth, sun, light);
 
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
-                half grazing = pow(1.0 - saturate(dot(normalWS, view)), 5.0);
-                half fresnel = _ReflectionFloor + (1.0 - _ReflectionFloor) * grazing;
+                half fresnel = F_Schlick(_ReflectionFloor, saturate(dot(normalWS, view)));
                 half smoothness = DistantSmoothness(cameraDistance);
                 half3 sky = GlossyEnvironmentReflection(reflect(-view, normalWS), 1.0 - smoothness, 1.0, true);
                 half3 color = lerp(body, sky, fresnel);

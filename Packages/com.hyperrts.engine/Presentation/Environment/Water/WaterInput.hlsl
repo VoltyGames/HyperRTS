@@ -16,7 +16,6 @@ CBUFFER_START(UnityPerMaterial)
     half4 _Absorption;
     half _BedDarkening;
     half _Caustics;
-    float4 _NormalMap_ST;
     float _RippleSize;
     half _RippleStrength;
     float _RippleFadeStart;

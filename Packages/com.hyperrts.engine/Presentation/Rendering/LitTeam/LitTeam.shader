@@ -73,17 +73,13 @@ Shader "HyperRTS/LitTeam"
         [Header(Surface)]
         [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
         [MainColor] _BaseColor("Color", Color) = (1,1,1,1)
-
         _Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
-
         _Smoothness("Smoothness", Range(0.0, 1.0)) = 0.5
-
         _Metallic("Metallic", Range(0.0, 1.0)) = 0.0
         _MetallicGlossMap("Metallic (R) Smoothness (A) Map", 2D) = "white" {}
 
         _BumpScale("Normal Scale", Float) = 1.0
         _BumpMap("Normal Map", 2D) = "bump" {}
-
         _OcclusionStrength("Occlusion Strength", Range(0.0, 1.0)) = 1.0
         _OcclusionMap("Occlusion Map", 2D) = "white" {}
 
@@ -98,14 +94,10 @@ Shader "HyperRTS/LitTeam"
 
         [ToggleUI] _Transparent("Transparent (glass: base alpha fades the diffuse, reflections stay whole)", Float) = 0
         [ToggleUI] _ReceiveFog("Receive Fog (transparent: the volumetric fog in front of it shows)", Float) = 1
-        [HideInInspector] _SrcBlend("__src", Float) = 1
         [HideInInspector] _DstBlend("__dst", Float) = 0
         [HideInInspector] _ZWrite("__zw", Float) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull Mode", Float) = 2.0
         [Toggle(_ALPHATEST_ON)] _AlphaClip("Alpha Clipping", Float) = 0.0
-
-        [HideInInspector] _MainTex("BaseMap", 2D) = "white" {}
-        [HideInInspector] _Color("Base Color", Color) = (1, 1, 1, 1)
 
         [HideInInspector][NoScaleOffset]unity_Lightmaps("unity_Lightmaps", 2DArray) = "" {}
         [HideInInspector][NoScaleOffset]unity_LightmapsInd("unity_LightmapsInd", 2DArray) = "" {}
@@ -119,7 +111,6 @@ Shader "HyperRTS/LitTeam"
             "RenderType" = "Opaque"
             "RenderPipeline" = "UniversalPipeline"
             "UniversalMaterialType" = "Lit"
-            "IgnoreProjector" = "True"
         }
         LOD 300
 
@@ -128,7 +119,7 @@ Shader "HyperRTS/LitTeam"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
 
-            Blend[_SrcBlend][_DstBlend]
+            Blend One [_DstBlend]
             ZWrite[_ZWrite]
             Cull[_Cull]
 
@@ -160,7 +151,6 @@ Shader "HyperRTS/LitTeam"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamVertexKeywords.hlsl"
             #pragma shader_feature_local _ALPHATEST_ON
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
             // Directional and punctual light shadows apply normal bias differently.
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/ShadowCasterKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamInput.hlsl"
@@ -184,7 +174,6 @@ Shader "HyperRTS/LitTeam"
             #pragma fragment LitTeamDepthOnlyFragment
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamVertexKeywords.hlsl"
             #pragma shader_feature_local _ALPHATEST_ON
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
@@ -296,7 +285,6 @@ Shader "HyperRTS/LitTeam"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
             #pragma shader_feature_local _ALPHATEST_ON
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamVertexKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/ObjectMotionVectors.hlsl"

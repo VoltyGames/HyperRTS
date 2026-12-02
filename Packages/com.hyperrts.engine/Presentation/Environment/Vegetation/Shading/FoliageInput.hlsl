@@ -30,7 +30,7 @@ CBUFFER_START(UnityPerMaterial)
     half _GroundBlendHeight;
     half _VertexOcclusion;
     half _ScreenOcclusion;
-    float _Trample; // 0 off, 1 grass (flatten), 2 crop (damage)
+    float _Trample; // 0 off, 1 grass (flatten)
     half _TwoSidedLeaves;
     half _ClusterVariation;
     half _BaseOcclusion;
@@ -60,8 +60,7 @@ float3 PlantTrample(float3 world, float3 origin)
     }
 
     TrampleSample trample = SampleTrample(origin.xz);
-    half amount = _Trample > 1.5 ? trample.crop : trample.flatten;
-    return TrampleBend(world, origin, trample.direction, amount);
+    return TrampleBend(world, origin, trample.direction, trample.flatten);
 }
 
 struct Attributes

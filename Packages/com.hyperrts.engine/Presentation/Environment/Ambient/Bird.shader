@@ -16,7 +16,6 @@ Shader "HyperRTS/Bird"
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "TransparentCutout"
             "Queue" = "AlphaTest"
-            "IgnoreProjector" = "True"
         }
 
         Cull Off
@@ -119,41 +118,11 @@ Shader "HyperRTS/Bird"
             HLSLPROGRAM
             #pragma vertex BirdVert
             #pragma fragment Frag
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/DepthNormalsKeywords.hlsl"
-            #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/CasterPasses.hlsl"
 
             half4 Frag(Varyings input) : SV_Target
             {
                 BirdColor(input);
-                return DepthNormalOutput(normalize(input.normalWS));
-            }
-            ENDHLSL
-        }
-
-        // BirdRenderer draws without shadows; the pass keeps the cutout depth prepasses complete.
-        Pass
-        {
-            Name "ShadowCaster"
-            Tags { "LightMode" = "ShadowCaster" }
-            ColorMask 0
-
-            HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/ShadowCasterKeywords.hlsl"
-            #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/CasterPasses.hlsl"
-
-            Varyings Vert(Attributes input)
-            {
-                Varyings output = BirdVert(input);
-                output.positionCS = ShadowCasterPositionCS(output.positionWS, output.normalWS);
-                return output;
-            }
-
-            half4 Frag(Varyings input) : SV_Target
-            {
-                BirdColor(input);
-                return 0;
+                return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL
         }

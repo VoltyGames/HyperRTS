@@ -2,6 +2,7 @@
 #ifndef HYPERRTS_FOG_OF_WAR_INCLUDED
 #define HYPERRTS_FOG_OF_WAR_INCLUDED
 
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl"
 
 TEXTURE2D(_HyperRTSFogOfWar);
@@ -9,10 +10,7 @@ SAMPLER(sampler_HyperRTSFogOfWar);
 float4 _HyperRTSFogOfWarRect;   // x min x, y min z, z size x, w size z
 half4 _HyperRTSFogOfWarColor;   // a 0 when no fog is shown
 float4 _HyperRTSFogOfWarBorder; // x opacity beyond the map, y metres it fades in over, zw one cell in uv
-half4 _HyperRTSFogOfWarLook;    // x how much colour the fog drains
-TEXTURE2D(_HyperRTSSightShape);
-SAMPLER(sampler_HyperRTSSightShape);
-half4 _HyperRTSSightShapeColor; // a 0 when no outline is shown
+float _HyperRTSFogOfWarDesaturation; // how much colour the fog drains
 
 // The grid's opacity through core's cubic B-spline filter, so its cell steps read as smooth curves.
 half FogOfWarOpacity(float2 uv)
@@ -43,19 +41,9 @@ half4 FogOfWarAt(float3 positionWS)
 // What fog found by FogOfWarAt makes of a lit colour: drained of colour, then darkened toward the fog colour.
 half3 ApplyFogOfWar(half3 color, half4 fog)
 {
-    half grey = dot(color, half3(0.2126, 0.7152, 0.0722));
-    half3 muted = lerp(color, grey.xxx, saturate(fog.a * 2.0) * _HyperRTSFogOfWarLook.x);
+    half grey = Luminance(color);
+    half3 muted = lerp(color, grey.xxx, saturate(fog.a * 2.0) * _HyperRTSFogOfWarDesaturation);
     return lerp(muted, fog.rgb, fog.a);
-}
-
-// A thin line round the ground the selected units see, about a quarter of a cell wide. Its width is set on the
-// ground, not on screen, so crops and hedges don't break it into speckle.
-half3 SightShapeOutline(half3 color, float3 positionWS)
-{
-    float2 uv = (positionWS.xz - _HyperRTSFogOfWarRect.xy) / _HyperRTSFogOfWarRect.zw;
-    half mask = SAMPLE_TEXTURE2D_LOD(_HyperRTSSightShape, sampler_HyperRTSSightShape, saturate(uv), 0).r;
-    half edge = saturate(1.0 - abs(mask - 0.5) / 0.12) * _HyperRTSSightShapeColor.a;
-    return lerp(color, _HyperRTSSightShapeColor.rgb, edge);
 }
 
 #endif

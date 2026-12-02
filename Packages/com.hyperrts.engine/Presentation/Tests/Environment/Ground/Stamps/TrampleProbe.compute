@@ -1,4 +1,4 @@
-// Test-only: samples an trample map the way terrain, foliage, crop and water shaders do, at two world points.
+// Test-only: samples a trample map the way terrain, foliage, crop and water shaders do, at two world points.
 #pragma kernel Probe
 
 Texture2D<float4> _Source;

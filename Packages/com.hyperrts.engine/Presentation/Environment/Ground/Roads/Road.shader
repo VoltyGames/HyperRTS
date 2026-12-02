@@ -58,7 +58,6 @@ Shader "HyperRTS/Road"
             "RenderType" = "Transparent"
             // Opaque queue so renderer sortingOrder (the road class rank) stacks overlaps. MapRoadMeshTests pins it.
             "Queue" = "Geometry+10"
-            "IgnoreProjector" = "True"
         }
 
         HLSLINCLUDE

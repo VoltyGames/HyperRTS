@@ -43,7 +43,7 @@ void TerrainDepthNormalsFragment(TerrainDepthVaryings input, out half4 outNormal
     )
 {
     ClipHoles(input.uv);
-    outNormalWS = DepthNormalOutput(NormalizeNormalPerPixel(TerrainNormalWS(input.uv, input.normalWS)));
+    outNormalWS = half4(NormalizeNormalPerPixel(TerrainNormalWS(input.uv, input.normalWS)), 0.0);
     #ifdef _WRITE_RENDERING_LAYERS
         outRenderingLayers = EncodeMeshRenderingLayer();
     #endif

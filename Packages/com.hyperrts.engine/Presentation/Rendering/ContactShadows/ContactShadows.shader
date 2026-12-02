@@ -40,20 +40,13 @@ Shader "Hidden/HyperRTS/ContactShadows"
 
             float3 ViewPosition(float2 uv, float rawDepth)
             {
-                #if !UNITY_REVERSED_Z
-                    rawDepth = rawDepth * 2.0 - 1.0;
-                #endif
                 float4 view = mul(_ContactShadowInverseProjection, float4(uv * 2.0 - 1.0, rawDepth, 1.0));
                 return view.xyz / view.w;
             }
 
             bool IsSky(float rawDepth)
             {
-                #if UNITY_REVERSED_Z
-                    return rawDepth == 0.0;
-                #else
-                    return rawDepth == 1.0;
-                #endif
+                return rawDepth == 0.0;
             }
 
             // 1 where the first hit is at the start of the trace, fading to 0 at its far end. Clip space is linear

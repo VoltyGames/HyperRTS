@@ -16,7 +16,6 @@ Shader "HyperRTS/GroundMarker"
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
             "Queue" = "Transparent-10"
-            "IgnoreProjector" = "True"
         }
 
         Pass

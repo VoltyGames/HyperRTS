@@ -22,13 +22,11 @@ struct StampVaryings
     nointerpolation float rim : TEXCOORD4;
 };
 
-// On top-origin APIs the texture's first row is clip y = +1.
+// The texture's first row is clip y = +1.
 float4 MapClip(float2 uv)
 {
     float2 clip = uv * 2.0 - 1.0;
-    #if UNITY_UV_STARTS_AT_TOP
-        clip.y = -clip.y;
-    #endif
+    clip.y = -clip.y;
     return float4(clip, 0.5, 1.0);
 }
 
@@ -184,8 +182,7 @@ half4 StainFragment(StampVaryings input) : SV_Target
 
 float4 FadeVertex(uint vertexID : SV_VertexID) : SV_POSITION
 {
-    float2 uv = float2((vertexID << 1) & 2, vertexID & 2);
-    return float4(uv * 2.0 - 1.0, 0.5, 1.0);
+    return GetFullScreenTriangleVertexPosition(vertexID, 0.5);
 }
 
 half4 FadeFragment() : SV_Target

@@ -100,7 +100,6 @@ Shader "HyperRTS/RowCrop"
             HLSLPROGRAM
             #pragma vertex DepthVert
             #pragma fragment DepthNormalsFrag
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/DepthNormalsKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/RowCrops/RowCropPasses.hlsl"
             ENDHLSL
         }

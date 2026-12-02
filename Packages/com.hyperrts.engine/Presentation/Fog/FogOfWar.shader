@@ -22,8 +22,21 @@ Shader "Hidden/HyperRTS/FogOfWar"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
-            #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneDepth.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Fog/FogOfWar.hlsl"
+
+            TEXTURE2D(_HyperRTSSightShape);
+            SAMPLER(sampler_HyperRTSSightShape);
+            half4 _HyperRTSSightShapeColor; // a 0 when no outline is shown
+
+            // A thin line round the ground the selected units see, about a quarter of a cell wide. Its width is set on the
+            // ground, not on screen, so crops and hedges don't break it into speckle.
+            half3 SightShapeOutline(half3 color, float3 positionWS)
+            {
+                float2 uv = (positionWS.xz - _HyperRTSFogOfWarRect.xy) / _HyperRTSFogOfWarRect.zw;
+                half mask = SAMPLE_TEXTURE2D_LOD(_HyperRTSSightShape, sampler_HyperRTSSightShape, saturate(uv), 0).r;
+                half edge = saturate(1.0 - abs(mask - 0.5) / 0.12) * _HyperRTSSightShapeColor.a;
+                return lerp(color, _HyperRTSSightShapeColor.rgb, edge);
+            }
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -32,17 +45,12 @@ Shader "Hidden/HyperRTS/FogOfWar"
                 float2 uv = input.positionCS.xy / _ScaledScreenParams.xy;
                 float depth = SampleSceneDepth(uv);
                 // The sky keeps its colour.
-                #if UNITY_REVERSED_Z
-                    bool sky = depth <= 1e-6;
-                #else
-                    bool sky = depth >= 1.0 - 1e-6;
-                #endif
-                if (sky)
+                if (depth <= 1e-6)
                 {
                     return color;
                 }
 
-                float3 positionWS = ReconstructWorldPosition(uv, depth);
+                float3 positionWS = ComputeWorldSpacePosition(uv, depth, UNITY_MATRIX_I_VP);
                 half3 fogged = ApplyFogOfWar(color.rgb, FogOfWarAt(positionWS));
                 if (_HyperRTSSightShapeColor.a > 0.0)
                 {

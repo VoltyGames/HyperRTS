@@ -6,10 +6,8 @@ Shader "HyperRTS/Bark"
     {
         [MainTexture] _BaseMap ("Albedo", 2D) = "white" {}
         [MainColor] _BaseColor ("Tint", Color) = (1, 1, 1, 1)
-        [Toggle(_NORMALMAP)] _UseNormalMap ("Use Normal Map", Float) = 0
         [Normal] _BumpMap ("Normal Map", 2D) = "bump" {}
         _BumpScale ("Normal Scale", Float) = 1
-        [Toggle(_MASKMAP)] _UseMaskMap ("Use Mask Map", Float) = 0
         [NoScaleOffset] _MaskMap ("Mask (R metallic, G occlusion, A smoothness)", 2D) = "white" {}
         _Metallic ("Metallic", Range(0, 1)) = 0
         _Smoothness ("Smoothness", Range(0, 1)) = 0.2
@@ -29,7 +27,6 @@ Shader "HyperRTS/Bark"
             "RenderType" = "Opaque"
             "RenderPipeline" = "UniversalPipeline"
             "UniversalMaterialType" = "Lit"
-            "IgnoreProjector" = "True"
             "AlwaysRenderMotionVectors" = "true"
         }
 
@@ -42,9 +39,6 @@ Shader "HyperRTS/Bark"
             #pragma target 4.5
             #pragma vertex DisplacedLitVertex
             #pragma fragment LitPassFragment
-
-            #pragma shader_feature_local _NORMALMAP
-            #pragma shader_feature_local_fragment _MASKMAP
 
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/ForwardLightingKeywords.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/ObjectLightingKeywords.hlsl"
@@ -114,10 +108,8 @@ Shader "HyperRTS/Bark"
             #pragma target 4.5
             #pragma vertex DisplacedLitVertex
             #pragma fragment DepthNormalsFragment
-            #pragma shader_feature_local _NORMALMAP
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/DepthNormalsKeywords.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/BarkInput.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/BarkViewFade.hlsl"
@@ -156,7 +148,6 @@ Shader "HyperRTS/Bark"
             #pragma target 4.5
             #pragma vertex UniversalVertexMeta
             #pragma fragment UniversalFragmentMetaLit
-            #pragma shader_feature_local_fragment _MASKMAP
             #pragma shader_feature EDITOR_VISUALIZATION
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/BarkInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl"

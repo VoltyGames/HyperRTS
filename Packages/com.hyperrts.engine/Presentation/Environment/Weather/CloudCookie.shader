@@ -1,4 +1,4 @@
-// Only CloudShadows.cs draws with this, into the sun's cookie; a Resources shader, so the component loads it.
+// Only CloudShadows.cs draws with this, into the sun's cookie; the component finds it through EngineShaders.
 Shader "Hidden/HyperRTS/CloudCookie"
 {
     SubShader
@@ -85,11 +85,7 @@ Shader "Hidden/HyperRTS/CloudCookie"
                 float2 footUV = frac(foot / area + 0.5);
                 float2 copy = float2(instanceID & 1, (instanceID >> 1) & 1) * (1.0 - 2.0 * step(0.5, footUV));
                 float2 uv = output.positionLS / area + 0.5 - floor(foot / area + 0.5) + copy;
-                #if UNITY_UV_STARTS_AT_TOP
                 output.positionCS = float4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.5, 1.0);
-                #else
-                output.positionCS = float4(uv * 2.0 - 1.0, 0.5, 1.0);
-                #endif
                 return output;
             }
 

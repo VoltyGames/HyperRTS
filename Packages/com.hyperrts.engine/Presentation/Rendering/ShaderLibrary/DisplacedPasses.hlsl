@@ -94,7 +94,7 @@ half4 DepthNormalsFrag(DisplacedVaryings input, FRONT_FACE_TYPE face : FRONT_FAC
 #if defined(DISPLACED_FACING_NORMALS)
     normalWS *= IS_FRONT_VFACE(face, 1.0, -1.0);
 #endif
-    return DepthNormalOutput(normalWS);
+    return half4(normalWS, 0.0);
 }
 
 float4 MotionFrag(DisplacedMotionVaryings input) : SV_Target

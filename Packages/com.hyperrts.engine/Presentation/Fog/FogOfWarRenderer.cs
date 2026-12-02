@@ -22,7 +22,7 @@ public partial class FogOfWarRenderer : PresentationBehaviour
     private static readonly MapTextureGlobal Global = new("_HyperRTSFogOfWar", "_HyperRTSFogOfWarRect");
     private static readonly int ColorId = Shader.PropertyToID("_HyperRTSFogOfWarColor");
     private static readonly int BorderId = Shader.PropertyToID("_HyperRTSFogOfWarBorder");
-    private static readonly int LookId = Shader.PropertyToID("_HyperRTSFogOfWarLook");
+    private static readonly int DesaturationId = Shader.PropertyToID("_HyperRTSFogOfWarDesaturation");
 
     [SerializeField]
     [Tooltip("Fog colour; alpha scales every opacity below.")]
@@ -116,7 +116,7 @@ public partial class FogOfWarRenderer : PresentationBehaviour
         Global.Publish(_fogTexture.Texture, new float4(fog.Grid.Min, (float2)fog.Grid.Size * fog.Grid.CellSize));
         Shader.SetGlobalColor(ColorId, color);
         Shader.SetGlobalVector(BorderId, new Vector4(borderOpacity, borderFade, 1f / fog.Grid.Size.x, 1f / fog.Grid.Size.y));
-        Shader.SetGlobalVector(LookId, new Vector4(desaturation, 0f, 0f, 0f));
+        Shader.SetGlobalFloat(DesaturationId, desaturation);
     }
 
     // Zero alpha turns the fog off in the pass and in every transparent that applies it.

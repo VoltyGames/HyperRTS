@@ -4,7 +4,7 @@
 // height, kept in targetPosition.y for Place At Burst.
 void EmitFromShape(inout VFXAttributes attributes, in float3 origin, in float shape, in float radius, in float spread, in float2 speed, in float rim, in float3 axis, in float3 shapeScale, in float ground)
 {
-    float turn = VFXRAND * 6.2831853;
+    float turn = VFXRAND * TWO_PI;
     float2 around = float2(cos(turn), sin(turn));
     float reach = lerp(sqrt(VFXRAND), 1.0, rim);
     float3 offset = float3(around.x, 0.0, around.y) * reach * radius;

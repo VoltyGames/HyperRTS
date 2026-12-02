@@ -17,7 +17,6 @@ Shader "HyperRTS/PlacementGhost"
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
             "Queue" = "Transparent"
-            "IgnoreProjector" = "True"
         }
 
         HLSLINCLUDE

@@ -27,20 +27,15 @@ half PuddleCoverage(half collect, half coverage)
     return smoothstep(level, level + PUDDLE_SHORE, collect);
 }
 
-// Standing water: dark, mirror-smooth and flat.
-void Puddle(inout half3 albedo, inout half smoothness, inout half3 normalTS, half puddles, half gloss)
-{
-    albedo *= 1.0 - PUDDLE_DARKENING * puddles;
-    smoothness = lerp(smoothness, gloss, puddles);
-    normalTS = normalize(lerp(normalTS, half3(0.0, 0.0, 1.0), puddles));
-}
-
-// Rain's puddles over ground already wet: collect is how readily this spot gathers water. Returns their coverage.
+// Rain's puddles over ground already wet, standing water that is dark, mirror-smooth and flat: collect is how
+// readily this spot gathers water. Returns their coverage.
 half RainPuddles(inout half3 albedo, inout half smoothness, inout half3 normalTS, half collect, half coverage,
     half gloss)
 {
     half puddles = PuddleCoverage(collect, coverage);
-    Puddle(albedo, smoothness, normalTS, puddles, gloss);
+    albedo *= 1.0 - PUDDLE_DARKENING * puddles;
+    smoothness = lerp(smoothness, gloss, puddles);
+    normalTS = normalize(lerp(normalTS, half3(0.0, 0.0, 1.0), puddles));
     return puddles;
 }
 

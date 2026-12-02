@@ -28,7 +28,7 @@ Shader "HyperRTS/Foliage"
         _GroundBlendHeight ("Ground Colour Height (UV)", Range(0.01, 1)) = 0.4
         _VertexOcclusion ("Canopy Occlusion (vertex R)", Range(0, 1)) = 0
         _ScreenOcclusion ("Screen Occlusion", Range(0, 1)) = 1
-        [Enum(Off, 0, Grass, 1, Crop, 2)] _Trample ("Trample (Tree Wind off)", Float) = 1
+        [Enum(Off, 0, Grass, 1)] _Trample ("Trample (Tree Wind off)", Float) = 1
         _MipBias ("Texture Mip Bias (negative sharpens)", Range(-1, 0)) = 0
         [HideInInspector] _StencilBits ("Stencil Bits Written (grass: ground cover)", Float) = 0
     }
@@ -120,7 +120,6 @@ Shader "HyperRTS/Foliage"
             #pragma fragment DepthNormalsFrag
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/FoliageKeywords.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/DepthNormalsKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/FoliagePasses.hlsl"
             ENDHLSL
         }

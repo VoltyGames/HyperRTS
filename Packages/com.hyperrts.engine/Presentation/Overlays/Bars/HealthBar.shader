@@ -27,7 +27,6 @@ Shader "HyperRTS/HealthBar"
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
             "Queue" = "Transparent+20"
-            "IgnoreProjector" = "True"
         }
 
         Pass

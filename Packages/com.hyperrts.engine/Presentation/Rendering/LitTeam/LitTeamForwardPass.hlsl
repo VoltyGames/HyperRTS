@@ -57,8 +57,6 @@ void LitTeamPassFragment(
     ApplyGrime(restOS, teamMask, surfaceData);
     ApplyRain(input.normalWS.xyz, surfaceData);
 
-    LODFadeCrossFade(input.positionCS);
-
     InputData inputData;
     InitializeInputData(input, surfaceData.normalTS, inputData);
     SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));

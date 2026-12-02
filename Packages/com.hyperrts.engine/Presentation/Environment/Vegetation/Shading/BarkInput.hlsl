@@ -3,6 +3,8 @@
 #define HYPERRTS_BARK_INPUT_INCLUDED
 // LitInput.hlsl's include guard keeps these declarations the only ones.
 #define UNIVERSAL_LIT_INPUT_INCLUDED
+// Every bark pass samples the normal map: URP's Lit pass files read this keyword.
+#define _NORMALMAP
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
@@ -61,16 +63,10 @@ inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfa
     outSurfaceData.specular = half3(0.0, 0.0, 0.0);
     outSurfaceData.normalTS = SampleNormal(uv);
 
-#if defined(_MASKMAP)
     half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, uv);
     outSurfaceData.metallic = mask.r * _Metallic;
     outSurfaceData.smoothness = mask.a * _Smoothness;
     outSurfaceData.occlusion = lerp(1.0, mask.g, _OcclusionStrength);
-#else
-    outSurfaceData.metallic = _Metallic;
-    outSurfaceData.smoothness = _Smoothness;
-    outSurfaceData.occlusion = 1.0;
-#endif
     outSurfaceData.smoothness *= 1.0 - BARK_CHAR_SMOOTHNESS_LOSS * burnt;
 }
 

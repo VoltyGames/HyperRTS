@@ -21,7 +21,6 @@ public sealed class LitTeamGUI : ShaderGUI
     private static readonly int Transparent = Shader.PropertyToID("_Transparent");
     private static readonly int ReceiveFog = Shader.PropertyToID("_ReceiveFog");
     private static readonly int Weathering = Shader.PropertyToID("_Weathering");
-    private static readonly int SrcBlend = Shader.PropertyToID("_SrcBlend");
     private static readonly int DstBlend = Shader.PropertyToID("_DstBlend");
     private static readonly int ZWrite = Shader.PropertyToID("_ZWrite");
 
@@ -66,7 +65,6 @@ public sealed class LitTeamGUI : ShaderGUI
         Follow(material, "_ALPHAPREMULTIPLY_ON", transparent);
         Follow(material, "_TRANSPARENT_RECEIVE_FOG", transparent && material.GetFloat(ReceiveFog) > 0.5f);
         Follow(material, "_WEATHERING", !transparent && material.GetFloat(Weathering) > 0.5f);
-        material.SetFloat(SrcBlend, (float)BlendMode.One);
         material.SetFloat(DstBlend, (float)(transparent ? BlendMode.OneMinusSrcAlpha : BlendMode.Zero));
         material.SetFloat(ZWrite, transparent ? 0f : 1f);
         material.SetOverrideTag("RenderType", transparent ? "Transparent" : "");

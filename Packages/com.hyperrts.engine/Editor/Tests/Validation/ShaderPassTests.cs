@@ -12,8 +12,8 @@ using UnityEngine.Rendering;
 namespace HyperRTS.Editor.Tests.Validation;
 
 /// <summary>
-/// Every URP-lit engine shader has a Meta pass; opaque and cutout shaders join the shadow, depth and motion
-/// vector prepasses; DOTS-instanced shaders compile with it.
+/// Every URP-lit engine shader has a Meta pass; opaque and cutout shaders join the shadow (unless exempt), depth
+/// and motion vector prepasses; DOTS-instanced shaders compile with it.
 /// </summary>
 public class ShaderPassTests
 {
@@ -29,6 +29,10 @@ public class ShaderPassTests
         "HyperRTS/HealthBar",
         "HyperRTS/Overlay",
     }.ToFrozenSet();
+
+    // Drawn from an instance buffer with shadows off.
+    [NoAutoStaticsCleanup]
+    private static readonly FrozenSet<string> WithoutShadows = new[] { "HyperRTS/Bird" }.ToFrozenSet();
 
     private static readonly ShaderTagId LightMode = new("LightMode");
     private static readonly ShaderTagId RenderType = new("RenderType");
@@ -50,6 +54,11 @@ public class ShaderPassTests
         {
             foreach (var lightMode in new[] { "ShadowCaster", "DepthOnly", "DepthNormals" })
             {
+                if (lightMode == "ShadowCaster" && WithoutShadows.Contains(shader.name))
+                {
+                    continue;
+                }
+
                 Assert.IsTrue(HasPass(shader, lightMode), $"{shader.name} is {renderType} and needs a {lightMode} pass.");
             }
         }
@@ -93,6 +102,13 @@ public class ShaderPassTests
         Assert.That(missing, Is.Empty, "Lit shaders without a Meta pass; add one through Rendering/MetaPass.hlsl.");
 
         var stale = WithoutMeta.Where(name => shaders.All(shader => shader.name != name));
+        Assert.That(stale, Is.Empty, "Exempt shaders that no longer exist.");
+    }
+
+    [Test]
+    public void EveryShadowExemptionNamesAnExistingShader()
+    {
+        var stale = WithoutShadows.Where(name => Shader.Find(name) == null);
         Assert.That(stale, Is.Empty, "Exempt shaders that no longer exist.");
     }
 

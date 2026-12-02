@@ -14,11 +14,6 @@ half Fade(float metres, float start, float end)
     return 1.0 - saturate((metres - start) / max(end - start, 0.001));
 }
 
-half Brightest(half3 color)
-{
-    return max(color.r, max(color.g, color.b));
-}
-
 // The foam map's broad blobs (B): smooth enough to read at the top mip, so branches may call it.
 half Blobs(float2 p)
 {
@@ -97,10 +92,10 @@ half3 Glint(Light sun, half3 normalWS, half3 view, half3 base, half smoothness, 
 
     half3 halfway = normalize(sun.direction + view);
     half highlight = pow(saturate(dot(normalWS, halfway)), exp2(smoothness * 11.0));
-    half fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(view, halfway)), 5.0);
+    half fresnel = F_Schlick(0.02, saturate(dot(view, halfway)));
     half3 glint = sun.color * (highlight * fresnel * _GlintStrength * sun.shadowAttenuation * fade);
-    half headroom = max(0.0, _GlintPeak - Brightest(base));
-    return glint * min(1.0, headroom / max(Brightest(glint), 0.0001));
+    half headroom = max(0.0, _GlintPeak - Max3(base.r, base.g, base.b));
+    return glint * min(1.0, headroom / max(Max3(glint.r, glint.g, glint.b), 0.0001));
 }
 
 // Clouds dim about two thirds of the scattered sunlight. The refracted bottom already has the cloud shadow.

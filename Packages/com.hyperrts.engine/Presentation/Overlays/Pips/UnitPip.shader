@@ -17,7 +17,6 @@ Shader "HyperRTS/UnitPip"
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
             "Queue" = "Transparent+19"
-            "IgnoreProjector" = "True"
         }
 
         Pass

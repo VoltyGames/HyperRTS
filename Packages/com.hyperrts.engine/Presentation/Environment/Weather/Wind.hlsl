@@ -7,7 +7,6 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/VegetationMath.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/WindGlobals.hlsl"
 
-#define WIND_TAU 6.2831853
 #define GUST_MAX_BEND 1.1
 
 struct WindFrame
@@ -117,7 +116,7 @@ float3 GustBend(float3 world, float3 origin, float scale, float time)
     }
 
     float2 d = push / amount;
-    return RotateAbout(world, origin, float3(d.y, 0.0, -d.x), min(amount, 1.0) * GUST_MAX_BEND);
+    return Rotate(origin, world, float3(d.y, 0.0, -d.x), min(amount, 1.0) * GUST_MAX_BEND);
 }
 
 // A tree's trunk leans from a gust as from wind of the same strength.
@@ -148,9 +147,9 @@ float3 CardFlutter(float3 p, TreeWindVertex v, TreeWindSettings s, float push, W
     float3 seed = v.cardPivot + origin;
     float3 axis = SafeNormalize(float3(Random(seed) - 0.5, 0.3, Random(seed.zxy) - 0.5));
     float frequency = s.speed * lerp(6.0, 10.0, v.stiffness);
-    float wave = sin(frame.time * frequency + Random(seed.yzx) * WIND_TAU);
+    float wave = sin(frame.time * frequency + Random(seed.yzx) * TWO_PI);
     float angle = v.flutter * s.cardFlutter * saturate(push * 2.0) * wave;
-    return RotateAbout(p, v.cardPivot, axis, angle);
+    return Rotate(v.cardPivot, p, axis, angle);
 }
 
 float3 BranchSway(float3 p, TreeWindVertex v, TreeWindSettings s, float3 downwind, WindFrame frame)
@@ -158,16 +157,16 @@ float3 BranchSway(float3 p, TreeWindVertex v, TreeWindSettings s, float3 downwin
     float3 pivotWS = TransformObjectToWorld(v.branchPivot);
     float push = WindPush(pivotWS.xz, frame) * s.scale;
     float frequency = s.speed * lerp(1.0, 3.0, v.stiffness);
-    float swing = WindSwing(frame.time * frequency, Random(pivotWS) * WIND_TAU) * s.scale;
+    float swing = WindSwing(frame.time * frequency, Random(pivotWS) * TWO_PI) * s.scale;
     float amplitude = s.branchSway * lerp(1.0, 0.5, v.stiffness);
     float3 axis = SafeNormalize(cross(float3(0.0, 1.0, 0.0), downwind));
-    return RotateAbout(p, v.branchPivot, axis, v.flex * amplitude * (push + swing));
+    return Rotate(v.branchPivot, p, axis, v.flex * amplitude * (push + swing));
 }
 
 // Pulls each point back to its distance from the root so the trunk keeps its length.
 float3 TrunkBend(float3 p, TreeWindSettings s, float3 downwind, float push, WindFrame frame, float3 origin)
 {
-    float swing = WindSwing(frame.time * s.speed * 0.6, Random(origin) * WIND_TAU) * s.scale;
+    float swing = WindSwing(frame.time * s.speed * 0.6, Random(origin) * TWO_PI) * s.scale;
     float along = max(p.y, 0.0) / max(s.height, 0.01);
     float3 bent = p + downwind * ((push + swing) * s.trunkSway * s.height * along * along);
     float reach = length(p);
@@ -205,19 +204,19 @@ float3 TreeWindPosition(TreeWindVertex v, TreeWindSettings s, WindFrame frame)
 float PlantWindLean(float3 origin, float sway, float speed, float scale, WindFrame frame)
 {
     float push = WindPush(origin.xz, frame);
-    float swing = WindSwing(frame.time * speed, Random(origin) * WIND_TAU);
+    float swing = WindSwing(frame.time * speed, Random(origin) * TWO_PI);
     return (push + swing) * sway * scale;
 }
 
 // Tilts a plant's normal with its lean, so a gust's sheen rolls across a field.
-half3 PlantWindNormal(half3 normal, float3 origin, float sway, float speed, float scale, WindFrame frame)
+half3 PlantWindNormal(half3 normal, float3 origin, float sway, float speed, WindFrame frame)
 {
     if (_HyperRTSWindDetail < 0.5)
     {
         return normal;
     }
 
-    float lean = PlantWindLean(origin, sway, speed, scale, frame);
+    float lean = PlantWindLean(origin, sway, speed, 1.0, frame);
     return normalize(normal + (half3)float3(_HyperRTSWindDirection.x, 0.0, _HyperRTSWindDirection.z) * lean);
 }
 

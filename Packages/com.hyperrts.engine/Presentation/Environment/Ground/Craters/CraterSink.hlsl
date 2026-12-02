@@ -45,7 +45,7 @@ float BodyCraterDepth(float2 positionXZ, float radius)
     {
         for (int i = 0; i < SINK_RING_SAMPLES; i++)
         {
-            float angle = i * (6.2831853 / SINK_RING_SAMPLES);
+            float angle = i * (TWO_PI / SINK_RING_SAMPLES);
             float2 onRing = positionXZ + radius * float2(cos(angle), sin(angle));
             depth = min(depth, max(CraterDepth(onRing), 0.0));
         }
