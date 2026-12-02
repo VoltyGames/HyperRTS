@@ -32,6 +32,9 @@ public enum HideReason : ushort
 
     /// <summary>A figure's gear for an action it isn't doing.</summary>
     Gear = 1 << 8,
+
+    /// <summary>A machine part stretched flat (an empty truck's cargo), which would still draw as a card.</summary>
+    Flattened = 1 << 9,
 }
 
 /// <summary>

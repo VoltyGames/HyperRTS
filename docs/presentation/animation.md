@@ -87,7 +87,9 @@ cranes, launchers and doors. A part with no machine above it fails the bake. A p
 A machine's `runs` says when its clock turns: `Always`, `Powered`, `Producing`, `Firing`, `Deployed`, `Releasing`,
 `Dropping`, `Building`, `Gathering`, `Unloading`, `Loaded` or `Charged`. The clock eases over `rampSeconds`. `Deployed` and
 `Loaded` skip the ease and take the speed outright: the unit's deploy progress, or its harvester's cargo over capacity
-(draining across the unload), so Raise and Extend parts appear one by one as a truck fills, each over its own span.
+(draining across the unload), so Raise, Extend and Stretch parts appear one by one as a truck fills, each over its own
+span. Cargo modelled full size and flattened at rest (a y scale of 0.001, opened to 1000) grows from the bed; a `Stretch`
+part under 1 cm thick on any axis is hidden (`HideReason.Flattened`), or its squashed faces would draw as a card.
 `Building` runs while the builder's `BuildWork` flag is on and for `keepRunningSeconds` after; `Gathering` runs while the
 harvester fills at a node and `Unloading` while it stands at the drop-off. `Charged` runs while one of its entity's
 abilities is ready and for `keepRunningSeconds` after it fires, so a silo door stands open over a charged missile for

@@ -1,4 +1,5 @@
 using HyperRTS.Presentation.Animation.Machines;
+using HyperRTS.Presentation.Rendering.Parts;
 using HyperRTS.Simulation.Buildings;
 using HyperRTS.Simulation.Combat.Deploy;
 using HyperRTS.Simulation.Combat.Weapons;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Rendering;
 using Unity.Transforms;
 
 namespace HyperRTS.Presentation.Tests.Animation.Machines;
@@ -177,16 +179,19 @@ public class MachineTests
     }
 
     [Test]
-    public void Loaded_FollowsCargoOverCapacity_AndDrainsWhileUnloading()
+    public void Loaded_FollowsCargoOverCapacity_AndDrainsWhileUnloading_HidingFlatCargo()
     {
         var truck = _em.CreateEntity();
         _em.AddComponentData(truck, new Harvester { Capacity = 10, CargoAmount = 5, UnloadSeconds = 4f });
         _em.AddComponentData(truck, new HarvestState());
         var machine = Machine(MachineRun.Loaded, truck);
         var crate = Part(machine, new MachinePart { Motion = MachineMotion.Extend, Axis = math.up(), Amplitude = 2f, From = 0f, To = 1f });
+        var load = FlatLoad(machine);
+        var flattened = _world.CreateSystem<FlattenedPartSystem>();
 
         Run(Step);
         Assert.AreEqual(1f, _em.GetComponentData<LocalTransform>(crate).Position.y, 1e-4f, "half loaded, half raised");
+        Assert.IsTrue(Drawn(flattened, load), "half loaded, the load stands half height");
 
         _em.SetComponentData(truck, new Harvester { Capacity = 10, CargoAmount = 10, UnloadSeconds = 4f });
         Run(Step);
@@ -195,6 +200,11 @@ public class MachineTests
         _em.SetComponentData(truck, new HarvestState { Phase = HarvestPhase.Unloading, UnloadTime = 2f });
         Run(Step);
         Assert.AreEqual(1f, _em.GetComponentData<LocalTransform>(crate).Position.y, 1e-4f, "half unloaded");
+
+        _em.SetComponentData(truck, new Harvester { Capacity = 10, UnloadSeconds = 4f });
+        _em.SetComponentData(truck, new HarvestState());
+        Run(Step);
+        Assert.IsFalse(Drawn(flattened, load), "empty, the load is flat and would draw as a card");
     }
 
     [Test]
@@ -247,6 +257,26 @@ public class MachineTests
         _em.AddComponentData(entity, new Parent { Value = machine });
         _em.AddComponentData(entity, part);
         return entity;
+    }
+
+    // Cargo modelled full height and flattened at rest, as a truck's load is: stretched back up as it fills.
+    private Entity FlatLoad(Entity machine)
+    {
+        var load = Part(machine, new MachinePart
+        {
+            Motion = MachineMotion.Stretch, From = 0f, To = 1f, RestScale = new float3(1f, 0.001f, 1f),
+            OpenScale = new float3(1f, 1000f, 1f),
+        });
+        _em.AddComponentData(load, new PostTransformMatrix { Value = float4x4.identity });
+        _em.AddComponent<HiddenBy>(load);
+        _em.AddComponent<MaterialMeshInfo>(load);
+        return load;
+    }
+
+    private bool Drawn(SystemHandle flattened, Entity part)
+    {
+        flattened.Update(_world.Unmanaged);
+        return _em.IsComponentEnabled<MaterialMeshInfo>(part);
     }
 
     private void SetOffline(Entity building, OfflineReason reasons)
