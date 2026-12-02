@@ -202,28 +202,33 @@ float3 TreeWindFromMesh(float3 positionOS, float2 uv2, float2 uv3, float2 uv4, h
     return TreeWindPosition(v, settings, frame);
 }
 
-// Metres a plant without wind data leans downwind per metre of height.
+// Metres a plant without wind data leans downwind per metre of height; none without wind detail. Computed once per
+// vertex and handed to PlantWindPosition and PlantWindNormal.
 float PlantWindLean(float3 origin, float sway, float speed, float scale, WindFrame frame)
 {
+    if (_HyperRTSWindDetail < 0.5)
+    {
+        return 0.0;
+    }
+
     float push = WindPush(origin.xz, frame);
     float swing = WindSwing(frame.time * speed, Random(origin) * TWO_PI);
     return (push + swing) * sway * scale;
 }
 
 // Tilts a plant's normal with its lean, so a gust's sheen rolls across a field.
-half3 PlantWindNormal(half3 normal, float3 origin, float sway, float speed, WindFrame frame)
+half3 PlantWindNormal(half3 normal, float lean)
 {
     if (_HyperRTSWindDetail < 0.5)
     {
         return normal;
     }
 
-    float lean = PlantWindLean(origin, sway, speed, 1.0, frame);
     return normalize(normal + (half3)float3(_HyperRTSWindDirection.x, 0.0, _HyperRTSWindDirection.z) * lean);
 }
 
-// Plants without wind data sway about their origin with height.
-float3 PlantWindPosition(float3 world, float3 origin, float sway, float speed, float flutter, float scale, WindFrame frame)
+// Plants without wind data sway about their origin with height, leaning by PlantWindLean.
+float3 PlantWindPosition(float3 world, float3 origin, float lean, float flutter, float scale, WindFrame frame)
 {
     float3 moved = world;
     UNITY_BRANCH
@@ -231,7 +236,7 @@ float3 PlantWindPosition(float3 world, float3 origin, float sway, float speed, f
     {
         float height = max(0.0, world.y - origin.y);
         float push = WindPush(origin.xz, frame) * scale;
-        moved.xz += _HyperRTSWindDirection.xz * (PlantWindLean(origin, sway, speed, scale, frame) * height);
+        moved.xz += _HyperRTSWindDirection.xz * (lean * height);
         UNITY_BRANCH
         if (_HyperRTSWindDetail >= 3.0)
         {

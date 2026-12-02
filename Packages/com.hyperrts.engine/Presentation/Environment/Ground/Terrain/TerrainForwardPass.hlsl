@@ -33,9 +33,6 @@ struct TerrainForwardVaryings
     float3 positionWS : TEXCOORD1;
     half3 normalWS : TEXCOORD2;
     half3 vertexSH : TEXCOORD3;
-    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
-        float4 shadowCoord : TEXCOORD5;
-    #endif
 };
 
 TerrainForwardVaryings TerrainForwardVertex(TerrainAttributes input)
@@ -49,10 +46,6 @@ TerrainForwardVaryings TerrainForwardVertex(TerrainAttributes input)
     output.uv = input.uv;
     output.normalWS = TransformObjectToWorldNormal(input.normalOS);
     output.vertexSH = SampleSHVertex(output.normalWS);
-
-    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
-        output.shadowCoord = GetShadowCoord(position);
-    #endif
     return output;
 }
 
@@ -123,13 +116,10 @@ InputData TerrainInputData(TerrainForwardVaryings input, GroundPixel pixel, half
 {
     InputData inputData = GroundInputData(input.positionWS, input.positionCS, pixel.frame, normalTS);
 
-    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
-        inputData.shadowCoord = input.shadowCoord;
-    #elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)
-        const bool isSurfaceTypeTransparent = false;
-        inputData.shadowCoord = TransformWorldToShadowCoord(input.positionWS, isSurfaceTypeTransparent,
-            inputData.geometricNormalWS);
-    #endif
+    // Per pixel, so the receiver normal bias applies and screen-space shadows resolve inside the call.
+    const bool isSurfaceTypeTransparent = false;
+    inputData.shadowCoord = TransformWorldToShadowCoord(input.positionWS, isSurfaceTypeTransparent,
+        inputData.geometricNormalWS);
 
     GIParams giParams = (GIParams)0;
     giParams.vertexSH = input.vertexSH;

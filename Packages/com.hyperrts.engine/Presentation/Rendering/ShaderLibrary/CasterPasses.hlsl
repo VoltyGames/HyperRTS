@@ -9,7 +9,7 @@
 float3 _LightDirection;
 float3 _LightPosition;
 
-// Clamped to the near plane so casters between the light and its near plane still cast.
+// Clamped as URP's own caster does, so casters between a directional light and its near plane still cast.
 float4 ShadowCasterPositionCS(float3 positionWS, float3 normalWS)
 {
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
@@ -18,8 +18,7 @@ float4 ShadowCasterPositionCS(float3 positionWS, float3 normalWS)
         float3 toLight = _LightDirection;
     #endif
     float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, toLight));
-    positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
-    return positionCS;
+    return ApplyShadowClamping(positionCS);
 }
 
 #endif

@@ -97,7 +97,7 @@ Shader "Hidden/HyperRTS/CloudCookie"
                 float2 offset = input.positionLS - foot;
                 float t = saturate(dot(offset, along) / max(dot(along, along), 1e-4));
                 float radius = _HyperRTSSmokeStarts[input.column].w * (1.0 + t);
-                float rim = smoothstep(radius, 0.0, length(offset - along * t));
+                float rim = 1.0 - smoothstep(0.0, radius, length(offset - along * t));
                 float body = (0.6 + 0.4 * smoothstep(0.0, 0.3, t)) * (1.0 - 0.6 * t);
                 return 1.0 - _HyperRTSSmokeEnds[input.column].w * body * rim;
             }

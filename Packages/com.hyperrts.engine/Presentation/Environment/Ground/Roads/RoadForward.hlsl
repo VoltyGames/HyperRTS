@@ -36,6 +36,7 @@ struct Varyings
     half3 normalWS : TEXCOORD2;
     half4 tangentWS : TEXCOORD3;
     half opacity : TEXCOORD4;
+    half3 vertexSH : TEXCOORD5;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -55,6 +56,7 @@ Varyings Vert(Attributes input)
     output.normalWS = normals.normalWS;
     output.tangentWS = half4(normals.tangentWS, input.tangentOS.w * GetOddNegativeScale());
     output.opacity = input.color.a;
+    output.vertexSH = SampleSHVertex(output.normalWS);
     return output;
 }
 
@@ -149,7 +151,14 @@ InputData Inputs(Varyings input, half3x3 tangentToWorld, half3 normalTS)
     InputData data = GroundInputData(input.positionWS, input.positionCS, tangentToWorld, normalTS);
     const bool isSurfaceTypeTransparent = false;
     data.shadowCoord = TransformWorldToShadowCoord(input.positionWS, isSurfaceTypeTransparent, data.geometricNormalWS);
-    data.bakedGI = SurfaceCacheAmbient(input.positionWS, data.normalWS, data.viewDirectionWS, input.positionCS.xy);
+    // The vertex SH feeds the EVALUATE_SH_VERTEX and EVALUATE_SH_MIXED ambient modes.
+    GIParams giParams = (GIParams)0;
+    giParams.vertexSH = input.vertexSH;
+    giParams.positionWS = data.positionWS;
+    giParams.normalWS = data.normalWS;
+    giParams.viewDirWS = data.viewDirectionWS;
+    giParams.positionSS = input.positionCS.xy;
+    InitializeBakedGI(giParams, data.bakedGI, data.shadowMask);
     data.shadowMask = half4(1.0, 1.0, 1.0, 1.0);
     return data;
 }
@@ -157,7 +166,11 @@ InputData Inputs(Varyings input, half3x3 tangentToWorld, half3 normalTS)
 // Below one step of an 8-bit target, a road pixel blends to nothing.
 #define ROAD_MIN_COVERAGE (1.0 / 255.0)
 
-half4 Frag(Varyings input) : SV_Target
+void Frag(Varyings input, out half4 outColor : SV_Target0
+    #ifdef _WRITE_RENDERING_LAYERS
+        , out uint outRenderingLayers : SV_Target1
+    #endif
+    )
 {
     UNITY_SETUP_INSTANCE_ID(input);
     float2 uv = float2(input.uv.x, input.uv.y / _TileLength);
@@ -184,7 +197,10 @@ half4 Frag(Varyings input) : SV_Target
         ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData, isSpecularSetup);
     #endif
     half4 color = GroundFragmentPBR(inputData, surfaceData);
-    return half4(color.rgb, coverage);
+    outColor = half4(color.rgb, coverage);
+    #ifdef _WRITE_RENDERING_LAYERS
+        outRenderingLayers = EncodeMeshRenderingLayer();
+    #endif
 }
 
 #endif

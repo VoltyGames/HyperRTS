@@ -127,7 +127,8 @@ float3 SwayFoliage(Attributes input, float4x4 objectToWorld, float3 placed, floa
     float3 swayed = TreeWindFromMesh(placed, input.uv2, input.uv3, input.uv4, input.color, settings, frame);
     return SinkIntoCrater(mul(objectToWorld, float4(swayed, 1.0)).xyz, origin);
 #else
-    float3 swayed = PlantWindPosition(placed, origin, _WindStrength, _WindSpeed, _Flutter, _WindScale, frame);
+    float3 swayed = PlantWindPosition(placed, origin,
+        PlantWindLean(origin, _WindStrength, _WindSpeed, _WindScale, frame), _Flutter, _WindScale, frame);
     return SinkIntoCrater(swayed, origin);
 #endif
 }

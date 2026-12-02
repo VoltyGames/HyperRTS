@@ -1,12 +1,19 @@
-// Shared by RowCrops.compute and Grass.compute: jobs (a visible tile of one plant to fill), seeded hashes and noise,
+// Shared by RowCrops.compute and Grass.compute: their common includes and clamp sampler, jobs (a visible tile of one plant to fill), seeded hashes and noise,
 // distance bands, terrain height, and slots (one output range per plant model). Hashes and noise match ScatterHash.cs,
 // band edges ScatterBands.cs, slots ScatterSlots.cs.
 #ifndef HYPERRTS_SCATTER_INCLUDED
 #define HYPERRTS_SCATTER_INCLUDED
 
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+
+SamplerState sampler_LinearClamp;
+
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/TerrainHeight.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Hash.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/ScatterJob.cs.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BuildingFootprints.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Craters/CraterSink.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BurntPlants.hlsl"
 
 struct DrawArgs // GraphicsBuffer.IndirectDrawIndexedArgs, 20 bytes
 {
@@ -67,6 +74,12 @@ bool JobAt(uint3 id, out ScatterJob job)
 int2 JobCell(ScatterJob job, uint index)
 {
     return job.first + int2(index % (uint)job.count.x, index / (uint)job.count.x);
+}
+
+// Where a plant stands on the undented ground: the vertex stage sinks plants into craters with everything else.
+float3 GroundPoint(float2 xz)
+{
+    return float3(xz.x, GroundHeight(xz) + CraterDepth(xz), xz.y);
 }
 
 // Each spot belongs to one tile, so plants on a tile edge aren't grown twice.

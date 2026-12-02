@@ -55,15 +55,19 @@ float3 PlaceRowCrop(Attributes input, RowCropInstance plant)
 }
 
 // Wind.hlsl plant mode, always at full scale.
-float3 SwayRowCrop(float3 placed, RowCropInstance plant, WindFrame frame)
+float RowCropLean(RowCropInstance plant, WindFrame frame)
 {
-    return SinkIntoCrater(PlantWindPosition(placed, plant.position, _WindStrength, _WindSpeed, _Flutter, 1.0, frame),
-        plant.position);
+    return PlantWindLean(plant.position, _WindStrength, _WindSpeed, 1.0, frame);
 }
 
-float3 RowCropPosition(Attributes input, RowCropInstance plant, WindFrame frame)
+float3 SwayRowCrop(float3 placed, RowCropInstance plant, float lean, WindFrame frame)
 {
-    return SwayRowCrop(PlaceRowCrop(input, plant), plant, frame);
+    return SinkIntoCrater(PlantWindPosition(placed, plant.position, lean, _Flutter, 1.0, frame), plant.position);
+}
+
+float3 RowCropPosition(Attributes input, RowCropInstance plant, float lean, WindFrame frame)
+{
+    return SwayRowCrop(PlaceRowCrop(input, plant), plant, lean, frame);
 }
 
 // Light left under the field's heads: it falls off fast below them, so rows show dark gaps between lit tops.

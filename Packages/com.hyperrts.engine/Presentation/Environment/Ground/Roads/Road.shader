@@ -101,7 +101,8 @@ Shader "HyperRTS/Road"
             Name "Road"
             Tags { "LightMode" = "UniversalForwardOnly" }
 
-            Blend SrcAlpha OneMinusSrcAlpha, Zero One
+            // Target 0 only: the rendering layers target is an integer format that cannot blend.
+            Blend 0 SrcAlpha OneMinusSrcAlpha, Zero One
             ZWrite Off
             Offset -1, -1
             Cull Back
@@ -109,7 +110,7 @@ Shader "HyperRTS/Road"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/LightingKeywords.hlsl"
+            #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/ForwardLightingKeywords.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
 
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Roads/RoadForward.hlsl"

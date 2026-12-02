@@ -3,16 +3,9 @@
 #pragma kernel Plant
 #pragma kernel Count
 
-#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
-
-SamplerState sampler_LinearClamp;
-
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/Scatter.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Stamps/Trample.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/RowCrops/RowCropInstance.cs.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/Scatter.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BuildingFootprints.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Craters/CraterSink.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BurntPlants.hlsl"
 
 #define CHANNEL_DENSITY 0u
 #define CHANNEL_ACROSS 1u
@@ -26,6 +19,8 @@ SamplerState sampler_LinearClamp;
 #define CHANNEL_LEAN 10u
 #define CHANNEL_LEAN_TURN 11u
 #define CHANNEL_BAND 13u // 12 is RowCropSpots.TramlineChannel
+#define CHANNEL_BURN 14u
+#define CHANNEL_YARD 15u
 #define WANDER_SALT 0x5BD1E995u
 #define GROWTH_SALT 0x27D4EB2Fu
 #define STAGGER_SALT 0x165667B1u
@@ -178,13 +173,12 @@ void Plant(uint3 id : SV_DispatchThreadID)
     }
 
     float2 xz = spot + field.across * across + field.along * along;
-    if (NearBuilding(xz, Channel(hash, CHANNEL_SHADE)) || Channel(hash, CHANNEL_DROP) < BurntShare(xz))
+    if (NearBuilding(xz, Channel(hash, CHANNEL_YARD)) || Channel(hash, CHANNEL_BURN) < BurntShare(xz))
     {
         return;
     }
 
-    // On the undented ground: the vertex stage sinks plants into craters with everything else.
-    float3 position = float3(xz.x, GroundHeight(xz) + CraterDepth(xz), xz.y);
+    float3 position = GroundPoint(xz);
     // Plants end at the draw distance or the simple mesh's far edge, whichever is nearer.
     float range = length(position - _Camera.xyz);
     float end = min(_Camera.w, _Size.w);

@@ -139,21 +139,28 @@ structured buffer the shader reads as `_Instances[SV_InstanceID]`.
 
 **Conventions.**
 
-- Every hand-written shader and compute shader compiles with DXC, which Graphics Settings turns on for D3D12. Shader Graphs
+- Shaders target URP Forward+ on D3D12: reversed depth, UVs from the top, no branch for another graphics API. Every
+  hand-written shader and compute shader compiles with DXC, which Graphics Settings turns on for D3D12. Shader Graphs
   and VFX Graphs take no pragmas, so the includes they pull in must also compile under FXC.
 - Shaders that code draws with (full-screen passes, map painting, the cloud cookie) are found by name through
   `EngineShaders`, an `IRenderPipelineResources` that URP's global settings fill in and keep in player builds: a new
   one is a field there with its `ResourcePath`, and `EngineShadersTests` fails if a name finds nothing.
-- Shader code that several shaders share lives in `Presentation/Rendering/ShaderLibrary/`. URP keyword lists shared
-  across passes are in its `Keywords/` and pulled in with `#include_with_pragmas`. An include holds only lines
-  identical in every pass that uses it.
+- Shader code with no owning system lives in `Presentation/Rendering/ShaderLibrary/`. An include that reads a
+  system's globals (`Wind.hlsl`, `Trample.hlsl`, `FogOfWar.hlsl`) sits beside the C# that publishes them, and other
+  folders include it from there. URP keyword lists shared across passes are in the library's `Keywords/` and pulled
+  in with `#include_with_pragmas`. An include holds only lines identical in every pass that uses it.
+- A keyword is declared only when something sets it: check URP's source before copying a list from URP Lit. A
+  quality switch is a keyword where it takes texture samples or a `clip` out of the shader, as the terrain's
+  detail levels and holes do, and a global float read in a uniform branch otherwise, as the water's are. A global
+  that nothing sets reads 0, so 0 is the full look and edit mode and map captures show it.
 - Custom lit shaders take the sun from `SunLight` and the ground's PBR from `GroundFragmentPBR` in `SceneLighting.hlsl`.
   Both pass the surface normal that URP's shadow receiver normal bias and soft (PCSS) shadows read, so those URP asset
   settings work on our shaders too. Flags passed to a URP function are named locals.
 - A Meta pass feeds Surface Cache GI through `MetaPass.hlsl`. A cutout shader defines `META_ALPHA_CLIP` and
   `MetaAlpha` so its holes stay out of the GI.
 - Shaders that move vertices share prepasses through `DisplacedPasses.hlsl`: write one `Displace` hook and get the
-  shadow, depth, depth-normals and motion vector entries, so plants reproject under TAA.
+  shadow, depth, depth-normals and motion vector entries, so plants reproject under TAA. One built on URP's own Lit
+  pass files, as Bark and LitTeam are, hooks them through `DisplacedURPPasses.hlsl` instead.
 - A transparent shader applies both fogs with `ApplySceneFog` from `SceneFog.hlsl` and needs
   `#pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC`. One that samples the opaque texture first removes URP's
   fog with `RemoveAtmosphereFog`, as water does, so it fogs once.

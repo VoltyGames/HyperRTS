@@ -9,12 +9,13 @@ ForwardVaryings ForwardVert(Attributes input)
 {
     RowCropInstance plant = _Instances[_SlotOffset + input.instanceID];
     WindFrame frame = WindThisFrame();
-    float3 world = RowCropPosition(input, plant, frame);
+    float lean = RowCropLean(plant, frame);
+    float3 world = RowCropPosition(input, plant, lean, frame);
     float height = input.positionOS.y * plant.scale;
     // The field ripens in the same dry patches as the ground and grass round it.
     half3 shade = PlantTint((half)DryPatch(plant.position.xz), plant.shade) * WindSheen(plant.position, height, frame);
     half4 tint = half4(shade, CanopyLight(height));
-    half3 normal = PlantWindNormal(RowCropNormal(input, plant), plant.position, _WindStrength, _WindSpeed, frame);
+    half3 normal = PlantWindNormal(RowCropNormal(input, plant), lean);
     return PlantForwardVaryings(world, plant.position, input.uv, height, normal, tint);
 }
 
@@ -23,7 +24,7 @@ void Displace(Attributes input, WindFrame frame, float4x4 objectToWorld, out flo
     out float2 uv)
 {
     RowCropInstance plant = _Instances[_SlotOffset + input.instanceID];
-    positionWS = RowCropPosition(input, plant, frame);
+    positionWS = RowCropPosition(input, plant, RowCropLean(plant, frame), frame);
     normalWS = RowCropNormal(input, plant);
     uv = TRANSFORM_TEX(input.uv, _BaseMap);
 }

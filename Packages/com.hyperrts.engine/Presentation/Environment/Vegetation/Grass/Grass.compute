@@ -3,15 +3,8 @@
 #pragma kernel Scatter
 #pragma kernel Count
 
-#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
-
-SamplerState sampler_LinearClamp;
-
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/Scatter.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Grass/GrassInstance.cs.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BuildingFootprints.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Craters/CraterSink.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BurntPlants.hlsl"
 
 #define CHANNEL_X 0u
 #define CHANNEL_Z 1u
@@ -27,6 +20,7 @@ SamplerState sampler_LinearClamp;
 #define CHANNEL_SHADE 11u
 #define CHANNEL_DITHER 12u // and 13
 #define CHANNEL_BAND 14u
+#define CHANNEL_YARD 15u
 #define CLUMP_SALT 0x68E31DA4u
 #define TUFT_SALT 0xB5297A4Du
 #define PATCH_SALT 0x1B56C4E9u
@@ -132,13 +126,12 @@ void Scatter(uint3 id : SV_DispatchThreadID)
     float2 dither = (float2(Channel(hash, CHANNEL_DITHER), Channel(hash, CHANNEL_DITHER + 1u)) - 0.5) * COVERAGE_DITHER;
     float painted = Coverage(xz + dither, job.id);
     float standing = Clumped(painted, plant, xz) * (1.0 - BurntShare(xz));
-    if (Channel(hash, CHANNEL_COVERAGE) >= standing || NearBuilding(xz, Channel(hash, CHANNEL_ASPECT)))
+    if (Channel(hash, CHANNEL_COVERAGE) >= standing || NearBuilding(xz, Channel(hash, CHANNEL_YARD)))
     {
         return;
     }
 
-    // On the undented ground: the vertex stage sinks plants into craters with everything else.
-    float3 position = float3(xz.x, GroundHeight(xz) + CraterDepth(xz), xz.y);
+    float3 position = GroundPoint(xz);
     float range = length(position - _Camera.xyz);
     float distance = DrawDistance(plant);
     float raw = Keep(range, distance);

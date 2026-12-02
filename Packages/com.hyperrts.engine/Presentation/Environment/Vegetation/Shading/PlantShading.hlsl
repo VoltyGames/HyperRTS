@@ -139,6 +139,13 @@ half3 PlantLight(half3 albedo, ForwardVaryings input, half3 normal, half root)
 // Ground colour over the texture's mean brightness, so the root keeps the texture's detail.
 half4 RootGround(float3 origin)
 {
+    // Without a blend the root keeps its own colour, so the fetches would go unused; most materials have none.
+    [branch]
+    if (_GroundBlend <= 0.0)
+    {
+        return half4(0.0, 0.0, 0.0, 0.0);
+    }
+
     float2 uv = RectUV(_HyperRTSGroundRect, origin.xz);
     half3 ground = SAMPLE_TEXTURE2D_LOD(_HyperRTSGroundColor, sampler_HyperRTSGroundColor, uv, 0).rgb;
     half mean = Luminance(SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, float2(0.5, 0.5), 16).rgb);
