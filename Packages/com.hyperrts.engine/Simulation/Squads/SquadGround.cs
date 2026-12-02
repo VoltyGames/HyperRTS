@@ -13,7 +13,8 @@ namespace HyperRTS.Simulation.Squads;
 
 /// <summary>
 /// Where a squad's members may stand this frame: off the hulls of allied vehicles round it and on cells open to
-/// the squad's class, a place past a wall cut back toward the squad's centre.
+/// the squad's class, a place past a wall cut back toward the squad's centre. A formation slot also stands clear of
+/// the members of nearby squads that rank before this one.
 /// </summary>
 internal struct SquadGround : ISpatialVisitor
 {
@@ -35,6 +36,10 @@ internal struct SquadGround : ISpatialVisitor
     private readonly OwnerRelations _relations;
     private float _deltaTime;
     private FixedList512Bytes<Hull> _hulls;
+    private FixedList128Bytes<Entity> _neighbours;
+    private SquadStanding _standing;
+    private float _spread;
+    private float _gap;
 
     public SquadGround(in NavGrid grid, in NavAgent agent, float2 centre, Entity squad, byte owner,
         in OwnerRelations relations)
@@ -46,20 +51,46 @@ internal struct SquadGround : ISpatialVisitor
         _relations = relations;
         _deltaTime = 0f;
         _hulls = default;
+        _neighbours = default;
+        _standing = default;
+        _spread = 0f;
+        _gap = 0f;
         // Within this of the centre every cell is open, so most places need no ray.
         _openReach = _hasAccess ? OpenReach(_access, centre) : float.PositiveInfinity;
     }
 
-    /// <summary>Gathers the allied vehicle hulls within <paramref name="spread"/> of the centre, moved on by <paramref name="deltaTime"/>.</summary>
-    public void FindHulls(in SpatialIndex index, float spread, float deltaTime)
+    /// <summary>
+    /// Gathers, within <paramref name="spread"/> of the centre, the allied vehicle hulls moved on by
+    /// <paramref name="deltaTime"/> and the squads of other non-enemy owners that rank before this one, in one query.
+    /// </summary>
+    public void FindNearby(in SpatialIndex index, in SquadStanding standing, in SquadRules rules, float spread,
+        float deltaTime)
     {
         _deltaTime = deltaTime;
-        index.QueryHulls(new float3(_centre.x, 0f, _centre.y), spread + HullMargin, ref this);
+        _standing = standing;
+        _spread = spread;
+        _gap = rules.SquadGap;
+        var neighbourSpread = math.max(rules.MaxSpread, rules.WorkSpread);
+        var radius = spread + math.max(HullMargin, neighbourSpread + _gap);
+        index.QueryHulls(new float3(_centre.x, 0f, _centre.y), radius, ref this);
     }
 
     public void Visit(in SpatialEntry entry)
     {
-        if (!IsAlliedVehicle(entry) || _hulls.Length == _hulls.Capacity)
+        if (IsAlliedVehicle(entry))
+        {
+            AddHull(entry);
+        }
+        else if (IsNeighbour(entry))
+        {
+            _neighbours.Add(entry.Entity);
+        }
+    }
+
+    private void AddHull(in SpatialEntry entry)
+    {
+        var distance = math.distance(entry.Position.xz, _centre);
+        if (_hulls.Length == _hulls.Capacity || distance > _spread + entry.HullReach + HullMargin)
         {
             return;
         }
@@ -69,8 +100,40 @@ internal struct SquadGround : ISpatialVisitor
         _hulls.Add(new Hull(centre, entry.SegmentAxis, entry.Facing, entry.Radius + HullMargin));
     }
 
+    // The squad with the lower entity index keeps its slots; the other yields, so the pair never chases each other.
+    private readonly bool IsNeighbour(in SpatialEntry entry)
+    {
+        if (entry.IsVehicle || entry.Entity.Index >= _squad.Index || _neighbours.Length == _neighbours.Capacity)
+        {
+            return false;
+        }
+
+        if (_relations.IsHostile(_owner, entry.Owner) || !_standing.Contains(entry.Entity))
+        {
+            return false;
+        }
+
+        return math.distance(entry.Position.xz, _centre) <= _spread + entry.Spread + _gap;
+    }
+
     /// <summary>The offset from the centre nearest <paramref name="offset"/> that is off every hull and open.</summary>
     public readonly float2 Place(float2 offset) => CutAtWalls(OffHulls(offset));
+
+    /// <summary>The offset from the centre nearest <paramref name="offset"/> that is clear of the members of squads this one yields to.</summary>
+    public readonly float2 ClearOfSquads(float2 offset)
+    {
+        var point = _centre + offset;
+        // A second pass settles a point pushed out of one member into the next.
+        for (var pass = 0; pass < 2; pass++)
+        {
+            foreach (var squad in _neighbours)
+            {
+                point = _standing.PushClear(squad, point, _gap);
+            }
+        }
+
+        return point - _centre;
+    }
 
     private readonly bool IsAlliedVehicle(in SpatialEntry entry)
     {

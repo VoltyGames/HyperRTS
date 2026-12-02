@@ -72,6 +72,11 @@ public struct SquadSettings
     [Min(0.1f)]
     public float memberSpacing;
 
+    [Tooltip("Closest a halted member stands to a member of another squad that is not an enemy's. A squad moves its slots clear of the members of lower-numbered squads by this much.")]
+    [Unit("m")]
+    [Min(0f)]
+    public float squadGap;
+
     [Tooltip("Metres between the rows of a moving squad's wedge.")]
     [Min(0f)]
     public float wedgeDepth;
@@ -105,7 +110,7 @@ public struct SquadSettings
         crouchSpeed = 0.8f, proneSpeed = 0f,
         retreatSpeed = 1.25f, retreatDamageTaken = 0.5f,
         reinforceCost = 0.75f, reinforceTime = 4f,
-        memberSpacing = 3.5f, wedgeDepth = 1.2f, wedgeWidth = 1f, maxSpread = 3.5f, workSpread = 6f,
+        memberSpacing = 3.5f, squadGap = 0.9f, wedgeDepth = 1.2f, wedgeWidth = 1f, maxSpread = 3.5f, workSpread = 6f,
         catchUp = 0.75f, digRange = 0.25f,
     };
 
@@ -125,6 +130,7 @@ public struct SquadSettings
         ReinforceCost = reinforceCost,
         ReinforceTime = reinforceTime,
         MemberSpacing = memberSpacing,
+        SquadGap = squadGap,
         WedgeDepth = wedgeDepth,
         WedgeWidth = wedgeWidth,
         MaxSpread = maxSpread,

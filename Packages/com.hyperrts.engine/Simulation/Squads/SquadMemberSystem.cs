@@ -20,7 +20,7 @@ namespace HyperRTS.Simulation.Squads
 {
     /// <summary>
     /// Keeps each squad's members in order: sums their health into the squad's and walks them toward their slots, kept
-    /// on open ground and off allied vehicle hulls.
+    /// on open ground, off allied vehicle hulls and clear of other squads' members.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(MovementSystemGroup))]
@@ -39,8 +39,11 @@ namespace HyperRTS.Simulation.Squads
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            var standing = new SquadStanding(16, Allocator.TempJob);
+            new SquadStandingJob { Standing = standing, InsideLookup = SystemAPI.GetComponentLookup<Inside>(true) }.Schedule();
             new MemberJob
             {
+                Standing = standing,
                 Rules = SystemAPI.GetSingleton<SquadRules>(),
                 DeltaTime = SystemAPI.Time.DeltaTime,
                 Grid = SystemAPI.GetSingleton<NavGrid>(),
@@ -50,6 +53,7 @@ namespace HyperRTS.Simulation.Squads
                 WorkLookup = SystemAPI.GetComponentLookup<SquadWork>(true),
                 Deployables = SystemAPI.GetComponentLookup<Deployable>(true),
             }.ScheduleParallel();
+            state.Dependency = standing.Dispose(state.Dependency);
         }
 
         [BurstCompile]
@@ -62,6 +66,7 @@ namespace HyperRTS.Simulation.Squads
             [ReadOnly] public NavGrid Grid;
             [ReadOnly] public SpatialIndex Index;
             public OwnerRelations Relations;
+            [ReadOnly] public SquadStanding Standing;
             [ReadOnly] public ComponentLookup<Inside> InsideLookup;
             [ReadOnly] public ComponentLookup<SquadWork> WorkLookup;
             [ReadOnly] public ComponentLookup<Deployable> Deployables;
@@ -76,7 +81,7 @@ namespace HyperRTS.Simulation.Squads
                 if (!InsideLookup.HasEnabled(entity))
                 {
                     var ground = new SquadGround(Grid, agent, transform.Position.xz, entity, owner.Value, Relations);
-                    ground.FindHulls(Index, Spread(entity, members), DeltaTime);
+                    ground.FindNearby(Index, Standing, Rules, Spread(entity, members), DeltaTime);
                     Walk(entity, members, ground, velocity.Value, speed.Value, transform);
                 }
             }
@@ -144,6 +149,7 @@ namespace HyperRTS.Simulation.Squads
                 var working = WorkLookup.HasEnabled(entity);
                 var action = working ? WorkLookup[entity].Action : MemberAction.None;
                 var reach = speed * Rules.CatchUp * DeltaTime;
+                var halted = !SquadMember.IsMoving(squadVelocity);
                 var rank = 0;
                 for (var i = 0; i < members.Length; i++)
                 {
@@ -163,7 +169,7 @@ namespace HyperRTS.Simulation.Squads
                     else if (!member.HasSpot)
                     {
                         var slot = FormationSlot(entity, rank, living, squadVelocity, transform.Position.xz);
-                        member.Slot = placed ? ground.Place(slot) : slot;
+                        member.Slot = placed ? PlaceSlot(ground, slot, halted) : slot;
                     }
 
                     var length = member.WalkToSlot(reach);
@@ -173,6 +179,13 @@ namespace HyperRTS.Simulation.Squads
                     members[i] = member;
                     rank += crewed ? 0 : 1;
                 }
+            }
+
+            // A halted squad's slot steps clear of the members of squads it yields to, within the spread; the rest only keep to open ground.
+            private readonly float2 PlaceSlot(in SquadGround ground, float2 slot, bool halted)
+            {
+                var clear = halted ? Planar.ClampLength(ground.ClearOfSquads(slot), Rules.MaxSpread) : slot;
+                return ground.Place(clear);
             }
 
             // How far round the centre members may stand: the rules' spread, or further while stragglers catch up.

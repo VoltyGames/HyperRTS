@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HyperRTS.Simulation.Combat.Damage;
 using HyperRTS.Simulation.Common.Combat;
 using HyperRTS.Simulation.Common.Infantry;
@@ -213,5 +214,52 @@ public class SquadTests : SquadFixture
         {
             Assert.Less(member.Offset.x, 1f, "no member past the edge");
         }
+    }
+
+    // Two squads of one owner and a third of another owner stand a metre apart; their rings would overlap.
+    [Test]
+    public void HaltedSquads_StandApartAndSettle()
+    {
+        var squads = new[]
+        {
+            World.SpawnSquad(1, float3.zero),
+            World.SpawnSquad(1, new float3(1f, 0f, 0f)),
+            World.SpawnSquad(2, new float3(0f, 0f, 2f)),
+        };
+
+        World.Run(8f);
+        var before = Standing(squads);
+        World.Tick();
+        var after = Standing(squads);
+
+        var rules = World.Singleton<SquadRules>();
+        for (var i = 0; i < before.Count; i++)
+        {
+            Assert.Less(math.distance(before[i].Position, after[i].Position), 1e-3f, "members have stopped");
+            Assert.LessOrEqual(math.length(after[i].Offset), rules.MaxSpread + 1e-3f, "within the spread");
+            for (var j = i + 1; j < after.Count; j++)
+            {
+                if (after[i].Squad != after[j].Squad)
+                {
+                    var apart = math.distance(after[i].Position, after[j].Position);
+                    Assert.GreaterOrEqual(apart, rules.SquadGap - 0.05f, "members of two squads keep their gap");
+                }
+            }
+        }
+    }
+
+    private List<(Entity Squad, float2 Position, float2 Offset)> Standing(Entity[] squads)
+    {
+        var standing = new List<(Entity, float2, float2)>();
+        foreach (var squad in squads)
+        {
+            var centre = World.GetPosition(squad);
+            foreach (var member in World.Buffer<SquadMember>(squad))
+            {
+                standing.Add((squad, member.Position(centre).xz, member.Offset));
+            }
+        }
+
+        return standing;
     }
 }

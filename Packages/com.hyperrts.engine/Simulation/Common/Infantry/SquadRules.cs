@@ -47,6 +47,9 @@ public struct SquadRules : IComponentData
     /// <summary>Metres of ring a halted squad gives each living member, so a bigger squad spreads wider.</summary>
     public float MemberSpacing;
 
+    /// <summary>Closest a halted member stands to a member of another squad that is not an enemy's, in metres.</summary>
+    public float SquadGap;
+
     /// <summary>Metres between a moving squad's wedge rows.</summary>
     public float WedgeDepth;
 

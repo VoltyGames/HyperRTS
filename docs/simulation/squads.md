@@ -31,11 +31,18 @@ always the sum of its living members'. A dead member keeps its place in the buff
   past `SquadRules.MaxSpread`. A new squad's members start at their first slots. They close at a share of the squad's speed, so a
   straggler runs. Squads inside a container don't walk.
 - **Footing.** `SquadGround` keeps formation slots, and where members get to on the way, off the hulls of allied
-  vehicles round the squad (one `SpatialIndex.QueryHulls` per squad), each moving straight out to its nearer side,
-  then cuts them back to the last cell open to the squad's class on the line from its centre (a `GridRay` over its
-  `NavAccess`). So no soldier stands in a wall or a river, which blast damage reads, and a vehicle driving through
-  parts the squad. Cover spots, crew places and a site's work line are laid out off closed ground and stay as they
-  are. `SquadFootingCheck` asserts both every tick in the squad and Traffic tests.
+  vehicles round the squad, each moving straight out to its nearer side, then cuts them back to the last cell open to
+  the squad's class on the line from its centre (a `GridRay` over its `NavAccess`). So no soldier stands in a wall or
+  a river, which blast damage reads, and a vehicle driving through parts the squad. One `SpatialIndex.QueryHulls` per
+  squad finds the hulls and the nearby squads. Cover spots, crew places and a site's work line are laid out off closed
+  ground and stay as they are. `SquadFootingCheck` asserts both every tick in the squad and Traffic tests.
+- **Squad gap.** Before a tick's walks, `SquadStandingJob` records where every squad's living members stand in a
+  `SquadStanding`, which the parallel walks read while each writes only its own squad. A halted squad moves each
+  formation slot at least `SquadRules.SquadGap` from the members of every other squad that is not hostile to its owner
+  (allies and neutrals) and has a lower entity index, then keeps the slot within `MaxSpread`. The lower squad ignores
+  the higher one, so the pair never chase each other and a chain of squads settles from the lowest up. Members walk to
+  the moved slot at the normal catch-up pace. Moving squads, enemies and members in cover, crew places or work lines
+  are left out. When the spread leaves no room, the slot stays within `MaxSpread` and may sit closer than the gap.
 - **Crushing.** A squad with a `Crushable` (baked from `UnitAuthoring.crush`) is run over by an enemy vehicle
   `Crusher` of at least that size, on neither the air nor the naval layer, moving faster than `Crusher.Pace`.
   `Crusher.Crushes` holds that rule for both `CrushSystem` and steering. `CrushSystem` queues one `DamageEvent` per
