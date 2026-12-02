@@ -46,7 +46,8 @@ cost six texture samples in the forward pass only, nothing with the toggle off. 
 so the toggle turns `_NORMALMAP` on; the depth-normals buffer keeps the base normal.
 
 **Weathering.** The `_WEATHERING` toggle dirties building materials from noise: dirt up wall bases to
-`_WeatheringBaseHeight` above object y 0, streaks growing with height, and mottled, pooled roofs. Object space keeps
+`_WeatheringBaseHeight` above object y 0, thin rain streaks that each start at a random height and fade down the wall
+(a third of their lanes, a few per metre), and mottled, pooled roofs. Object space keeps
 the Meta pass's GI dirt matching. Team paint and glass stay clean. Base dirt needs mesh pivots on the ground.
 
 Ground vehicles with `GrimeAuthoring` collect grime (`GrimeSystem`), mud up to the road wheels' top and dust up to
@@ -82,8 +83,8 @@ state: dark while offline or under construction, with a short flicker on each ch
 A mesh draws while its `HiddenBy` has no `HideReason`. Baking gives every mesh and gameplay root one. `RenderSwitch` sets a
 reason on a root's group or one branch of it and flips `MaterialMeshInfo`'s enable bit, so hiding moves no chunks. Each
 reason has its own bit. The reasons are `Fog`, `Inside`,
-`Stage`, `Part`, `Figure`, `Site`, `Variant` (see [model variants](../simulation/economy.md#line-placement)) and
-`Section`. Effects, sounds and grass stamps that skip unseen units test `FogHidden` and `Inside` on the root.
+`Stage`, `Section`, `Figure`, `Site`, `Variant` (see [model variants](../simulation/economy.md#line-placement)),
+`Garrison`, `Gear` and `Flattened`. Effects, sounds and grass stamps that skip unseen units test `FogHidden` and `Inside` on the root.
 
 ## Level of detail
 

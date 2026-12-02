@@ -7,16 +7,47 @@
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Hash.hlsl"
 
-/** Streaks are a few decimetres wide and run a metre or two before breaking; roof patches span a few metres. */
-#define STREAK_COLUMNS_PER_METRE 2.0
-#define STREAK_RUNS_PER_METRE 0.6
-/** The shader can't see where a wall ends, so streaks grow with height and are whole this many metres up. */
-#define STREAK_FULL_HEIGHT 3.0
+/** Lanes a streak may run down, per metre across the wall; a streak is a fraction of its lane wide. */
+#define STREAK_LANES_PER_METRE 3.0
+/** Metres of wall each lane is cut into; a streak starts somewhere in a cut and fades out below it. */
+#define STREAK_CUT_METRES 2.5
+/** Share of cuts that carry a streak, so most of the wall stays clean. */
+#define STREAK_SHARE 0.35
+/** Roof patches span a few metres. */
 #define MOTTLE_PER_METRE 0.3
 
 /** Weights of the wall (near-vertical) and roof (upward) parts of a surface facing along normalOS. */
 half WallWeight(float3 normalOS) { return 1.0 - smoothstep(0.2, 0.5, abs(normalOS.y)); }
 half RoofWeight(float3 normalOS) { return smoothstep(0.5, 0.9, normalOS.y); }
+
+/**
+ * Strength, 0 to 1, of a rain streak at a wall point: a thin, slightly wavering drip that starts at a random height
+ * in its cut, darkest there, and fades out down the wall. across and height are metres; depth seeds facing walls.
+ */
+half RainStreak(float across, float depth, float height)
+{
+    // Depth shifts the lattice smoothly; hashing its raw bits would sparkle as interpolation jitters them.
+    float wander = (ValueNoise(float2(across * 0.7, height * 1.5 + depth)) - 0.5) * 0.12;
+    float lane = (across + wander + depth * 1.37) * STREAK_LANES_PER_METRE;
+    float laneIndex = floor(lane);
+    float cut = (height + depth * 0.71) / STREAK_CUT_METRES + Random(float3(laneIndex, 0.0, 1.0));
+    float cutIndex = floor(cut);
+    float3 seed = float3(laneIndex, cutIndex, 0.0);
+    if (Random(seed) > STREAK_SHARE)
+    {
+        return 0.0;
+    }
+
+    // Centred somewhere in the lane, a fifth to a half of it wide, with soft edges.
+    float centre = 0.25 + Random(seed + 11.0) * 0.5;
+    float halfWidth = 0.1 + Random(seed + 23.0) * 0.15;
+    half profile = 1.0 - smoothstep(halfWidth * 0.4, halfWidth, abs(frac(lane) - centre));
+    // Starts a random way down its cut and runs on to the cut's foot, fading as it goes.
+    float start = 0.5 + Random(seed + 37.0) * 0.5;
+    half run = saturate(frac(cut) / start);
+    half grain = 0.6 + 0.4 * ValueNoise(float2(lane * 4.0, height * 3.0));
+    return profile * run * run * step(frac(cut), start) * grain;
+}
 
 /** Dirt at the wall base and rain streaks down it. */
 void ApplyWallWeathering(float3 positionOS, float3 normalOS, half amount, inout SurfaceData surface)
@@ -36,12 +67,9 @@ void ApplyWallWeathering(float3 positionOS, float3 normalOS, half amount, inout 
     surface.albedo = lerp(surface.albedo, soiled, dirt);
     surface.smoothness *= 1.0 - dirt * 0.6;
 
-    float column = ValueNoise(float2(across * STREAK_COLUMNS_PER_METRE, depth * 1.7));
-    float run = ValueNoise(float2(across * STREAK_COLUMNS_PER_METRE, height * STREAK_RUNS_PER_METRE + depth));
-    half streak = smoothstep(0.5, 0.8, column) * (0.4 + 0.6 * run) * saturate(height / STREAK_FULL_HEIGHT);
-    streak *= amount * _WeatheringStreaks;
-    half3 stained = lerp(surface.albedo * 0.35, _WeatheringDirtColor.rgb * 0.6, 0.3);
-    surface.albedo = lerp(surface.albedo, stained, saturate(streak * 2.0));
+    half streak = RainStreak(across, depth, height) * amount * _WeatheringStreaks;
+    half3 stained = lerp(surface.albedo * 0.55, _WeatheringDirtColor.rgb * 0.7, 0.3);
+    surface.albedo = lerp(surface.albedo, stained, saturate(streak * 1.6));
 }
 
 /** Mottled roof grime with pooled dirt. */
