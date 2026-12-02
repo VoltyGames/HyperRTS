@@ -63,11 +63,7 @@ public class MachinePartAuthoring : AuthoringBehaviour
             var aims = link || authoring.motion == MachineMotion.Point;
             var place = GetComponent<Transform>();
             DependsOn(authoring.aim);
-            // A non-uniform scale needs a PostTransformMatrix, which LocalTransform alone can't carry.
-            var flags = authoring.motion == MachineMotion.Stretch
-                ? TransformUsageFlags.Dynamic | TransformUsageFlags.NonUniformScale
-                : TransformUsageFlags.Dynamic;
-            var writer = this.Writer(flags);
+            var writer = this.Writer(Usage(authoring.motion));
             writer.Add(new MachinePart
             {
                 Machine = GetEntity(machine, TransformUsageFlags.Dynamic),
@@ -93,5 +89,10 @@ public class MachinePartAuthoring : AuthoringBehaviour
                 writer.Add(new HiddenBy());
             }
         }
+
+        // A non-uniform scale needs a PostTransformMatrix, which LocalTransform alone can't carry.
+        private static TransformUsageFlags Usage(MachineMotion motion) => motion == MachineMotion.Stretch
+            ? TransformUsageFlags.Dynamic | TransformUsageFlags.NonUniformScale
+            : TransformUsageFlags.Dynamic;
     }
 }
