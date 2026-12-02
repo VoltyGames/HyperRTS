@@ -1,15 +1,10 @@
-// HyperRTS/Terrain hex grid (Mikkelsen, "Practical Real-Time Hex-Tiling", JCGT 2022): the cells and blend weights
+// HyperRTS hex grid (Mikkelsen, "Practical Real-Time Hex-Tiling", JCGT 2022): the cells and blend weights
 // that keep a tiled texture from visibly repeating.
 #ifndef HYPERRTS_HEX_GRID_INCLUDED
 #define HYPERRTS_HEX_GRID_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Hash.hlsl"
-
-// Turns uv clockwise by rotation, the turn's (cos, sin); hex cells and the terrain layers share it.
-float2 RotateUV(float2 uv, float2 rotation)
-{
-    return float2(uv.x * rotation.x - uv.y * rotation.y, uv.x * rotation.y + uv.y * rotation.x);
-}
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/RotateUV.hlsl"
 
 // Hex grid vertices per tile, as in the paper.
 #define HEX_GRID_SCALE 3.4641016

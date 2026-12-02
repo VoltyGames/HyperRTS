@@ -126,7 +126,7 @@ Shader "HyperRTS/LitTeam"
             HLSLPROGRAM
             #pragma target 2.0
             #pragma vertex LitTeamForwardVertex
-            #pragma fragment LitTeamPassFragment
+            #pragma fragment LitTeamForwardFragment
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamVertexKeywords.hlsl"
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamForwardKeywords.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamForwardPass.hlsl"

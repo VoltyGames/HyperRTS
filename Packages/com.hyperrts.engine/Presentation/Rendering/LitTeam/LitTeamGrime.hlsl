@@ -17,7 +17,48 @@
 float4 _HyperRTSDustColor;
 float4 _HyperRTSMudColor;
 
-// Team paint stays clean of dust, as it does of weathering, so a dusty hull still shows its owner.
+// Dust is thinner with height, and broken up by the noise. Team paint stays clean of it, as it does of weathering, so
+// a dusty hull still shows its owner. Returns the dust, which thins the metal.
+half ApplyGrimeDust(float coarse, float height, float dustTop, half teamMask, inout SurfaceData surface)
+{
+    float dustReach = 1.0 - smoothstep(0.0, dustTop, height);
+    float dustCut = 1.0 - smoothstep(dustTop * 0.8, dustTop, height);
+    half dust = saturate((_Grime.x * (0.4 + dustReach * 0.9) + (coarse - 0.5) * 0.5 - 0.25) * 4.0) * dustCut;
+    dust *= 1.0 - teamMask;
+    surface.albedo = lerp(surface.albedo, _HyperRTSDustColor.rgb, dust * lerp(DUST_FILM_TOP, DUST_FILM_FOOT, dustReach));
+    surface.smoothness = lerp(surface.smoothness, surface.smoothness * 0.35, dust);
+    return dust;
+}
+
+// Returns the mud, which thins the metal.
+half ApplyGrimeMud(float coarse, float fine, float height, float mudTop, inout SurfaceData surface)
+{
+    float mudReach = 1.0 - smoothstep(0.5 * mudTop, mudTop, height);
+    float mudCut = 1.0 - smoothstep(0.75 * mudTop, mudTop, height);
+    half mud = saturate((_Grime.y * (0.5 + mudReach) + (fine * 0.6 + coarse * 0.4 - 0.5) * 0.7 - 0.36) * 5.0) * mudCut;
+    surface.albedo = lerp(surface.albedo, _HyperRTSMudColor.rgb, mud * 0.95);
+    surface.smoothness = lerp(surface.smoothness, 0.3, mud);
+    return mud;
+}
+
+void ApplyGrimeWet(float height, float mudTop, inout SurfaceData surface)
+{
+    half wet = _Grime.z * (1.0 - smoothstep(0.0, mudTop * 1.5, height));
+    surface.albedo *= lerp(1.0, 0.6, wet);
+    surface.smoothness = saturate(surface.smoothness + wet * 0.25);
+}
+
+void ApplyGrimeSoot(float3 positionOS, inout SurfaceData surface)
+{
+    half soot = 0.0;
+    if (_Grime.w > 0.0)
+    {
+        soot = saturate((_Grime.w * 1.1 + (ValueNoise(positionOS * 3.0) - 0.5) * 0.8 - 0.42) * 3.0);
+    }
+    surface.albedo *= lerp(1.0, 0.25, soot * 0.85);
+    surface.smoothness *= lerp(1.0, 0.4, soot);
+}
+
 // positionOS is the vertex as modelled, so the noise and band stay put on a skinned or moving surface.
 void ApplyGrime(float3 positionOS, half teamMask, inout SurfaceData surface)
 {
@@ -37,38 +78,12 @@ void ApplyGrime(float3 positionOS, half teamMask, inout SurfaceData surface)
     {
         fine = ValueNoise(positionOS * 29.0);
     }
-    half3 albedo = surface.albedo;
-    half smoothness = surface.smoothness;
     half metallic = surface.metallic;
 
-    // Thinner with height, and broken up by the noise.
-    float dustReach = 1.0 - smoothstep(0.0, dustTop, height);
-    float dustCut = 1.0 - smoothstep(dustTop * 0.8, dustTop, height);
-    half dust = saturate((_Grime.x * (0.4 + dustReach * 0.9) + (coarse - 0.5) * 0.5 - 0.25) * 4.0) * dustCut;
-    dust *= 1.0 - teamMask;
-    albedo = lerp(albedo, _HyperRTSDustColor.rgb, dust * lerp(DUST_FILM_TOP, DUST_FILM_FOOT, dustReach));
-    smoothness = lerp(smoothness, smoothness * 0.35, dust);
-
-    float mudReach = 1.0 - smoothstep(0.5 * mudTop, mudTop, height);
-    float mudCut = 1.0 - smoothstep(0.75 * mudTop, mudTop, height);
-    half mud = saturate((_Grime.y * (0.5 + mudReach) + (fine * 0.6 + coarse * 0.4 - 0.5) * 0.7 - 0.36) * 5.0) * mudCut;
-    albedo = lerp(albedo, _HyperRTSMudColor.rgb, mud * 0.95);
-    smoothness = lerp(smoothness, 0.3, mud);
-
-    half wet = _Grime.z * (1.0 - smoothstep(0.0, mudTop * 1.5, height));
-    albedo *= lerp(1.0, 0.6, wet);
-    smoothness = saturate(smoothness + wet * 0.25);
-
-    half soot = 0.0;
-    if (_Grime.w > 0.0)
-    {
-        soot = saturate((_Grime.w * 1.1 + (ValueNoise(positionOS * 3.0) - 0.5) * 0.8 - 0.42) * 3.0);
-    }
-    albedo *= lerp(1.0, 0.25, soot * 0.85);
-    smoothness *= lerp(1.0, 0.4, soot);
-
-    surface.albedo = albedo;
-    surface.smoothness = smoothness;
+    half dust = ApplyGrimeDust(coarse, height, dustTop, teamMask, surface);
+    half mud = ApplyGrimeMud(coarse, fine, height, mudTop, surface);
+    ApplyGrimeWet(height, mudTop, surface);
+    ApplyGrimeSoot(positionOS, surface);
     surface.metallic = metallic * (1.0 - max(dust, mud));
 }
 

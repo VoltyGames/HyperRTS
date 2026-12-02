@@ -1,8 +1,8 @@
-// HyperRTS/Flag's prepasses: the cloth from FlagCloth.hlsl through DisplacedPasses.hlsl.
+// HyperRTS/Flag's prepasses: the cloth from FlagInput.hlsl through DisplacedPasses.hlsl.
 #ifndef HYPERRTS_FLAG_PASSES_INCLUDED
 #define HYPERRTS_FLAG_PASSES_INCLUDED
 
-#include "Packages/com.hyperrts.engine/Presentation/Flags/FlagCloth.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Flags/FlagInput.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wind.hlsl"
 
 // Both sides of the cloth show, so each side's normal faces its viewer.

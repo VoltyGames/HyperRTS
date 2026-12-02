@@ -11,6 +11,13 @@
 #define HYPERRTS_GROUND_RANGE 10.0
 #define HYPERRTS_GROUND_LEVEL_BIAS (40.0 / 255.0)
 
+// How level a building's footprint makes the ground: 1 inside the half extents, easing to 0 over the skirt.
+float LevelSkirtWeight(float2 local, float2 halfExtent, float skirt)
+{
+    float gap = length(max(abs(local) - halfExtent, 0.0));
+    return smoothstep(0.0, 1.0, 1.0 - gap / skirt);
+}
+
 // The rut ramp the brush stamps rises by RUT_RAMP across the rut; the ground reads it as rut from RUT_EDGE and fully
 // dark from RUT_FULL, so the edge sits at 1 - RUT_EDGE / RUT_RAMP of the half width.
 #define RUT_RAMP 1.5

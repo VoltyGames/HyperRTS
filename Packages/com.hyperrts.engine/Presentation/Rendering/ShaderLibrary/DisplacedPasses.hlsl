@@ -85,14 +85,14 @@ half4 DepthFrag(DisplacedVaryings input) : SV_Target
     return input.positionCS.z;
 }
 
-half4 DepthNormalsFrag(DisplacedVaryings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
+half4 DepthNormalsFrag(DisplacedVaryings input, bool front : SV_IsFrontFace) : SV_Target
 {
     UNITY_SETUP_INSTANCE_ID(input);
     ClipDisplaced(input.uv, input.positionCS);
     DISPLACED_VIEW_FADE(input.positionCS);
     half3 normalWS = normalize(input.normalWS);
 #if defined(DISPLACED_FACING_NORMALS)
-    normalWS *= IS_FRONT_VFACE(face, 1.0, -1.0);
+    normalWS *= (front ? 1.0 : -1.0);
 #endif
     return half4(normalWS, 0.0);
 }

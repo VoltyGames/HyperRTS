@@ -2,8 +2,9 @@
 #ifndef HYPERRTS_TERRAIN_PIXEL_INCLUDED
 #define HYPERRTS_TERRAIN_PIXEL_INCLUDED
 
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainInput.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Triplanar.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainSurface.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
 
 // The row map holds the rows' direction (x east, y north); u then runs along it. Unturned off the fields.
 float2 RowTurn(float2 uv)
@@ -15,7 +16,7 @@ float2 RowTurn(float2 uv)
 }
 
 // Sharpened triplanar weights, faded in from _TriplanarStart degrees of slope, so gentle ground stays top-projected.
-void SideShares(inout TerrainPixel pixel, half3 normalWS)
+void SideShares(inout GroundPixel pixel, half3 normalWS)
 {
     half3 weights = TriplanarWeights(normalWS);
     half slope = degrees(acos(saturate(normalWS.y)));
@@ -25,15 +26,13 @@ void SideShares(inout TerrainPixel pixel, half3 normalWS)
     pixel.sideWeights = weights.xz / max(sides, 1e-4);
 }
 
-TerrainPixel GetTerrainPixel(float2 uv, float3 positionWS, half3 normalWS)
+GroundPixel GetTerrainPixel(float2 uv, float3 positionWS, half3 normalWS)
 {
-    TerrainPixel pixel;
+    GroundPixel pixel;
     pixel.positionWS = positionWS;
     pixel.dPdx = ddx(positionWS);
     pixel.dPdy = ddy(positionWS);
     pixel.xz = positionWS.xz;
-    pixel.dx = pixel.dPdx.xz;
-    pixel.dy = pixel.dPdy.xz;
     pixel.frame = TerrainFrame(normalWS);
     pixel.distance = length(positionWS - GetCameraPositionWS());
     pixel.far = saturate((pixel.distance - _FarStart) / (_FarEnd - _FarStart)) * _FarBlend;

@@ -122,9 +122,10 @@ half3 FoliageNormal(Attributes input)
 float3 SwayFoliage(Attributes input, float4x4 objectToWorld, float3 placed, float3 origin, WindFrame frame)
 {
 #if defined(_TREE_WIND)
-    TreeWindSettings settings = TreeWind(_WindStrength, _WindSpeed, _BranchSway, _CardFlutter, _TreeHeight, _WindScale);
-    TreeWindVertex v = TreeWindData(placed, input.uv2, input.uv3, input.uv4, input.color);
-    return SinkIntoCrater(mul(objectToWorld, float4(TreeWindPosition(v, settings, frame), 1.0)).xyz, origin);
+    TreeWindSettings settings = CreateTreeWindSettings(_WindStrength, _WindSpeed, _BranchSway, _CardFlutter, _TreeHeight,
+        _WindScale);
+    float3 swayed = TreeWindFromMesh(placed, input.uv2, input.uv3, input.uv4, input.color, settings, frame);
+    return SinkIntoCrater(mul(objectToWorld, float4(swayed, 1.0)).xyz, origin);
 #else
     float3 swayed = PlantWindPosition(placed, origin, _WindStrength, _WindSpeed, _Flutter, _WindScale, frame);
     return SinkIntoCrater(swayed, origin);

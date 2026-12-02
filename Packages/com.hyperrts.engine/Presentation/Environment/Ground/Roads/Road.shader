@@ -1,6 +1,6 @@
 // Road on a ribbon mesh over the terrain: U across (0..1), V along in metres, vertex alpha fading ends and junctions.
 // No depth write, so decals, SSAO and fog of war still see the terrain under it. Needs mesh normals and tangents.
-// Follows craters and takes the terrain's stains (TerrainStains.hlsl), so its _Stain* properties are set alike.
+// Follows craters and takes the terrain's stains (GroundStains.hlsl), so its _Stain* properties are set alike.
 Shader "HyperRTS/Road"
 {
     Properties
@@ -61,6 +61,7 @@ Shader "HyperRTS/Road"
         }
 
         HLSLINCLUDE
+        #pragma target 4.5
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
         TEXTURE2D(_BaseMap);
@@ -91,7 +92,7 @@ Shader "HyperRTS/Road"
             half _RutWidth;
             half _RutPuddles;
             half _EdgePuddles;
-            #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainStainInput.hlsl"
+            #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/StainProperties.hlsl"
         CBUFFER_END
         ENDHLSL
 
@@ -106,7 +107,6 @@ Shader "HyperRTS/Road"
             Cull Back
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/LightingKeywords.hlsl"
@@ -124,7 +124,6 @@ Shader "HyperRTS/Road"
             Cull Off
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex MetaPassVertex
             #pragma fragment MetaPassFragment
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/MetaPass.hlsl"

@@ -1,6 +1,6 @@
 // HyperRTS/Flag's inputs and cloth motion, shared by every pass so the SRP Batcher sees one UnityPerMaterial layout.
-#ifndef HYPERRTS_FLAG_CLOTH_INCLUDED
-#define HYPERRTS_FLAG_CLOTH_INCLUDED
+#ifndef HYPERRTS_FLAG_INPUT_INCLUDED
+#define HYPERRTS_FLAG_INPUT_INCLUDED
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/ClothWave.hlsl"

@@ -30,13 +30,16 @@ Shader "HyperRTS/Bark"
             "AlwaysRenderMotionVectors" = "true"
         }
 
+        HLSLINCLUDE
+        #pragma target 4.5
+        ENDHLSL
+
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex DisplacedLitVertex
             #pragma fragment LitPassFragment
 
@@ -64,7 +67,6 @@ Shader "HyperRTS/Bark"
             ColorMask 0
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex DisplacedLitVertex
             #pragma fragment ShadowPassFragment
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/InstancingKeywords.hlsl"
@@ -85,7 +87,6 @@ Shader "HyperRTS/Bark"
             ColorMask R
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex DisplacedLitVertex
             #pragma fragment DepthOnlyFragment
             #pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -105,7 +106,6 @@ Shader "HyperRTS/Bark"
             ZWrite On
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex DisplacedLitVertex
             #pragma fragment DepthNormalsFragment
             #pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -126,7 +126,6 @@ Shader "HyperRTS/Bark"
             ColorMask RG
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex MotionVert
             #pragma fragment MotionFrag
             #pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -145,7 +144,6 @@ Shader "HyperRTS/Bark"
             Cull Off
 
             HLSLPROGRAM
-            #pragma target 4.5
             #pragma vertex UniversalVertexMeta
             #pragma fragment UniversalFragmentMetaLit
             #pragma shader_feature EDITOR_VISUALIZATION

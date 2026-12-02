@@ -46,9 +46,8 @@ TEXTURE2D(_MaskMap);    SAMPLER(sampler_MaskMap);
 
 float3 BarkWindPosition(float3 positionOS, float2 uv2, float2 uv3, float2 uv4, half4 color, WindFrame frame)
 {
-    TreeWindSettings settings = TreeWind(_WindStrength, _WindSpeed, _BranchSway, 0.0, _TreeHeight, _WindScale);
-    TreeWindVertex v = TreeWindData(positionOS, uv2, uv3, uv4, color);
-    return SinkObjectIntoCrater(TreeWindPosition(v, settings, frame), 0.0);
+    TreeWindSettings settings = CreateTreeWindSettings(_WindStrength, _WindSpeed, _BranchSway, 0.0, _TreeHeight, _WindScale);
+    return SinkObjectIntoCrater(TreeWindFromMesh(positionOS, uv2, uv3, uv4, color, settings, frame), 0.0);
 }
 
 // URP's pass files call this by name.

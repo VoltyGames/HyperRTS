@@ -22,7 +22,7 @@ public static class RowCropPlacement
     public static Vector2 Spot(RowCropField field, int row, int plant, float rowSpacing, float plantSpacing) =>
         field.origin + field.across * (row * rowSpacing) + field.along * (plant * plantSpacing);
 
-    public static bool Owns(Rect tile, Vector2 spot)
+    public static bool InTile(Rect tile, Vector2 spot)
     {
         var insideX = spot.x >= tile.xMin && spot.x < tile.xMax;
         var insideZ = spot.y >= tile.yMin && spot.y < tile.yMax;

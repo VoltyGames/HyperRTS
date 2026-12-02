@@ -70,7 +70,7 @@ int2 JobCell(ScatterJob job, uint index)
 }
 
 // Each spot belongs to one tile, so plants on a tile edge aren't grown twice.
-bool Owns(float2 tileMin, float2 spot)
+bool InTile(float2 tileMin, float2 spot)
 {
     float2 tileMax = tileMin + _TileSize;
     return all(spot >= tileMin) && all(spot < tileMax);

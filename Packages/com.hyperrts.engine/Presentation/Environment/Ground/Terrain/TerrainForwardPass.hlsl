@@ -1,16 +1,19 @@
-// HyperRTS/Terrain forward pass: the layered ground lit with its trample, stains, craters and wetness.
+// HyperRTS/Terrain forward pass: the layered ground lit with its trample, stains, craters and wetness (the ground tint
+// map's damp hollows, raised by the weather's wetness in Wetness.hlsl).
 #ifndef HYPERRTS_TERRAIN_FORWARD_PASS_INCLUDED
 #define HYPERRTS_TERRAIN_FORWARD_PASS_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneLighting.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainSurfaceData.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainPixel.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainLayers.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainMicro.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Stamps/Trample.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainWetness.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainCraterGround.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundStains.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundCrater.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wetness.hlsl"
 
 #define RUT_DEPTH 0.12
 #define RUT_DARKENING 0.4
@@ -54,7 +57,7 @@ TerrainForwardVaryings TerrainForwardVertex(TerrainAttributes input)
 }
 
 // Returns where puddles gather, and the tracks it read, zero without maps.
-half ApplyTrample(inout TerrainSurface surface, float2 positionXZ, out TrackSample tracks)
+half ApplyTrample(inout GroundSurface surface, float2 positionXZ, out TrackSample tracks)
 {
     tracks = (TrackSample)0;
     UNITY_BRANCH
@@ -80,7 +83,43 @@ half ApplyTrample(inout TerrainSurface surface, float2 positionXZ, out TrackSamp
     return max(tracks.depth, CRATER_PUDDLE * bowl);
 }
 
-InputData TerrainInputData(TerrainForwardVaryings input, TerrainPixel pixel, half3 normalTS)
+// How readily water stands here: broad noise, damp hollows and ruts place whole pools, fine noise only ragged their
+// edges. Two unrelated broad scales keep pools off the tile grid. Explicit gradients, as it runs in a branch.
+half PuddleCollect(GroundSurface surface, half dampness, half rut, float2 st, float2 dx, float2 dy)
+{
+    half near = SAMPLE_TEXTURE2D_GRAD(_NoiseMap, sampler_LinearRepeat, st, dx, dy).g;
+    half wide = SAMPLE_TEXTURE2D_GRAD(_NoiseMap, sampler_LinearRepeat, st * 0.41 + 0.37, dx * 0.41, dy * 0.41).g;
+    half fine = SAMPLE_TEXTURE2D_GRAD(_NoiseMap, sampler_LinearRepeat, st * 2.7, dx * 2.7, dy * 2.7).b;
+    half broad = (near + wide) * 0.5;
+    half edge = (fine - 0.5) * 0.3 + (0.5 - surface.height) * 0.3;
+    return (broad - 0.5) * 2.0 + dampness * 0.6 + rut * 1.2 + edge;
+}
+
+void ApplyWetness(inout GroundSurface surface, half dampness, half rut, float2 positionXZ)
+{
+    Wet(surface.albedo, surface.smoothness, surface.normalTS, dampness, _WetDarkening, _WetSmoothness);
+    float2 st = positionXZ / _PuddleNoiseSize;
+    float2 dx = ddx(st);
+    float2 dy = ddy(st);
+
+    UNITY_BRANCH
+    if (!RainWet())
+    {
+        return;
+    }
+
+    // Grass sheds rain, so it darkens and pools less.
+    half shed = lerp(1.0, _GrassWetness, surface.grass);
+    // Rain has its own, less glossy wetting: from the camera's pitch a glossy field mirrors the sky and turns grey.
+    Wet(surface.albedo, surface.smoothness, surface.normalTS, max(_HyperRTSWetness * shed - dampness, 0.0),
+        _RainDarkening, _RainSmoothness);
+    half collect = PuddleCollect(surface, dampness, rut, st, dx, dy) * shed;
+    half puddles = RainPuddles(surface.albedo, surface.smoothness, surface.normalTS, collect, _PuddleCoverage,
+        _PuddleSmoothness);
+    surface.occlusion = lerp(surface.occlusion, 1.0, puddles * 0.5);
+}
+
+InputData TerrainInputData(TerrainForwardVaryings input, GroundPixel pixel, half3 normalTS)
 {
     InputData inputData = GroundInputData(input.positionWS, input.positionCS, pixel.frame, normalTS);
 
@@ -109,8 +148,8 @@ void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : S
     )
 {
     ClipHoles(input.uv);
-    TerrainPixel pixel = GetTerrainPixel(input.uv, input.positionWS, TerrainNormalWS(input.uv, input.normalWS));
-    TerrainSurface surface = BlendLayers(input.uv, pixel);
+    GroundPixel pixel = GetTerrainPixel(input.uv, input.positionWS, TerrainNormalWS(input.uv, input.normalWS));
+    GroundSurface surface = BlendLayers(input.uv, pixel);
     #ifdef TERRAIN_HIGH_DETAIL
         ApplyMicro(surface, pixel);
     #endif
@@ -121,7 +160,7 @@ void TerrainForwardFragment(TerrainForwardVaryings input, out half4 outColor : S
     ApplyCraterGround(surface, pixel, tracks.crater, tracks.scorch);
     ApplyWetness(surface, dampness, max(rut, mud), input.positionWS.xz);
     InputData inputData = TerrainInputData(input, pixel, surface.normalTS);
-    SurfaceData surfaceData = TerrainSurfaceData(surface);
+    SurfaceData surfaceData = GroundSurfaceData(surface);
     #ifdef _DBUFFER
         const bool isSpecularSetup = false;
         ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData, isSpecularSetup);

@@ -52,7 +52,7 @@ WindFrame WindLastFrame()
     return frame;
 }
 
-TreeWindSettings TreeWind(float trunkSway, float speed, float branchSway, float cardFlutter, float height, float scale)
+TreeWindSettings CreateTreeWindSettings(float trunkSway, float speed, float branchSway, float cardFlutter, float height, float scale)
 {
     TreeWindSettings s;
     s.trunkSway = trunkSway;
@@ -62,18 +62,6 @@ TreeWindSettings TreeWind(float trunkSway, float speed, float branchSway, float 
     s.height = height;
     s.scale = scale;
     return s;
-}
-
-TreeWindVertex TreeWindData(float3 positionOS, float2 uv2, float2 uv3, float2 uv4, half4 color)
-{
-    TreeWindVertex v;
-    v.positionOS = positionOS;
-    v.branchPivot = float3(uv2.xy, uv3.x);
-    v.cardPivot = float3(uv3.y, uv4.xy);
-    v.flex = color.g;
-    v.stiffness = color.b;
-    v.flutter = color.a;
-    return v;
 }
 
 // The passing gust at a world point: -1 in a lull to 1 at its peak.
@@ -198,6 +186,20 @@ float3 TreeWindPosition(TreeWindVertex v, TreeWindSettings s, WindFrame frame)
     }
     // Downwash and blasts bend even vegetation the climate keeps still.
     return TrunkGust(p, s, origin, frame);
+}
+
+// A tree mesh vertex's wind data from its UV2 to UV4 and colour, swayed in object space.
+float3 TreeWindFromMesh(float3 positionOS, float2 uv2, float2 uv3, float2 uv4, half4 color, TreeWindSettings settings,
+    WindFrame frame)
+{
+    TreeWindVertex v;
+    v.positionOS = positionOS;
+    v.branchPivot = float3(uv2.xy, uv3.x);
+    v.cardPivot = float3(uv3.y, uv4.xy);
+    v.flex = color.g;
+    v.stiffness = color.b;
+    v.flutter = color.a;
+    return TreeWindPosition(v, settings, frame);
 }
 
 // Metres a plant without wind data leans downwind per metre of height.

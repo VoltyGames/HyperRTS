@@ -3,11 +3,13 @@
 #ifndef HYPERRTS_TERRAIN_LAYERS_INCLUDED
 #define HYPERRTS_TERRAIN_LAYERS_INCLUDED
 
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainInput.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/RotateUV.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/HexGrid.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainHexTiling.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainLayerParams.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainPixel.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainTriplanar.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainParallax.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainMicro.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/VegetationMath.hlsl"
 
 #define TERRAIN_MAX_LAYERS 16
@@ -60,13 +62,13 @@ void FadeBlend(inout TerrainBlend blend, float keep)
     blend.grass *= keep;
 }
 
-void AddLayer(inout TerrainBlend blend, uint layer, half weight, TerrainPixel pixel)
+void AddLayer(inout TerrainBlend blend, uint layer, half weight, GroundPixel pixel)
 {
     TerrainLayerParams params = LoadLayerParams(layer, pixel.rowTurn);
     // Explicit gradients (texture detail level): hex cells jump at their edges and layers are sampled inside branches.
     float2 st = RotateAndTile(pixel.xz, params);
-    float2 dx = RotateAndTile(pixel.dx, params);
-    float2 dy = RotateAndTile(pixel.dy, params);
+    float2 dx = RotateAndTile(pixel.dPdx.xz, params);
+    float2 dy = RotateAndTile(pixel.dPdy.xz, params);
     TerrainHex hex = GetHex(st, dx, dy, layer, params.hex);
     TerrainSides sides = GetSides(pixel, params, layer);
     half4 albedo = WithSides(LayerAlbedo(hex, st, dx, dy, pixel.far),
@@ -110,10 +112,10 @@ half LayerWeight(half4 control0, half4 control1, half4 control2, half4 control3,
 }
 
 // relief scales the layers' normal detail, which softens with distance so far ground keeps its colour, not its bumps.
-TerrainSurface ResolveBlend(TerrainBlend blend, half relief)
+GroundSurface ResolveBlend(TerrainBlend blend, half relief)
 {
     float scale = 1.0 / max(blend.total, 1e-6);
-    TerrainSurface surface;
+    GroundSurface surface;
     surface.albedo = blend.albedo * scale;
     surface.normalTS = normalize(float3(blend.normal.xy * relief, blend.normal.z + 1e-5));
     surface.smoothness = blend.smoothness * scale;
@@ -146,7 +148,7 @@ float2 WarpedControlUV(float2 uv, float2 positionXZ)
     return ControlUV(uv) + noise * 2.0 * _ControlWarp * _Control0_TexelSize.xy;
 }
 
-TerrainSurface BlendLayers(float2 uv, inout TerrainPixel pixel)
+GroundSurface BlendLayers(float2 uv, inout GroundPixel pixel)
 {
     float2 controlUV = WarpedControlUV(uv, pixel.xz);
     half4 control0 = SAMPLE_TEXTURE2D(_Control0, sampler_LinearClamp, controlUV);
@@ -174,8 +176,8 @@ TerrainSurface BlendLayers(float2 uv, inout TerrainPixel pixel)
 }
 
 // The map's ground tint and world-noise variation (broad light and dark, smaller warm and cool patches), scaled by the
-// layers' tint strength. Returns the tint's dampness for TerrainWetness.hlsl.
-half ApplyGroundTint(inout TerrainSurface surface, float2 uv, float2 positionXZ)
+// layers' tint strength. Returns the tint's dampness for ApplyWetness.
+half ApplyGroundTint(inout GroundSurface surface, float2 uv, float2 positionXZ)
 {
     half4 groundTint = SAMPLE_TEXTURE2D(_GroundTintMap, sampler_LinearClamp, uv);
     half2 noise = SAMPLE_TEXTURE2D(_NoiseMap, sampler_LinearRepeat, positionXZ / _VariationSize).gb;

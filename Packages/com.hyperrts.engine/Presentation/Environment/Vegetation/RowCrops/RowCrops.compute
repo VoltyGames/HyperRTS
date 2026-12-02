@@ -149,7 +149,7 @@ void Plant(uint3 id : SV_DispatchThreadID)
     int plant = cell.y;
     RowCropField field = _Fields[job.id];
     float2 spot = field.origin + field.across * (row * _Planting.x) + field.along * (plant * _Planting.y);
-    if (!Owns(job.tileMin, spot))
+    if (!InTile(job.tileMin, spot))
     {
         return;
     }

@@ -51,7 +51,7 @@ public class RowCropTests
             for (var plant = -400; plant <= 400; plant++)
             {
                 var spot = RowCropPlacement.Spot(field, row, plant, RowSpacing, PlantSpacing);
-                if (!RowCropPlacement.Owns(area, spot))
+                if (!RowCropPlacement.InTile(area, spot))
                 {
                     continue;
                 }
@@ -190,7 +190,7 @@ public class RowCropTests
         {
             var row = job.first.x + thread % job.count.x;
             var plant = job.first.y + thread / job.count.x;
-            if (RowCropPlacement.Owns(tile, RowCropPlacement.Spot(field, row, plant, RowSpacing, PlantSpacing)))
+            if (RowCropPlacement.InTile(tile, RowCropPlacement.Spot(field, row, plant, RowSpacing, PlantSpacing)))
             {
                 grown.Add((row, plant));
             }

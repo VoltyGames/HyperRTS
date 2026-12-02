@@ -20,8 +20,7 @@ void EffectDistort_float(float2 UV, float3 WorldPosition, UnityTexture2D NormalM
     float4 screen = ComputeScreenPos(TransformWorldToHClip(WorldPosition));
     float2 screenUV = screen.xy / screen.w;
     float eyeDepth = screen.w;
-    float sceneDepth = EyeDepth(SampleSceneDepth(screenUV));
-    float soft = saturate((sceneDepth - eyeDepth) / max(SoftFade, 0.001));
+    float soft = DepthFade(screenUV, eyeDepth, SoftFade);
     // Bending the scene inside the fog would show what the fog hides.
     float weight = Weight * soft * (1.0 - FogOfWarAt(WorldPosition).a);
     float2 bend = UnpackNormal(SAMPLE_TEXTURE2D(NormalMap.tex, NormalMap.samplerstate, UV + Scroll * _Time.y)).xy;

@@ -1,4 +1,4 @@
-// A building's flag from a texture array, with a team band at the hoist, waving downwind as cloth (FlagCloth.hlsl).
+// A building's flag from a texture array, with a team band at the hoist, waving downwind as cloth (FlagInput.hlsl).
 // FlagSystem sets _FlagState and _FlagColor per entity (DOTS instancing).
 Shader "HyperRTS/Flag"
 {
@@ -28,7 +28,7 @@ Shader "HyperRTS/Flag"
 
         HLSLINCLUDE
         #pragma target 4.5
-        #include "Packages/com.hyperrts.engine/Presentation/Flags/FlagCloth.hlsl"
+        #include "Packages/com.hyperrts.engine/Presentation/Flags/FlagInput.hlsl"
         ENDHLSL
 
         Pass

@@ -1,10 +1,12 @@
-// HyperRTS/Terrain crater ground: the earth a blast dug up, over the bowls it dented in the tracks map. Projected from
+// HyperRTS crater ground: the earth a blast dug up, over the bowls it dented in the tracks map. Projected from
 // three sides (triplanar), so a steep bowl wall keeps its texel size. The includer declares the _StainCrater*
 // textures' tile and smoothness with the other _Stain* fields.
-#ifndef HYPERRTS_TERRAIN_CRATER_GROUND_INCLUDED
-#define HYPERRTS_TERRAIN_CRATER_GROUND_INCLUDED
+#ifndef HYPERRTS_GROUND_CRATER_INCLUDED
+#define HYPERRTS_GROUND_CRATER_INCLUDED
 
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainStains.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/HexGrid.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundStains.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Triplanar.hlsl"
 
 #define CRATER_GROUND_START 0.03 // metres dented from which dug earth shows
@@ -17,7 +19,7 @@ TEXTURE2D(_StainCraterNormal);
 TEXTURE2D(_StainCraterMask);
 
 // One side projection (SideProjection's side 0 or 1). Returns its normal in world space.
-StainSample SampleCraterSide(TerrainPixel pixel, uint side, half3 normalWS)
+StainSample SampleCraterSide(GroundPixel pixel, uint side, half3 normalWS)
 {
     half3 axisSigns = AxisSigns(normalWS);
     float2 uv = SideProjection(pixel.positionWS, side, axisSigns) / _StainCraterTile;
@@ -33,7 +35,7 @@ StainSample SampleCraterSide(TerrainPixel pixel, uint side, half3 normalWS)
 }
 
 // The earth from above, hex tiled, with the two sides mixed in by how steep the ground is. Normal in tangent space.
-StainSample SampleCraterGround(TerrainPixel pixel)
+StainSample SampleCraterGround(GroundPixel pixel)
 {
     half3 normalWS = pixel.frame[2];
     half3 weights = TriplanarWeights(normalWS);
@@ -65,7 +67,7 @@ StainSample SampleCraterGround(TerrainPixel pixel)
 
 // Dug earth over the char and ash in the bowls scars dented, darker where the blast scorched them; the thrown-earth
 // lips keep the burn's char and rays. Takes the metres sunk and the scorch from the tracks map the caller read.
-void ApplyCraterGround(inout TerrainSurface surface, TerrainPixel pixel, float sunk, half scorch)
+void ApplyCraterGround(inout GroundSurface surface, GroundPixel pixel, float sunk, half scorch)
 {
     UNITY_BRANCH
     if (sunk <= 0.0)

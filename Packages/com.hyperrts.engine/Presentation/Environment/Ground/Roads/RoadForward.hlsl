@@ -6,10 +6,12 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneLighting.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainSurfaceData.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundColor.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/WorldRect.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wetness.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Craters/CraterSink.hlsl"
-#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainCraterGround.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundCrater.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BuildingFootprints.hlsl"
 
 // A bowl this deep breaks the road: it is gone by the far depth.
@@ -80,11 +82,6 @@ half PuddleCollect(Varyings input, float2 st, float2 dx, float2 dy)
     return max(rut, edge) + (noise - 0.5) * 1.2;
 }
 
-// The map's top-down ground colour (GroundColor); the rect is zero where a map has none.
-TEXTURE2D(_HyperRTSGroundColor);
-SAMPLER(sampler_HyperRTSGroundColor);
-float4 _HyperRTSGroundRect;
-
 // The broad patches span this many edge noise tiles, so they read as wear, not grain.
 #define ROAD_PATCH_TILES 5.0
 
@@ -113,7 +110,7 @@ half3x3 RoadTangentToWorld(Varyings input)
     return half3x3(input.tangentWS.xyz, bitangent, input.normalWS);
 }
 
-void ApplyRain(inout TerrainSurface surface, Varyings input)
+void ApplyRain(inout GroundSurface surface, Varyings input)
 {
     float2 st = input.positionWS.xz / _PuddleNoiseSize;
     float2 dx = ddx(st);
@@ -133,13 +130,11 @@ void ApplyRain(inout TerrainSurface surface, Varyings input)
 #define ROAD_ASH 0.45
 
 // The terrain's scorch and stains, over the road's own surface.
-void ApplyScars(inout TerrainSurface surface, Varyings input, half3x3 tangentToWorld, float4 tracks)
+void ApplyScars(inout GroundSurface surface, Varyings input, half3x3 tangentToWorld, float4 tracks)
 {
-    TerrainPixel pixel = (TerrainPixel)0;
+    GroundPixel pixel = (GroundPixel)0;
     pixel.positionWS = input.positionWS;
     pixel.xz = input.positionWS.xz;
-    pixel.dx = ddx(pixel.xz);
-    pixel.dy = ddy(pixel.xz);
     pixel.dPdx = ddx(input.positionWS);
     pixel.dPdy = ddy(input.positionWS);
     pixel.frame = tangentToWorld;
@@ -173,7 +168,7 @@ half4 Frag(Varyings input) : SV_Target
     half coverage = Coverage(input, albedo.a, tracks);
     clip(coverage - ROAD_MIN_COVERAGE);
 
-    TerrainSurface surface = (TerrainSurface)0;
+    GroundSurface surface = (GroundSurface)0;
     surface.albedo = RoadAlbedo(albedo.rgb, input);
     surface.normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
     surface.occlusion = mask.g;
@@ -183,7 +178,7 @@ half4 Frag(Varyings input) : SV_Target
     ApplyRain(surface, input);
 
     InputData inputData = Inputs(input, tangentToWorld, surface.normalTS);
-    SurfaceData surfaceData = TerrainSurfaceData(surface);
+    SurfaceData surfaceData = GroundSurfaceData(surface);
     #if defined(_DBUFFER)
         const bool isSpecularSetup = false;
         ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData, isSpecularSetup);

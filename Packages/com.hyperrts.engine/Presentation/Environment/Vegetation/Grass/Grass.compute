@@ -124,7 +124,7 @@ void Scatter(uint3 id : SV_DispatchThreadID)
     int2 cell = JobCell(job, id.x);
     uint hash = Hash(plant.seed, cell.x, cell.y);
     float2 xz = (cell + float2(Channel(hash, CHANNEL_X), Channel(hash, CHANNEL_Z))) * plant.spacing;
-    if (!Owns(job.tileMin, xz) || Channel(hash, CHANNEL_DENSITY) >= _Shaping.x)
+    if (!InTile(job.tileMin, xz) || Channel(hash, CHANNEL_DENSITY) >= _Shaping.x)
     {
         return;
     }

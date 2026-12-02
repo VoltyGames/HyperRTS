@@ -22,7 +22,7 @@
 
 #define DisplaceLit(input, positionOS, normalOS) LIT_TEAM_DEFORM(LIT_TEAM_DEFORM_INDEX(input), positionOS, normalOS) LIT_TEAM_SCROLL(input)
 
-#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/DisplacedLitPasses.hlsl"
+#include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/DisplacedURPPasses.hlsl"
 
 #if defined(UNIVERSAL_FORWARD_LIT_PASS_INCLUDED)
 // Also hands the fragment the vertex as modelled, where detail maps and grime project from, so a weave on a walking

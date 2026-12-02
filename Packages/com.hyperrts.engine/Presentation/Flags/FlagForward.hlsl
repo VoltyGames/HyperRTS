@@ -62,11 +62,11 @@ half3 FlagAmbient(Varyings input, half3 normal)
     return ambient;
 }
 
-half4 Frag(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
+half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
 {
     UNITY_SETUP_INSTANCE_ID(input);
     half3 albedo = FlagAlbedo(input.uv);
-    half3 normal = normalize(input.normalWS) * IS_FRONT_VFACE(face, 1.0, -1.0);
+    half3 normal = normalize(input.normalWS) * (front ? 1.0 : -1.0);
     Light sun = SunLight(input.positionWS, input.normalWS);
     half3 lit = sun.color * (sun.shadowAttenuation * FlagFacing(normal, sun.direction));
     lit += FlagAdditionalLights(input, normal);

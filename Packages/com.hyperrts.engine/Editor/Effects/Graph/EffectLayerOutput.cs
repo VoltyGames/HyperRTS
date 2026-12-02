@@ -14,7 +14,7 @@ public sealed class EffectLayerOutput(GraphModel graph, EffectLayer layer, Vecto
     // Before the other transparents, which the opaque texture lacks, so smoke and flames are never bent away.
     private const int DistortQueueOffset = -50;
 
-    // Motion maps hold each texel's move to the next frame as plus or minus 1/64 of the sheet (FlipbookMotion.hlsl).
+    // Motion maps hold each texel's move to the next frame as plus or minus 1/64 of the sheet (FLIPBOOK_MOTION_RANGE in EffectSixWay.hlsl).
     private const float MotionSheetShare = 1f / 64f;
 
     private readonly EffectLayer _layer = layer;

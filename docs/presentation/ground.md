@@ -34,7 +34,7 @@ Roads do not draw ruts.
 `TrackMarks` on a vehicle, and the `GroundScar` of an `ImpactMark` or `DeathStainAuthoring` (crater depth, rim height,
 burn reach, scorch, rubble, ash, fuel, mud), stamp the maps. Other sources, such as collapsing buildings, call
 `TrampleStamps.AddStain`. Shaders read the maps through `Trample.hlsl`. The terrain tiles the rubble, ash and mud
-textures over the stains with its layers' hex tiling (`TerrainStains.hlsl`). Ash lies in drifts (`AshDrift`): noise
+textures over the stains with its layers' hex tiling (`GroundStains.hlsl`). Ash lies in drifts (`AshDrift`): noise
 thins it in patches so the char and soil under a wide burn show. Ash and rubble slide off slopes steeper than about 32
 degrees and are gone past about 53.
 
@@ -53,7 +53,7 @@ the bowl that thins with the cube of the distance, gone by twice the bowl radius
 nearer (1.3 times for a bare bowl). The lip and the outer scorch break into radial rays. `GroundScar.burnReach` sets how
 far scorch and stains reach, as a multiple of the bowl radius.
 
-**Craters show dug earth.** Where a scar dented the ground, `TerrainCraterGround.hlsl` lays the material's
+**Craters show dug earth.** Where a scar dented the ground, `GroundCrater.hlsl` lays the material's
 `_StainCrater*` texture set over the char and ash, darker where scorched; lips keep the char and rays. It is hex tiled
 from above and projected from the sides on steep ground, so a bowl wall keeps its texel size. An `ImpactMark`'s
 `debris` sets are thrown across the bowl through `DebrisSystem` and stay where they land; their LitTeam material sinks
@@ -88,7 +88,7 @@ puts back the `TerrainData` holes and the original material, so none are saved. 
 
 **Roads follow the craters.** `Road.shader` moves each vertex by the signed ground level at its own world position and
 fades out where a bowl is deeper than about 0.3 m, so a crater breaks the road. It chars with the tracks map's scorch
-and takes the ash, rubble, mud and crater earth through `TerrainCraterGround.hlsl`, with under half the terrain's ash
+and takes the ash, rubble, mud and crater earth through `GroundCrater.hlsl`, with under half the terrain's ash
 (`ROAD_ASH`) so it still reads as a road through a burn. A road material sets the same `_Stain*` properties as the
 terrain's.
 

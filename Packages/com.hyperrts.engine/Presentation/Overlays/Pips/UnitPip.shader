@@ -36,6 +36,7 @@ Shader "HyperRTS/UnitPip"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/OverlayInstance.cs.hlsl"
+            #include "Packages/com.hyperrts.engine/Presentation/Overlays/ScreenAnchor.hlsl"
 
             #define RIM 1.0
 
@@ -72,10 +73,8 @@ Shader "HyperRTS/UnitPip"
 
                 // The instance matrix only places the pip: its translation is the unit's top.
                 float3 top = instance.ObjectToWorld._m03_m13_m23;
-                float4 anchor = TransformWorldToHClip(top);
-                anchor.xy += offset * 2.0 / _ScreenParams.xy * anchor.w * float2(1.0, _ProjectionParams.x);
 
-                output.positionCS = anchor;
+                output.positionCS = AnchorOffsetPixels(top, offset);
                 output.pixel = pixel;
                 output.color = instance.Color;
                 return output;

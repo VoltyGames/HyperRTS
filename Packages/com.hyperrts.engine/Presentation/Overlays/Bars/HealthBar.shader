@@ -46,6 +46,7 @@ Shader "HyperRTS/HealthBar"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/Bars/HealthBarInstance.cs.hlsl"
+            #include "Packages/com.hyperrts.engine/Presentation/Overlays/ScreenAnchor.hlsl"
 
             #define PIP 4.0
             #define PIP_STEP 6.0
@@ -109,10 +110,8 @@ Shader "HyperRTS/HealthBar"
 
                 float2 pixel = input.uv * box;
                 float2 offset = float2(pixel.x - box.x * 0.5, pixel.y + _Offset) * _PixelScale;
-                float4 anchor = TransformWorldToHClip(instance.Anchor);
-                anchor.xy += offset * 2.0 / _ScreenParams.xy * anchor.w * float2(1.0, _ProjectionParams.x);
 
-                output.positionCS = anchor;
+                output.positionCS = AnchorOffsetPixels(instance.Anchor, offset);
                 output.pixel = pixel;
                 output.bar = bar;
                 output.size = size;
