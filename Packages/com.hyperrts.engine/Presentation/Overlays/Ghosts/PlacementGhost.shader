@@ -1,5 +1,7 @@
-// See-through placement ghost over a building's real meshes. PlacementGhosts tints it per entity through
-// _BaseColor. No depth write, so the outline and blocked cells under it stay visible.
+/**
+ * See-through placement ghost over a building's real meshes, tinted per entity through _BaseColor. It writes no
+ * depth, so the outline and blocked cells under it stay visible.
+ */
 Shader "HyperRTS/PlacementGhost"
 {
     Properties
@@ -67,6 +69,7 @@ Shader "HyperRTS/PlacementGhost"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
+                /** The entity's tint, read per vertex so the fragment needs no instance id. */
                 half4 color : TEXCOORD2;
             };
 
@@ -77,7 +80,6 @@ Shader "HyperRTS/PlacementGhost"
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                // Read per vertex, so the fragment needs no instance id.
                 output.color = _BaseColor;
                 return output;
             }

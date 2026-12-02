@@ -1,4 +1,4 @@
-// Only CraterTerrain.cs draws with this, into a region of the terrain heightmap; loaded from Resources.
+/** Redraws a region of the terrain heightmap with building footprints levelled and craters dug out. */
 Shader "Hidden/HyperRTS/CraterHeight"
 {
     SubShader
@@ -22,24 +22,33 @@ Shader "Hidden/HyperRTS/CraterHeight"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Craters/CraterSink.hlsl"
 
             Texture2D<float> _OriginalHeights;
-            float4 _HeightRegion;  // first heightmap texel of the region in x and z
-            float4 _TerrainTexels; // terrain origin x and z, metres per heightmap texel in x and z
-            float _DepthScale;     // heightmap units per metre
-            float _TerrainY;       // world height of heightmap 0
+            /** First heightmap texel of the region in x and z. */
+            float4 _HeightRegion;
+            /** Terrain origin x and z, then metres per heightmap texel in x and z. */
+            float4 _TerrainTexels;
+            /** Heightmap units per metre. */
+            float _DepthScale;
+            /** World height of heightmap 0. */
+            float _TerrainY;
 
-            // Matches BuildingLevel.cs: a footprint the ground is levelled to a height under, easing out over a skirt.
+            /** A footprint the ground is levelled to a height under, easing out over a skirt. */
             struct BuildingLevel
             {
                 float2 center;
+                /** Unit vector along the footprint's local x in world xz. */
                 float2 right;
+                /** Half extents of the footprint in metres. */
                 float2 half;
-                float target; // world height
+                /** World height the ground is levelled to. */
+                float target;
                 float padding;
             };
             StructuredBuffer<BuildingLevel> _BuildingLevels;
             int _BuildingLevelCount;
+            /** Metres over which the levelling eases out around a footprint. */
             float _LevelSkirt;
 
+            /** How much of the level applies at positionXZ, 1 inside the footprint to 0 past the skirt. */
             float LevelWeight(BuildingLevel level, float2 positionXZ)
             {
                 float2 offset = positionXZ - level.center;

@@ -1,5 +1,7 @@
-// A VFX Graph Update block: pushes particles along a smooth field of crossed waves that scrolls over time, so
-// flames and embers wander. strength is metres a second, frequency waves a metre.
+/**
+ * VFX Graph Update block: pushes particles along a smooth field of crossed waves that scrolls with time, so flames
+ * and embers wander. strength is metres a second, frequency waves a metre.
+ */
 void StirWithNoise(inout VFXAttributes attributes, in float strength, in float frequency, in float scroll, in float time, in float deltaTime)
 {
     float3 p = attributes.position * frequency + time * scroll;

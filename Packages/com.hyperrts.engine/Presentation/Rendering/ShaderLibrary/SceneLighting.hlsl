@@ -1,8 +1,8 @@
-// Ambient, sun, clustered-light and PBR setup shared by the custom lit shaders. Needs URP Lighting.hlsl first.
+/** Ambient, sun, clustered-light and PBR setup shared by the custom lit shaders. Needs URP Lighting.hlsl first. */
 #ifndef HYPERRTS_SCENE_LIGHTING_INCLUDED
 #define HYPERRTS_SCENE_LIGHTING_INCLUDED
 
-// Surface Cache GI where it runs, else the ambient probe.
+/** Surface Cache GI where it runs, else the ambient probe. */
 half3 SurfaceCacheAmbient(float3 positionWS, half3 normalWS, half3 viewDirWS, float2 positionSS)
 {
     GIParams giParams = (GIParams)0;
@@ -16,7 +16,7 @@ half3 SurfaceCacheAmbient(float3 positionWS, half3 normalWS, half3 viewDirWS, fl
     return ambient;
 }
 
-// LIGHT_LOOP_BEGIN reads the cluster from a variable named inputData, so callers assign this to one.
+/** The InputData URP's light loop reads: LIGHT_LOOP_BEGIN looks for a variable named inputData. */
 InputData LightLoopInput(float3 positionWS, float2 normalizedScreenSpaceUV)
 {
     InputData inputData = (InputData)0;
@@ -25,8 +25,10 @@ InputData LightLoopInput(float3 positionWS, float2 normalizedScreenSpaceUV)
     return inputData;
 }
 
-// A ground pixel's lighting inputs, shared by terrain and roads so they light alike. The vertex SH feeds the
-// EVALUATE_SH_VERTEX and EVALUATE_SH_MIXED ambient modes.
+/**
+ * A ground pixel's lighting inputs, shared by terrain and roads so they light alike. The vertex SH feeds the
+ * EVALUATE_SH_VERTEX and EVALUATE_SH_MIXED ambient modes.
+ */
 InputData GroundInputData(float3 positionWS, float4 positionCS, half3x3 tangentToWorld, half3 normalTS, half3 vertexSH)
 {
     InputData inputData = (InputData)0;
@@ -53,8 +55,10 @@ InputData GroundInputData(float3 positionWS, float4 positionCS, half3x3 tangentT
     return inputData;
 }
 
-// The sun's shadow and cookie at a point, with no baked shadow mask. The normal pushes the shadow lookup off the
-// surface; billboards pass zero, having no surface to push along.
+/**
+ * The sun's shadow and cookie at a point, with no baked shadow mask. The normal pushes the shadow lookup off the
+ * surface; billboards pass zero, having none.
+ */
 Light SunLight(float3 positionWS, float3 geometricNormalWS)
 {
     const bool receiveShadows = true;
@@ -63,7 +67,7 @@ Light SunLight(float3 positionWS, float3 geometricNormalWS)
     return GetMainLight(shadowCoord, positionWS, half4(1.0, 1.0, 1.0, 1.0), receiveShadows, isSurfaceTypeTransparent);
 }
 
-// URP's PBR for the opaque ground and its decals: metallic workflow, no clear coat, shadows and reflections on.
+/** URP's PBR for the opaque ground and its decals: metallic workflow, no clear coat, shadows and reflections on. */
 URP_LIGHT_ACCUM4 GroundFragmentPBR(InputData inputData, SurfaceData surfaceData)
 {
     const bool isSpecularSetup = false;

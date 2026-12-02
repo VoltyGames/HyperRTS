@@ -1,5 +1,7 @@
-// A VFX Graph Update block: turns particles about the vertical through their spawn point (targetPosition), so a
-// dust devil swirls. Each particle keeps one rate between the ends, in degrees a second.
+/**
+ * VFX Graph Update block: turns particles about the vertical through targetPosition, as in a dust devil. Each
+ * particle keeps one rate between the two ends of rate, in degrees a second.
+ */
 void OrbitSpawnPoint(inout VFXAttributes attributes, in float2 rate, in float deltaTime)
 {
     float angle = radians(lerp(rate.x, rate.y, FixedRand(attributes.particleId * 747796405u))) * deltaTime;

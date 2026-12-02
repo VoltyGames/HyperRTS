@@ -1,6 +1,7 @@
-// Fog of war over the opaques, rebuilding world position from depth so hills, trees and buildings fog where they
-// stand: it copies the camera colour, draining colour from fogged ground and darkening it. Transparents apply
-// FogOfWar.hlsl themselves.
+/**
+ * Fog of war over the opaques, rebuilding world position from depth so hills, trees and buildings fog where they
+ * stand. Transparents apply FogOfWar.hlsl themselves.
+ */
 Shader "Hidden/HyperRTS/FogOfWar"
 {
     SubShader
@@ -26,10 +27,13 @@ Shader "Hidden/HyperRTS/FogOfWar"
 
             TEXTURE2D(_HyperRTSSightShape);
             SAMPLER(sampler_HyperRTSSightShape);
-            half4 _HyperRTSSightShapeColor; // a 0 when no outline is shown
+            /** The sight outline colour; a is 0 when no outline is shown. */
+            half4 _HyperRTSSightShapeColor;
 
-            // A thin line round the ground the selected units see, about a quarter of a cell wide. Its width is set on the
-            // ground, not on screen, so crops and hedges don't break it into speckle.
+            /**
+             * A thin line round the ground the selected units see, about a quarter of a cell wide. Its width is set on
+             * the ground, not on screen, so crops and hedges don't break it into speckle.
+             */
             half3 SightShapeOutline(half3 color, float3 positionWS)
             {
                 float2 uv = (positionWS.xz - _HyperRTSFogOfWarRect.xy) / _HyperRTSFogOfWarRect.zw;

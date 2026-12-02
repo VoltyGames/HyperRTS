@@ -1,5 +1,7 @@
-// Selection and hover markers draped on the terrain heightmap: a crisp outline or corner brackets with a soft inner
-// fill, drawn from _Instances by InstanceBuffer.
+/**
+ * Selection and hover markers draped on the terrain heightmap: a crisp outline or corner brackets with a soft inner
+ * fill, drawn from _Instances.
+ */
 Shader "HyperRTS/GroundMarker"
 {
     Properties
@@ -37,7 +39,7 @@ Shader "HyperRTS/GroundMarker"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            // Room past the outline for its antialiased edge.
+            /** Metres of quad past the outline, for its antialiased edge. */
             #define EDGE_PAD 0.3
 
             CBUFFER_START(UnityPerMaterial)
@@ -49,6 +51,7 @@ Shader "HyperRTS/GroundMarker"
             #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/TerrainHeight.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/Markers/MarkerInstance.cs.hlsl"
 
+            /** One entry per marker, indexed by instance id. */
             StructuredBuffer<MarkerInstance> _Instances;
 
             struct Attributes
@@ -60,12 +63,15 @@ Shader "HyperRTS/GroundMarker"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
+                /** Position on the marker's ground plane in metres from its centre. */
                 float2 local : TEXCOORD0;
                 nointerpolation float2 halfSize : TEXCOORD1;
                 nointerpolation float4 tint : TEXCOORD2;
+                /** Line width and inner fade in metres, fill opacity, corner radius (negative for brackets). */
                 nointerpolation float4 marker : TEXCOORD3;
             };
 
+            /** Signed distance in metres from a rounded box centred on the origin; negative inside. */
             float RoundedBox(float2 p, float2 halfSize, float radius)
             {
                 float2 q = abs(p) - halfSize + radius;

@@ -1,6 +1,7 @@
-// HyperRTS crater ground: the earth a blast dug up, over the bowls it dented in the tracks map. Projected from
-// three sides (triplanar), so a steep bowl wall keeps its texel size. The includer declares the _StainCrater*
-// textures' tile and smoothness with the other _Stain* fields.
+/**
+ * Crater ground: the earth a blast dug up, over the bowls it dented in the tracks map. Projected from three sides
+ * so a steep bowl wall keeps its texel size. The includer declares the _StainCrater* tile and smoothness.
+ */
 #ifndef HYPERRTS_GROUND_CRATER_INCLUDED
 #define HYPERRTS_GROUND_CRATER_INCLUDED
 
@@ -9,16 +10,20 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundStains.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Triplanar.hlsl"
 
-#define CRATER_GROUND_START 0.03 // metres dented from which dug earth shows
-#define CRATER_GROUND_FULL 0.4   // and from which it covers the ground
-#define CRATER_GROUND_COVER 0.9  // a little of the char and ash under it still shows through
-#define CRATER_GROUND_CHAR 0.45  // how much darker full scorch leaves the earth thrown over it
+/** Metres dented from which dug earth shows. */
+#define CRATER_GROUND_START 0.03
+/** Metres dented from which dug earth fully covers the ground. */
+#define CRATER_GROUND_FULL 0.4
+/** Peak cover of the dug earth; a little of the char and ash under it still shows through. */
+#define CRATER_GROUND_COVER 0.9
+/** How much darker full scorch leaves the earth thrown over it. */
+#define CRATER_GROUND_CHAR 0.45
 
 TEXTURE2D(_StainCraterAlbedo);
 TEXTURE2D(_StainCraterNormal);
 TEXTURE2D(_StainCraterMask);
 
-// One side projection (SideProjection's side 0 or 1). Returns its normal in world space.
+/** One side projection (side 0 or 1) of the crater earth, with its normal in world space. */
 StainSample SampleCraterSide(GroundPixel pixel, uint side, half3 normalWS)
 {
     half3 axisSigns = AxisSigns(normalWS);
@@ -34,7 +39,7 @@ StainSample SampleCraterSide(GroundPixel pixel, uint side, half3 normalWS)
     return projected;
 }
 
-// The earth from above, hex tiled, with the two sides mixed in by how steep the ground is. Normal in tangent space.
+/** The earth from above, hex tiled, with the two sides mixed in by steepness. Normal in tangent space. */
 StainSample SampleCraterGround(GroundPixel pixel)
 {
     half3 normalWS = pixel.frame[2];
@@ -65,8 +70,10 @@ StainSample SampleCraterGround(GroundPixel pixel)
     return ground;
 }
 
-// Dug earth over the char and ash in the bowls scars dented, darker where the blast scorched them; the thrown-earth
-// lips keep the burn's char and rays. Takes the metres sunk and the scorch from the tracks map the caller read.
+/**
+ * Dug earth over the char and ash in the bowls scars dented, darker where the blast scorched them; the thrown-earth
+ * lips keep the burn's char and rays. sunk is metres dented and scorch the burn, both from the tracks map.
+ */
 void ApplyCraterGround(inout GroundSurface surface, GroundPixel pixel, float sunk, half scorch)
 {
     UNITY_BRANCH

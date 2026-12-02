@@ -1,4 +1,4 @@
-// Forward pass: URP's LitForwardPass with a fragment that tints the albedo in the owner's colour before lighting.
+/** Forward pass: URP's LitForwardPass with a fragment that tints the albedo in the owner's colour before lighting. */
 #ifndef HYPERRTS_LIT_TEAM_FORWARD_PASS_INCLUDED
 #define HYPERRTS_LIT_TEAM_FORWARD_PASS_INCLUDED
 
@@ -13,7 +13,7 @@
 #endif
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
-// URP's surface setup, then the detail layer and the interior's glow where the material has them.
+/** URP's surface setup, then the detail layer and the interior's glow where the material has them. */
 void LitTeamBaseSurface(Varyings input, float3 restOS, half3 restNormalOS, out SurfaceData surfaceData)
 {
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
@@ -33,7 +33,7 @@ void LitTeamBaseSurface(Varyings input, float3 restOS, half3 restNormalOS, out S
 #endif
 }
 
-// Fabric tint and team paint, then weathering, grime and rain, each over what the last left.
+/** Fabric tint and team paint, then weathering, grime and rain, each over what the last left. */
 void LitTeamPaintSurface(Varyings input, float3 restOS, inout SurfaceData surfaceData)
 {
     // The mask follows the model's own UVs, not the base map's tiling.
@@ -51,6 +51,7 @@ void LitTeamPaintSurface(Varyings input, float3 restOS, inout SurfaceData surfac
     ApplyRain(input.normalWS.xyz, surfaceData);
 }
 
+/** URP's PBR lighting of the surface, then fog. */
 URP_LIGHT_ACCUM4 LitTeamLight(Varyings input, SurfaceData surfaceData)
 {
     InputData inputData;
@@ -83,6 +84,7 @@ URP_LIGHT_ACCUM4 LitTeamLight(Varyings input, SurfaceData surfaceData)
     return color;
 }
 
+/** Forward fragment: the painted surface, lit. */
 void LitTeamForwardFragment(
     Varyings input
     , float3 restOS : RESTPOSITION

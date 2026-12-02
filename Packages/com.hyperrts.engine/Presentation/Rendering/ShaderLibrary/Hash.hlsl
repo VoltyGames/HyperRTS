@@ -1,8 +1,8 @@
-// Integer hashes and value noise for shaders and compute. Plain HLSL; Pcg, Unit and Channel match ScatterHash.cs.
+/** Integer hashes and value noise for shaders and compute. Pcg, Unit and Channel match ScatterHash.cs. */
 #ifndef HYPERRTS_HASH_INCLUDED
 #define HYPERRTS_HASH_INCLUDED
 
-// PCG hash (Jarzynski and Olano 2020): integer only, so every GPU gives the same bits, unlike a sine hash.
+/** PCG hash (Jarzynski and Olano 2020): integer only, so every GPU gives the same bits, unlike a sine hash. */
 uint Pcg(uint value)
 {
     uint state = value * 747796405u + 2891336453u;
@@ -10,35 +10,37 @@ uint Pcg(uint value)
     return (word >> 22u) ^ word;
 }
 
+/** Hash of three integers. */
 uint Pcg3(uint3 value)
 {
     return Pcg(value.x ^ Pcg(value.y ^ Pcg(value.z)));
 }
 
-// The top 24 bits, which a float holds exactly, as [0, 1).
+/** The top 24 bits, which a float holds exactly, as [0, 1). */
 float Unit(uint value)
 {
     return (value >> 8) * (1.0 / 16777216.0);
 }
 
-// An independent [0, 1) value per channel from one hash.
+/** An independent [0, 1) value per channel from one hash. */
 float Channel(uint hash, uint channel)
 {
     return Unit(Pcg(hash + channel * 0x9E3779B9u));
 }
 
-// A [0, 1) value from a position's bits: the same position always gives the same value.
+/** A [0, 1) value from a position's bits: the same position always gives the same value. */
 float Random(float3 p)
 {
     return Unit(Pcg3(asuint(p)));
 }
 
+/** The [0, 1) value at a lattice corner. */
 float LatticeValue(int3 cell)
 {
     return Unit(Pcg3(asuint(cell)));
 }
 
-// Smooth value noise in [0, 1] on a unit lattice.
+/** Smooth value noise in [0, 1] on a unit lattice. */
 float ValueNoise(float2 p)
 {
     int2 cell = (int2)floor(p);

@@ -1,7 +1,8 @@
-// River and lake surface: three scales of spectrum ripples flowing along V (metres), calmed in slicks and roughened
-// by gusts, over a body that deepens in colour with the bed. Vertex A is how shallow a ford is, G its fast water and
-// B still water (ponds).
-// Needs the URP asset's Depth and Opaque Textures.
+/**
+ * River and lake surface: three scales of ripples flowing along V (metres), calmed in slicks and roughened by gusts,
+ * over a body that deepens in colour with the bed. Vertex A is how shallow a ford is, G its fast water, B still water
+ * (ponds). Needs the URP asset's Depth and Opaque Textures.
+ */
 Shader "HyperRTS/Water"
 {
     Properties
@@ -123,7 +124,7 @@ Shader "HyperRTS/Water"
                 return output;
             }
 
-            // Slicks smooth the ripples; gusts, a ford's fast water and the water round piers roughen them.
+            /** World-space surface normal; slicks smooth the ripples, gusts, ford rapids and piers roughen them. */
             half3 SurfaceNormal(Varyings input, half3 bitangent, float drift, half pierChop, float cameraDistance,
                 out half3 ripple)
             {
@@ -137,7 +138,7 @@ Shader "HyperRTS/Water"
                 return normalize(TransformTangentToWorld(ripple, half3x3(input.tangentWS.xyz, bitangent, input.normalWS)));
             }
 
-            // The opaque texture already holds URP's fog to the bottom; take it out so the water fogs it once.
+            /** The bed seen through the surface, minus URP's fog in the opaque texture, so the water fogs it once. */
             half3 RefractedBed(float2 screenUV, half3 ripple, float depth, float surface, float rawDepth, out float3 bed)
             {
                 float2 refracted = screenUV + ripple.xy * _Refraction * saturate(depth);
@@ -153,6 +154,10 @@ Shader "HyperRTS/Water"
                 return RemoveAtmosphereFog(SampleSceneColor(refracted), bedFog);
             }
 
+            /**
+             * The colour seen through the water: the bed, with caustics and wet darkening, absorbed with depth into
+             * the lit body colour. light returns the sun and sky light on the surface.
+             */
             half3 Body(float3 positionWS, half3 bottom, float3 bed, float depth, Light sun, out half3 light)
             {
                 bottom *= 1.0 + Caustics(bed.xz, depth) * sun.shadowAttenuation;
@@ -169,8 +174,10 @@ Shader "HyperRTS/Water"
                 return bottom * transmitted + albedo * light * (1.0 - transmitted);
             }
 
-            // Foam fades in the last centimetres so it never paints the dry bank. A ford is shallow all over, so it
-            // takes no bank foam; ground detail Low drops calm-water foam.
+            /**
+             * How much foam covers a pixel, fading in over the last centimetres so it never paints the dry bank. A ford
+             * is shallow all over, so it takes no bank foam; ground detail Low drops calm-water foam.
+             */
             half FoamAmount(Varyings input, float depth, float drift, half pierFoam, half wakeFoam)
             {
                 half amount = max(FordFoam(input.uv, drift, input.color.g), wakeFoam);
@@ -238,7 +245,7 @@ Shader "HyperRTS/Water"
             #pragma fragment MetaPassFragment
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/MetaPass.hlsl"
 
-            // Surface Cache GI asks every renderer for albedo, transparent or not; deep water is what bounces light.
+            /** Surface Cache GI asks every renderer for albedo, transparent or not; deep water bounces light. */
             half3 MetaAlbedo(float2 uv0)
             {
                 return _DeepColor.rgb;

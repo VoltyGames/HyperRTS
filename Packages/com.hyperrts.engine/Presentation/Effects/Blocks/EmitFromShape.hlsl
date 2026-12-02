@@ -1,7 +1,8 @@
-// A VFX Graph Initialize block: where a particle starts and how fast it flies, in rig space before Place At Burst.
-// shape 0 cone, 1 half ball, 2 ground ring, 3 ball, 4 box (spread is the tilt in degrees); rim 1 starts on the edge.
-// shapeScale scales the start offset per axis, then the shape turns its +Y onto axis. ground is the bounce plane's
-// height, kept in targetPosition.y for Place At Burst.
+/**
+ * VFX Graph Initialize block: sets a particle's start offset and velocity in rig space. shape is 0 cone, 1 half ball,
+ * 2 ground ring, 3 ball, 4 box; spread is the tilt in degrees; rim 1 starts on the edge; speed is the min and max in
+ * metres a second. The shape's +Y is turned onto axis, and ground is stored in targetPosition.y as the bounce plane.
+ */
 void EmitFromShape(inout VFXAttributes attributes, in float3 origin, in float shape, in float radius, in float spread, in float2 speed, in float rim, in float3 axis, in float3 shapeScale, in float ground)
 {
     float turn = VFXRAND * TWO_PI;

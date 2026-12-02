@@ -1,4 +1,4 @@
-// HyperRTS/Flag's inputs and cloth motion, shared by every pass so the SRP Batcher sees one UnityPerMaterial layout.
+/** HyperRTS/Flag's inputs and cloth motion, shared by every pass so one UnityPerMaterial layout batches. */
 #ifndef HYPERRTS_FLAG_INPUT_INCLUDED
 #define HYPERRTS_FLAG_INPUT_INCLUDED
 
@@ -18,7 +18,7 @@ CBUFFER_START(UnityPerMaterial)
     float _WaveAmplitude;
 CBUFFER_END
 
-// Mirrors URP's UnlitInput.hlsl: FlagState and FlagColor come per entity under Entities Graphics.
+/** _FlagState and _FlagColor come per entity under Entities Graphics, laid out as URP's UnlitInput.hlsl does. */
 #ifdef UNITY_DOTS_INSTANCING_ENABLED
 UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP(float4, _FlagState)
@@ -48,6 +48,7 @@ struct Attributes
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
+/** The flag's texel for its side, with the team band over the hoist end. */
 half3 FlagAlbedo(float2 uv)
 {
     half3 texel = SAMPLE_TEXTURE2D_ARRAY(_FlagArray, sampler_FlagArray, uv, _FlagState.x).rgb;
@@ -55,13 +56,14 @@ half3 FlagAlbedo(float2 uv)
     return lerp(texel, _FlagColor.rgb, band);
 }
 
+/** The cloth's world position and normal at a vertex. */
 struct Cloth
 {
     float3 positionWS;
     float3 normalWS;
 };
 
-// In still air the flag keeps the heading it was placed with.
+/** The horizontal direction the cloth streams; in still air the flag keeps the heading it was placed with. */
 float3 Downwind(float4x4 objectToWorld)
 {
     float3 placed = objectToWorld._m00_m10_m20;
@@ -71,8 +73,10 @@ float3 Downwind(float4x4 objectToWorld)
     return float3(heading.x, 0.0, heading.y);
 }
 
-// Streams downwind from the pole top, sliding down as it is lowered and shrinking to nothing while hidden.
-// Takes the time and object matrix so motion vectors can pose last frame's cloth.
+/**
+ * The cloth streaming downwind from the pole top, sliding down as it is lowered and shrinking to nothing while hidden.
+ * Takes the time and object matrix so motion vectors can pose last frame's cloth.
+ */
 Cloth FlagCloth(float3 positionOS, float2 uv, float time, float4x4 objectToWorld)
 {
     float3 origin = float3(objectToWorld._m03, objectToWorld._m13, objectToWorld._m23);

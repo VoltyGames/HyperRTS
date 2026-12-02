@@ -1,4 +1,4 @@
-// A VFX Graph Update block: pushes particles downwind with the scene's Wind. share scales the push.
+/** VFX Graph Update block: pushes particles downwind by the scene's wind, scaled by share. */
 float4 _HyperRTSWindDirection;
 float _HyperRTSWindStrength;
 

@@ -1,6 +1,7 @@
-// Base colour and normal map accessors that URP's Lit pass files call by name, shared by HyperRTS/LitTeam and
-// HyperRTS/Bark. Include it after the shader's UnityPerMaterial CBUFFER, which declares _BaseMap_ST,
-// _BaseMap_TexelSize, _BaseColor, _Cutoff and _BumpScale (and any DOTS-instanced macros for them).
+/**
+ * Base colour and normal map accessors that URP's Lit pass files call by name. Include after the shader's
+ * UnityPerMaterial CBUFFER, which declares _BaseMap_ST, _BaseMap_TexelSize, _BaseColor, _Cutoff and _BumpScale.
+ */
 #ifndef HYPERRTS_SURFACE_MAPS_INCLUDED
 #define HYPERRTS_SURFACE_MAPS_INCLUDED
 
@@ -14,7 +15,10 @@ half GetBumpScale()             { return _BumpScale; }
 half4 SampleBaseMap(float2 uv)  { return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv); }
 half4 SampleBumpMap(float2 uv)  { return SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv); }
 
-// No detail map: LitDepthNormalsPass only calls these behind UseDetailMap(), but DXC wants bodies before it drops them.
+/**
+ * Stubs for the detail map these shaders lack: URP's depth-normals pass only calls them behind UseDetailMap(), but
+ * DXC wants bodies before it drops them.
+ */
 half4 SampleDetailMask(float2 uv)      { return 0; }
 half4 SampleDetailAlbedoMap(float2 uv) { return 0; }
 half4 SampleDetailNormalMap(float2 uv) { return half4(0.5, 0.5, 1, 1); }

@@ -1,7 +1,9 @@
-// A cubemap sky, as Unity's Skybox/Cubemap draws it, whose ground below the horizon gives way to the sky's own
-// horizon colour: a photographed sky's ground is close-up, so where a long view runs out of land the sky carries on
-// as haze instead. The haze holds down to half the horizon band and fades back to the photographed ground by its end,
-// so ambient light from straight below keeps the ground's colour.
+/**
+ * A cubemap sky, as Unity's Skybox/Cubemap draws it, whose ground below the horizon gives way to the sky's own horizon
+ * colour: a photographed sky's ground is close-up, so where a long view runs out of land the sky carries on as haze.
+ * The haze holds down to half the horizon band and fades back to the photographed ground by its end, so ambient light
+ * from straight below keeps the ground's colour.
+ */
 Shader "HyperRTS/Sky"
 {
     Properties
@@ -38,9 +40,9 @@ Shader "HyperRTS/Sky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl"
 
-            // Skybox/Cubemap's unity_ColorSpaceDouble in linear space, so a grey tint of 0.5 matches it.
+            /** Skybox/Cubemap's unity_ColorSpaceDouble in linear space, so a grey tint of 0.5 matches it. */
             #define SKY_COLOR_SPACE_DOUBLE 4.59479380
-            // How far above the horizon the horizon colour is read, as a direction's height.
+            /** How far above the horizon the horizon colour is read, as a direction's height. */
             #define SKY_HORIZON_LIFT 0.02
 
             CBUFFER_START(UnityPerMaterial)
@@ -66,7 +68,7 @@ Shader "HyperRTS/Sky"
                 float3 direction : TEXCOORD0;
             };
 
-            // The cubemap's colour toward a direction in its own frame, at a mip.
+            /** The cubemap's colour toward a direction in its own frame, at a mip. */
             half3 SkyColor(float3 direction, float mip)
             {
                 half4 texel = SAMPLE_TEXTURECUBE_LOD(_Tex, sampler_Tex, direction, mip);

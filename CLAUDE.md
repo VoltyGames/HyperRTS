@@ -92,6 +92,11 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
 - Comment why in one or two short lines, never what. No restated code, history, walkthroughs or `<param>` and
   `<returns>` boilerplate; file headers are a line or two. Delete stale comments, and do a comment pass over every
   touched file before committing.
+- Shaders (`.shader`, `.hlsl`, `.compute`) document with `/** */`: a file header of a line or two, then one above
+  each struct, field, function, macro or global whose name doesn't say it all, giving what it is for and its units.
+  `//` is only for a why-note inside a body or a ShaderLab block, and `/// param: text` only for a VFX Graph block
+  parameter, which the graph shows as its tooltip. Write for a developer reading the shader: no
+  pointers to docs or other files unless the reader must go there, and never `*/` or `/*` inside the text.
 
 ## Size
 

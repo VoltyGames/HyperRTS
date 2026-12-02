@@ -1,8 +1,7 @@
-// Material properties and accessors for every LitTeam pass, so URP's SRP Batcher (draw call merging) sees one layout.
-// Property meanings: the .shader property tooltips and docs/presentation/rendering.md.
+/** Material properties and accessors for every LitTeam pass, so URP's SRP Batcher sees one layout. */
 #ifndef HYPERRTS_LIT_TEAM_INPUT_INCLUDED
 #define HYPERRTS_LIT_TEAM_INPUT_INCLUDED
-// URP's LitForwardPass includes "LitInput.hlsl" itself; its guard keeps this file's declarations the only ones.
+/** URP's LitForwardPass includes LitInput.hlsl itself; its guard keeps this file's declarations the only ones. */
 #define UNIVERSAL_LIT_INPUT_INCLUDED
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -22,26 +21,43 @@ float4 _BaseMap_ST;
 float4 _BaseMap_TexelSize;
 half4 _BaseColor;
 half4 _EmissionColor;
+/** The owner's colour (rgb) and how much of it applies (a, 0 for neutral). */
 float4 _TeamColor;
+/** Object-space heights (bottom, top) between which team colour shows. */
 float4 _TeamStrip;
+/** Rigid VAT clip: start frame, frames, fps (negative plays once), start time. */
 float4 _VATClip;
+/** Bone clips of the lower and upper body, packed like _VATClip. */
 float4 _LowerClip;
 float4 _UpperClip;
+/** Pose each body half fades out of: frame, next frame, blend, and the time the clip switched. */
 float4 _LowerFade;
 float4 _UpperFade;
 float4 _VATPositions_TexelSize;
+/** Seconds a bone clip takes to fade in. */
 float _BoneFadeTime;
+/** Live pose slot, or below 0 to play the clips. */
 float _PoseSlot;
+/** Grime amounts: dust, mud, wet, soot, each 0 to 1. */
 float4 _Grime;
+/** Grime bands in object space: x the unit's ground height, y the mud top and z the dust top above it. */
 float4 _GrimeBand;
+/** Fabric tint: value share, turn sine, one minus turn cosine. */
 float4 _FabricTint;
+/** Track lift in metres at stations 0 to 3 and 4 to 7. */
 float4 _TrackLift0;
 float4 _TrackLift1;
+/** Track extent: front z, back z, axle y, wheel radius. */
 float4 _TrackSpan;
+/** Belt travel in metres. */
 float _TrackTravel;
+/** 1 drops the object into a crater under it, 0 leaves it. */
 float _CraterSink;
+/** Metres its body reaches: it drops only to the shallowest ground that far round it. */
 float _SinkRadius;
+/** Build progress, 0 to 1. */
 float _BuildProgress;
+/** How much of the unit still shows as it fades into or out of the fog, 1 fully shown. */
 float _Reveal;
 float _BuildDropHeight;
 float _BuildDropSlice;
@@ -62,6 +78,7 @@ float _WeatheringStrength;
 float _WeatheringBaseHeight;
 float _WeatheringStreaks;
 float _WeatheringRoofMottle;
+/** Interior atlas columns, rows and the cell margin. */
 float4 _InteriorAtlas;
 half _LightLevel;
 half _Cutoff;
@@ -73,7 +90,7 @@ half _MaskSetsSurface;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
-// Declared in every variant (only their use is ifdef'd) so the material layout matches across variants.
+/** Declared in every variant, only their use ifdef'd, so the material layout matches across variants. */
 #ifdef UNITY_DOTS_INSTANCING_ENABLED
 
 UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
@@ -176,7 +193,7 @@ TEXTURE2D(_TeamMask);           SAMPLER(sampler_TeamMask);
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SurfaceMaps.hlsl"
 
-// URP's Utils headers declare these and build every feature on them.
+/** Accessors URP's Utils headers declare and build every feature on. */
 half4 GetEmissionColor()        { return _EmissionColor; }
 half GetSmoothness()            { return _Smoothness; }
 half GetMetallic()              { return _Metallic; }
@@ -186,8 +203,10 @@ float4 GetBaseMapTexelSize()    { return _BaseMap_TexelSize; }
 
 half4 SampleEmissionMap(float2 uv)      { return SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, uv); }
 
-// One mask map: R metallic, G occlusion, A smoothness. With _MaskSetsSurface off the mask gives occlusion alone and
-// metallic and smoothness stay on their sliders (paint over a rusted metal's creases).
+/**
+ * One mask map: R metallic, G occlusion, A smoothness. With _MaskSetsSurface off the mask gives occlusion alone and
+ * metallic and smoothness stay on their sliders.
+ */
 half4 SampleMetallicGlossMap(float2 uv)
 {
     half4 mask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv);
@@ -196,15 +215,15 @@ half4 SampleMetallicGlossMap(float2 uv)
     return mask;
 }
 
-// Occlusion comes from the mask map; URP's occlusion helper still names this behind a keyword that is never set.
+/** Occlusion comes from the mask map; URP's occlusion helper still names this behind a keyword that is never set. */
 half4 SampleOcclusionMap(float2 uv)     { return half4(1.0, 1.0, 1.0, 1.0); }
 
-// There is no specular workflow, but URP's passes still name it behind IsSpecularSetup(), which is always false.
+/** There is no specular workflow, but URP's passes still name it behind IsSpecularSetup(), which is always false. */
 static const half4 _SpecColor = half4(0.0, 0.0, 0.0, 0.0);
 half4 GetSpecColor()                    { return _SpecColor; }
 half4 SampleSpecGlossMap(float2 uv)     { return _SpecColor; }
 
-// URP's LitPassFragment, compiled beside ours, reads the blend mode for glass fog; LitTeam glass is premultiplied.
+/** The blend mode URP's LitPassFragment reads for glass fog; LitTeam glass is premultiplied. */
 static const half _Blend = 1.0;
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/LitTeam/LitTeamSurface.hlsl"

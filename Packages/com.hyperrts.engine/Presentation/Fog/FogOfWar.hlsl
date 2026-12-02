@@ -1,4 +1,4 @@
-// Fog of war from FogOfWarRenderer's globals, for the full-screen pass and transparents. Needs URP Core.hlsl first.
+/** Fog of war from FogOfWarRenderer's globals, for the full-screen pass and transparents. Needs URP Core.hlsl first. */
 #ifndef HYPERRTS_FOG_OF_WAR_INCLUDED
 #define HYPERRTS_FOG_OF_WAR_INCLUDED
 
@@ -7,12 +7,16 @@
 
 TEXTURE2D(_HyperRTSFogOfWar);
 SAMPLER(sampler_HyperRTSFogOfWar);
-float4 _HyperRTSFogOfWarRect;   // x min x, y min z, z size x, w size z
-half4 _HyperRTSFogOfWarColor;   // a 0 when no fog is shown
-float4 _HyperRTSFogOfWarBorder; // x opacity beyond the map, y metres it fades in over, zw one cell in uv
-float _HyperRTSFogOfWarDesaturation; // how much colour the fog drains
+/** The fogged area in world metres: x min x, y min z, z size x, w size z. */
+float4 _HyperRTSFogOfWarRect;
+/** The fog colour; a is 0 when no fog is shown. */
+half4 _HyperRTSFogOfWarColor;
+/** x: opacity beyond the map, y: metres it fades in over, zw: one cell in uv. */
+float4 _HyperRTSFogOfWarBorder;
+/** How much colour the fog drains, 0 to 1. */
+float _HyperRTSFogOfWarDesaturation;
 
-// The grid's opacity through core's cubic B-spline filter, so its cell steps read as smooth curves.
+/** The grid's opacity through core's cubic B-spline filter, so its cell steps read as smooth curves. */
 half FogOfWarOpacity(float2 uv)
 {
     float2 cell = _HyperRTSFogOfWarBorder.zw;
@@ -21,7 +25,7 @@ half FogOfWarOpacity(float2 uv)
         float2(1.0, 1.0), 0).r;
 }
 
-// Fog colour (rgb) and amount (a) over a world point.
+/** Fog colour (rgb) and amount (a) over a world point. */
 half4 FogOfWarAt(float3 positionWS)
 {
     if (_HyperRTSFogOfWarColor.a <= 0.0)
@@ -38,7 +42,7 @@ half4 FogOfWarAt(float3 positionWS)
     return half4(_HyperRTSFogOfWarColor.rgb, opacity * _HyperRTSFogOfWarColor.a);
 }
 
-// What fog found by FogOfWarAt makes of a lit colour: drained of colour, then darkened toward the fog colour.
+/** A lit colour under fog from FogOfWarAt: drained of colour, then darkened toward the fog colour. */
 half3 ApplyFogOfWar(half3 color, half4 fog)
 {
     half grey = Luminance(color);

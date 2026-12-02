@@ -1,6 +1,8 @@
-// Road on a ribbon mesh over the terrain: U across (0..1), V along in metres, vertex alpha fading ends and junctions.
-// No depth write, so decals, SSAO and fog of war still see the terrain under it. Needs mesh normals and tangents.
-// Follows craters and takes the terrain's stains (GroundStains.hlsl), so its _Stain* properties are set alike.
+/**
+ * Road on a ribbon mesh over the terrain: U across (0..1), V along in metres, vertex alpha fading ends and junctions.
+ * Writes no depth, so decals, SSAO and fog of war still see the terrain under it. Needs mesh normals and tangents.
+ * Follows craters and takes the terrain's stains, so its _Stain* properties are set like the terrain's.
+ */
 Shader "HyperRTS/Road"
 {
     Properties
@@ -56,7 +58,7 @@ Shader "HyperRTS/Road"
         {
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
-            // Opaque queue so renderer sortingOrder (the road class rank) stacks overlaps. MapRoadMeshTests pins it.
+            // Opaque queue so the renderer's sortingOrder (the road class rank) stacks overlaps.
             "Queue" = "Geometry+10"
         }
 
@@ -129,7 +131,7 @@ Shader "HyperRTS/Road"
             #pragma fragment MetaPassFragment
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/MetaPass.hlsl"
 
-            // One tile across the quad: the road's V runs in metres, so GI sees the tile's mean colour.
+            /** One tile across the quad: the road's V runs in metres, so GI sees the tile's mean colour. */
             half3 MetaAlbedo(float2 uv0)
             {
                 return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv0).rgb * _Tint.rgb;

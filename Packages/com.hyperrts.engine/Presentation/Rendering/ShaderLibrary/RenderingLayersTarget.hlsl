@@ -1,6 +1,8 @@
-// URP's rendering layers output for a fragment: RENDERING_LAYERS_TARGET ends its parameter list, WRITE_RENDERING_LAYERS
-// goes after its colour output and PASS_RENDERING_LAYERS hands the output on to a URP fragment. All are empty without
-// _WRITE_RENDERING_LAYERS, which RenderingLayers.hlsl's pragmas set.
+/**
+ * URP's rendering layers output for a fragment: RENDERING_LAYERS_TARGET ends its parameter list,
+ * WRITE_RENDERING_LAYERS goes after its colour output and PASS_RENDERING_LAYERS hands the output on to a URP
+ * fragment. All are empty without _WRITE_RENDERING_LAYERS.
+ */
 #ifndef HYPERRTS_RENDERING_LAYERS_TARGET_INCLUDED
 #define HYPERRTS_RENDERING_LAYERS_TARGET_INCLUDED
 

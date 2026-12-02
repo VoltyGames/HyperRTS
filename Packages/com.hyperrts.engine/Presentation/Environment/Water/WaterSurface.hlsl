@@ -1,38 +1,44 @@
-// Water.shader's surface shading: ripples, slicks, gusts, caustics, smoothness, glint and cloud shade. Include after
-// the water's CBUFFER and maps and URP's Lighting.hlsl.
+/**
+ * Water.shader's surface shading: ripples, slicks, gusts, caustics, smoothness, glint and cloud shade. Include after
+ * the water's CBUFFER and maps and URP's Lighting.hlsl.
+ */
 #ifndef HYPERRTS_WATER_SURFACE_INCLUDED
 #define HYPERRTS_WATER_SURFACE_INCLUDED
 
-#define WATER_CAUSTIC_DEPTH 1.2 // metres of water caustics reach through
-#define WATER_RIPPLE_DRAWN 0.4 // how much shorter ripples are across the current than along it
-#define WATER_STILL_DRIFT 0.1 // m/s the wind pushes ripples over still water
-#define WATER_GUST_DIRECTION float2(0.8, 0.6) // the wind the ripple spectrum was made for
+/** Metres of water caustics reach through. */
+#define WATER_CAUSTIC_DEPTH 1.2
+/** How much shorter ripples are across the current than along it. */
+#define WATER_RIPPLE_DRAWN 0.4
+/** Metres per second the wind pushes ripples over still water. */
+#define WATER_STILL_DRIFT 0.1
+/** The wind direction (x, z) the ripple spectrum was made for. */
+#define WATER_GUST_DIRECTION float2(0.8, 0.6)
 
-// 1 before start metres, 0 past end.
+/** 1 before start metres, 0 past end. */
 half Fade(float metres, float start, float end)
 {
     return 1.0 - saturate((metres - start) / max(end - start, 0.001));
 }
 
-// The foam map's broad blobs (B): smooth enough to read at the top mip, so branches may call it.
+/** The foam map's broad blobs (B): smooth enough to read at the top mip, so branches may call it. */
 half Blobs(float2 p)
 {
     return SAMPLE_TEXTURE2D_LOD(_FoamMap, sampler_FoamMap, p, 0).b;
 }
 
-// 1 along calm slicks: long streaks drifting down the current (V), where the surface film smooths the ripples.
+/** 1 along calm slicks: long streaks drifting down the current (V), where the surface film smooths the ripples. */
 half Slick(float2 uv, float drift)
 {
     return Blobs(float2(uv.x / _SlickWidth, (uv.y - drift * 0.8) / _SlickLength));
 }
 
-// 0..1 wind gusts darkening the water as patches that sweep across it, whatever way the river runs.
+/** 0..1 wind gusts darkening the water as patches that sweep across it, whatever way the river runs. */
 half Gust(float3 positionWS)
 {
     return Blobs((positionWS.xz - WATER_GUST_DIRECTION * _Time.y * _GustSpeed) / _GustSize);
 }
 
-// One ripple scale carried travel metres downstream (V), turned so the scales don't line up.
+/** One ripple scale carried travel metres downstream (V), turned so the scales don't line up. */
 half2 RippleLayer(float2 uv, float size, float2x2 turn, float travel, half strength)
 {
     float2 p = mul(turn, uv - float2(0.0, travel)) / size;
@@ -40,8 +46,10 @@ half2 RippleLayer(float2 uv, float size, float2x2 turn, float travel, half stren
     return mul(transpose(turn), slope);
 }
 
-// Three scales of the wave spectrum: long swells, ripples and a fine chop, the chop gone by mid range. travel is how
-// far the current has carried the surface, the same everywhere on a sheet so the ripples never shear.
+/**
+ * Three scales of the wave spectrum: long swells, ripples and a fine chop, the chop gone by mid range. travel is how
+ * far the current has carried the surface, the same everywhere on a sheet so the ripples never shear.
+ */
 half3 Ripples(float2 uv, half strength, float travel, float cameraDistance)
 {
     const float2x2 turnA = float2x2(0.8, -0.6, 0.6, 0.8);
@@ -56,8 +64,10 @@ half3 Ripples(float2 uv, half strength, float travel, float cameraDistance)
     return normalize(half3(slope, 1.0));
 }
 
-// Light focused by the ripples onto a shallow bed, as bright wavering threads: two drifting reads of the
-// ripple slopes cancel along lines where the light bunches.
+/**
+ * Light focused by the ripples onto a shallow bed, as bright wavering threads: two drifting reads of the ripple
+ * slopes cancel along lines where the light bunches.
+ */
 half Caustics(float2 bedXZ, half depth)
 {
     half shallow = 1.0 - saturate(depth / WATER_CAUSTIC_DEPTH);
@@ -73,13 +83,13 @@ half Caustics(float2 bedXZ, half depth)
     return lines * shallow * shallow * _Caustics;
 }
 
-// Far water is rougher, so it neither mirrors sharply nor aliases.
+/** Far water is rougher, so it neither mirrors sharply nor aliases. */
 half DistantSmoothness(float cameraDistance)
 {
     return lerp(_Smoothness, _SmoothnessFar, saturate(cameraDistance / max(_SmoothnessFarDistance, 0.001)));
 }
 
-// Fills the headroom under _GlintPeak, which sits just past the bloom threshold: a sparkle, never a blow-out.
+/** Sun glint on the ripples, filling the headroom under _GlintPeak, which sits just past the bloom threshold. */
 half3 Glint(Light sun, half3 normalWS, half3 view, half3 base, half smoothness, float cameraDistance)
 {
     half fade = Fade(cameraDistance, _GlintFadeStart, _GlintFadeEnd);
@@ -96,7 +106,7 @@ half3 Glint(Light sun, half3 normalWS, half3 view, half3 base, half smoothness, 
     return glint * min(1.0, headroom / max(Max3(glint.r, glint.g, glint.b), 0.0001));
 }
 
-// Clouds dim about two thirds of the scattered sunlight. The refracted bottom already has the cloud shadow.
+/** Clouds dim about two thirds of the scattered sunlight. The refracted bottom already has the cloud shadow. */
 half3 CloudShade(float3 positionWS)
 {
     #if defined(_LIGHT_COOKIES)

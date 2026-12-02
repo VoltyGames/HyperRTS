@@ -1,3 +1,4 @@
+/** Debug overlay for cell blocks and lines drawn over the scene: cells sample a texture, lines carry vertex colours. */
 Shader "Hidden/HyperRTS/DebugShapes"
 {
     Properties
@@ -49,7 +50,7 @@ Shader "Hidden/HyperRTS/DebugShapes"
                 return output;
             }
 
-            // Cells carry no vertex colours (white); lines carry no texture (white).
+            // Cells carry white vertex colours and lines sample a white texture, so one product serves both.
             half4 Fragment(Varyings input) : SV_Target
             {
                 return SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;

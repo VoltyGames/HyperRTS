@@ -1,13 +1,14 @@
-// HyperRTS/Flag's prepasses: the cloth from FlagInput.hlsl through DisplacedPasses.hlsl.
+/** HyperRTS/Flag's prepasses: the cloth displaced through DisplacedPasses.hlsl. */
 #ifndef HYPERRTS_FLAG_PASSES_INCLUDED
 #define HYPERRTS_FLAG_PASSES_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Flags/FlagInput.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wind.hlsl"
 
-// Both sides of the cloth show, so each side's normal faces its viewer.
+/** Both sides of the cloth show, so each side's normal faces its viewer. */
 #define DISPLACED_FACING_NORMALS
 
+/** Poses a vertex as the flag's cloth. */
 void Displace(Attributes input, WindFrame frame, float4x4 objectToWorld, out float3 positionWS, out half3 normalWS,
     out float2 uv)
 {
@@ -17,7 +18,7 @@ void Displace(Attributes input, WindFrame frame, float4x4 objectToWorld, out flo
     uv = input.uv;
 }
 
-// The cloth is opaque.
+/** The cloth is opaque, so nothing is clipped. */
 void ClipDisplaced(float2 uv, float4 positionCS)
 {
 }

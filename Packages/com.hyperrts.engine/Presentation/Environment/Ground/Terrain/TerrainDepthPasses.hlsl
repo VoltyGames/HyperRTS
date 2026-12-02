@@ -1,5 +1,7 @@
-// HyperRTS/Terrain depth-only passes (shadow caster, depth, depth-normals, scene selection: each draws the terrain
-// for one screen effect). Positions match the forward pass exactly; holes are cut in every pass.
+/**
+ * The terrain's depth-only passes (shadow caster, depth, depth-normals, scene selection). Positions match the forward
+ * pass exactly and holes are cut in every pass.
+ */
 #ifndef HYPERRTS_TERRAIN_DEPTH_PASSES_INCLUDED
 #define HYPERRTS_TERRAIN_DEPTH_PASSES_INCLUDED
 
@@ -7,6 +9,7 @@
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/CasterPasses.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 
+/** Vertex data shared by the depth-only passes. */
 struct TerrainDepthVaryings
 {
     float4 positionCS : SV_POSITION;
@@ -35,8 +38,10 @@ half4 TerrainDepthFragment(TerrainDepthVaryings input) : SV_Target
     #endif
 }
 
-// The terrain's own normal, not the layers' detail: SSAO and decal angle fades work at the scale of the relief,
-// and blending the layers again here would double the terrain's cost.
+/**
+ * Writes the terrain's own normal, not the layers' detail: SSAO and decal angle fades work at the scale of the
+ * relief, and blending the layers again here would double the terrain's cost.
+ */
 void TerrainDepthNormalsFragment(TerrainDepthVaryings input, out half4 outNormalWS : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     ClipHoles(input.uv);

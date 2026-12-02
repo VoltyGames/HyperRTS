@@ -1,5 +1,4 @@
-// The Shader Graph HyperRTS/EffectDistort's one function: bends URP's opaque texture along a normal map.
-// Weight is the particle's alpha; Strength is in metres, so far particles bend little of the screen.
+/** Shader Graph function for the distortion effect shader: bends URP's opaque texture along a normal map. */
 #ifndef HYPERRTS_EFFECT_DISTORT
 #define HYPERRTS_EFFECT_DISTORT
 
@@ -10,6 +9,7 @@
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneDepth.hlsl"
 #endif
 
+/** Strength is the bend in metres, so far particles bend little of the screen. Weight is the particle's alpha. */
 void EffectDistort_float(float2 UV, float3 WorldPosition, UnityTexture2D NormalMap, float Strength, float2 Scroll,
     float SoftFade, float Weight, out float3 Color, out float Alpha)
 {

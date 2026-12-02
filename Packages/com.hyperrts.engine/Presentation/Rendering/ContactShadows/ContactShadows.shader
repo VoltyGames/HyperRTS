@@ -1,4 +1,4 @@
-// URP's screen-space shadows, darkened where a short depth-buffer trace toward the sun hits something.
+/** URP's screen-space shadows, darkened where a short depth-buffer trace toward the sun hits something. */
 Shader "Hidden/HyperRTS/ContactShadows"
 {
     SubShader
@@ -21,36 +21,42 @@ Shader "Hidden/HyperRTS/ContactShadows"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Dither.hlsl"
 
+            /** URP's screen-space shadow result, which this pass darkens. */
             TEXTURE2D(_ScreenSpaceShadowmapTexture);
             float4x4 _ContactShadowProjection;
             float4x4 _ContactShadowInverseProjection;
+            /** View-space direction to the sun. */
             float3 _ContactShadowSun;
-            // Length, steps, thickness, strength.
+            /** Trace length in view-space metres, maximum steps, thickness in metres, and strength. */
             float4 _ContactShadowTrace;
-            // Width, height and their reciprocals.
+            /** Screen width and height in pixels, and their reciprocals. */
             float4 _ContactShadowScreen;
-            // View depth the fade starts at, and one over its length.
+            /** View depth the fade starts at, and one over its length. */
             float4 _ContactShadowFade;
 
-            // Keeps a surface from shadowing itself through depth precision at the start of the trace.
+            /** Metres that keep a surface from shadowing itself through depth precision at the start of the trace. */
             static const float SurfaceBias = 0.02;
 
-            // A trace shorter on screen takes fewer steps, since two samples in one pixel find nothing new.
+            /** A trace shorter on screen takes fewer steps, since two samples in one pixel find nothing new. */
             static const float PixelsPerStep = 3.0;
 
+            /** View-space position of a screen point at a raw depth. */
             float3 ViewPosition(float2 uv, float rawDepth)
             {
                 float4 view = mul(_ContactShadowInverseProjection, float4(uv * 2.0 - 1.0, rawDepth, 1.0));
                 return view.xyz / view.w;
             }
 
+            /** Whether a raw depth is the far plane; depth is reversed. */
             bool IsSky(float rawDepth)
             {
                 return rawDepth == 0.0;
             }
 
-            // 1 where the first hit is at the start of the trace, fading to 0 at its far end. Clip space is linear
-            // along the ray, so each step lerps it instead of projecting again.
+            /**
+             * 1 where the first hit is at the start of the trace, fading to 0 at its far end. Clip space is linear
+             * along the ray, so each step lerps it instead of projecting again.
+             */
             half Occlusion(float3 start, float jitter)
             {
                 float4 clipStart = mul(_ContactShadowProjection, float4(start, 1.0));
@@ -79,6 +85,7 @@ Shader "Hidden/HyperRTS/ContactShadows"
                 return 0.0h;
             }
 
+            /** Darkens the screen-space shadow where the sun trace hits the depth buffer. */
             half Frag(Varyings input) : SV_Target
             {
                 uint2 pixel = uint2(input.positionCS.xy);

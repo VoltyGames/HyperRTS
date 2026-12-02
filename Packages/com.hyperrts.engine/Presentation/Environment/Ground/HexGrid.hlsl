@@ -1,27 +1,33 @@
-// HyperRTS hex grid (Mikkelsen, "Practical Real-Time Hex-Tiling", JCGT 2022): the cells and blend weights
-// that keep a tiled texture from visibly repeating.
+/**
+ * Hex grid (Mikkelsen, "Practical Real-Time Hex-Tiling", JCGT 2022): the cells and blend weights that keep a tiled
+ * texture from visibly repeating.
+ */
 #ifndef HYPERRTS_HEX_GRID_INCLUDED
 #define HYPERRTS_HEX_GRID_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Hash.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/RotateUV.hlsl"
 
-// Hex grid vertices per tile, as in the paper.
+/** Hex grid vertices per tile, as in the paper. */
 #define HEX_GRID_SCALE 3.4641016
-// Barycentric sharpening, and how much texel height shapes the weights.
+/** Exponent that sharpens the barycentric blend weights. */
 #define HEX_FALLOFF 7.0
+/** How much texel height shapes the weights. */
 #define HEX_HEIGHT_CONTRAST 0.6
-// Cells with less of the blend are not sampled.
+/** Cells with less of the blend are not sampled. */
 #define HEX_MIN_WEIGHT 0.02
 
+/** One of the three overlapping cells at a pixel: where and how to sample the texture. */
 struct TerrainHexCell
 {
     float2 uv;
     float2 dx;
     float2 dy;
-    float2 rotation;   // (cos, sin) turning the cell's texture back into layer UV space
+    /** (cos, sin) turning the cell's texture back into layer UV space. */
+    float2 rotation;
 };
 
+/** The three cells at a pixel with their blend weights, and the layer's texture array slice. */
 struct TerrainHex
 {
     TerrainHexCell cells[3];
@@ -29,20 +35,21 @@ struct TerrainHex
     float slice;
 };
 
+/** The triangle-grid vertices around a point with its barycentric weights. */
 struct TerrainHexGrid
 {
     float2 vertices[3];
     float3 barycentrics;
 };
 
-// Three independent [0, 1) values per grid vertex.
+/** Three independent [0, 1) values per grid vertex. */
 float3 HexHash(float2 vertex)
 {
     uint hash = Pcg3(asuint(int3((int2)vertex, 0)));
     return float3(Channel(hash, 0u), Channel(hash, 1u), Channel(hash, 2u));
 }
 
-// The three triangle-grid vertices around st, in the skewed grid, and their barycentric weights.
+/** The three triangle-grid vertices around st, in the skewed grid, and their barycentric weights. */
 TerrainHexGrid GetHexGrid(float2 st)
 {
     float2 grid = st * HEX_GRID_SCALE;
@@ -60,8 +67,10 @@ TerrainHexGrid GetHexGrid(float2 st)
     return hexGrid;
 }
 
-// hexParams: x rotation strength (fraction of a full turn), y 1 if the offset may go any way, else it slides only
-// along zw (the layer's lines in UV, unit length).
+/**
+ * The cell at a grid vertex. hexParams: x rotation strength (fraction of a full turn), y 1 if the offset may go any
+ * way, else it slides only along zw (the layer's lines in UV, unit length).
+ */
 TerrainHexCell GetHexCell(float2 st, float2 dx, float2 dy, float2 vertex, float4 hexParams)
 {
     float3 random = HexHash(vertex);
@@ -77,6 +86,7 @@ TerrainHexCell GetHexCell(float2 st, float2 dx, float2 dy, float2 vertex, float4
     return cell;
 }
 
+/** A single unrotated cell, for the simple terrain variant. */
 TerrainHex GetSimpleHex(float2 st, float2 dx, float2 dy, float slice)
 {
     TerrainHex hex = (TerrainHex)0;
@@ -89,6 +99,7 @@ TerrainHex GetSimpleHex(float2 st, float2 dx, float2 dy, float slice)
     return hex;
 }
 
+/** The three cells at st, or one plain cell in the simple variant. hexParams is as in GetHexCell. */
 TerrainHex GetHex(float2 st, float2 dx, float2 dy, float slice, float4 hexParams)
 {
     #ifdef _TERRAIN_SIMPLE

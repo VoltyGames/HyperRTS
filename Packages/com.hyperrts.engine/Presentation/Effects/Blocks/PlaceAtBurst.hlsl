@@ -1,6 +1,8 @@
-// A VFX Graph Initialize block: moves a particle authored in rig space (+Y up, +Z forward, unscaled) to the pose its
-// Burst event carries. targetPosition ends as the ground plane's point: the burst origin raised by the scaled
-// height Emit From Shape left in its y. Wire the inputs to the source attributes position, direction, axisZ and scale.
+/**
+ * VFX Graph Initialize block: moves a particle authored in rig space (+Y up, +Z forward, unscaled) to its Burst
+ * event's pose. targetPosition becomes the ground plane's point: the origin raised by the scaled height EmitFromShape
+ * left in its y.
+ */
 void PlaceAtBurst(inout VFXAttributes attributes, in float3 origin, in float3 normal, in float3 forward, in float3 scale)
 {
     float3 up = normalize(normal);

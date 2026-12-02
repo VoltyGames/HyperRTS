@@ -1,4 +1,4 @@
-// HyperRTS/Foliage inputs shared by every pass.
+/** HyperRTS/Foliage inputs shared by every pass. */
 #ifndef HYPERRTS_FOLIAGE_INPUT_INCLUDED
 #define HYPERRTS_FOLIAGE_INPUT_INCLUDED
 
@@ -30,7 +30,8 @@ CBUFFER_START(UnityPerMaterial)
     half _GroundBlendHeight;
     half _VertexOcclusion;
     half _ScreenOcclusion;
-    float _Trample; // 0 off, 1 grass (flatten)
+    /** 0 for no trample, 1 for grass that flattens. */
+    float _Trample;
     half _TwoSidedLeaves;
     half _ClusterVariation;
     half _BaseOcclusion;
@@ -38,20 +39,25 @@ CBUFFER_START(UnityPerMaterial)
     float _MipBias;
 CBUFFER_END
 
-// PlantShading.hlsl: modelled leaves light the side in view; cards and canopies light both sides alike.
+/** For PlantShading.hlsl: modelled leaves light the side in view; cards and canopies light both sides alike. */
 #define PLANT_TWO_SIDED _TwoSidedLeaves
 #define PLANT_WRAP _Wrap
 #if defined(_GRASS_INSTANCES)
-    #define PLANT_VERTEX_LIGHTS 1 // a sward is many small quads: light them per vertex
+    /** A sward is many small quads, so its point lights are per vertex. */
+    #define PLANT_VERTEX_LIGHTS 1
     #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Grass/GrassInstance.cs.hlsl"
 
-    // Set per draw by GrassBatch: plants come from _Instances from _SlotOffset by SV_InstanceID.
+    /** The plants of the draw, read from _SlotOffset on by SV_InstanceID. */
     StructuredBuffer<GrassInstance> _Instances;
+    /** Index in _Instances of the draw's first plant. */
     int _SlotOffset;
+    /** Tint of a healthy sward. */
     half4 _GrassHealthy;
+    /** Tint of a dry sward. */
     half4 _GrassDry;
 #endif
 
+/** Bends a world point of a plant by the trample under its root, for materials that trample. */
 float3 PlantTrample(float3 world, float3 origin)
 {
     if (_Trample < 0.5)
@@ -63,6 +69,7 @@ float3 PlantTrample(float3 world, float3 origin)
     return TrampleBend(world, origin, trample.direction, trample.flatten);
 }
 
+/** Vertex input of every foliage pass. */
 struct Attributes
 {
     float4 positionOS : POSITION;
@@ -74,7 +81,9 @@ struct Attributes
     float2 uv4 : TEXCOORD4;
 #endif
     half4 color : COLOR;
-// Grass reads its instance from the buffer; with Unity's instancing on, the macro below declares the same field.
+    /**
+     * Grass reads its instance from the buffer; with Unity's instancing on, the macro below declares the same field.
+     */
 #if defined(_GRASS_INSTANCES) && !UNITY_ANY_INSTANCING_ENABLED
     uint instanceID : SV_InstanceID;
 #endif
@@ -82,18 +91,23 @@ struct Attributes
 };
 
 #if defined(_GRASS_INSTANCES)
+/** The scattered plant a vertex belongs to. */
 GrassInstance GrassAt(Attributes input)
 {
     return _Instances[_SlotOffset + input.instanceID];
 }
 
+/** Unit xz direction a plant faces. */
 float2 GrassFacing(GrassInstance grass)
 {
     return float2(sin(grass.yaw), cos(grass.yaw));
 }
 #endif
 
-// Trampled, before wind. Tree wind places nothing: it sways the object-space vertex.
+/**
+ * World position of a vertex trampled but before wind, with the plant's root in origin. Tree vertices stay in object
+ * space.
+ */
 float3 PlaceFoliage(Attributes input, float4x4 objectToWorld, out float3 origin)
 {
 #if defined(_GRASS_INSTANCES)
@@ -110,6 +124,7 @@ float3 PlaceFoliage(Attributes input, float4x4 objectToWorld, out float3 origin)
 #endif
 }
 
+/** World normal of a vertex. */
 half3 FoliageNormal(Attributes input)
 {
 #if defined(_GRASS_INSTANCES)
@@ -119,6 +134,7 @@ half3 FoliageNormal(Attributes input)
 #endif
 }
 
+/** World position of a placed vertex after wind and sinking into craters. */
 float3 SwayFoliage(Attributes input, float4x4 objectToWorld, float3 placed, float3 origin, WindFrame frame)
 {
 #if defined(_TREE_WIND)
@@ -133,8 +149,10 @@ float3 SwayFoliage(Attributes input, float4x4 objectToWorld, float3 placed, floa
 #endif
 }
 
-// Burnt away where ash lies at the plant's root: a tree sheds its leaf cards one by one, a modelled shrub goes whole.
-// Scattered grass is already culled by Grass.compute.
+/**
+ * Whether ash at the plant's root has burnt the vertex away: a tree sheds its leaf cards one by one, a shrub goes
+ * whole.
+ */
 bool FoliageBurntAway(Attributes input, float3 origin)
 {
 #if defined(_GRASS_INSTANCES)
@@ -149,8 +167,10 @@ bool FoliageBurntAway(Attributes input, float3 origin)
 #endif
 }
 
-// Grass ignores the object matrix: its instances are placed in world space.
-// A burnt-away card collapses onto the root, so it draws nothing in any pass.
+/**
+ * Final world position of a vertex, with the plant's root in origin. A burnt-away card collapses onto the root so no
+ * pass draws it.
+ */
 float3 FoliagePosition(Attributes input, WindFrame frame, float4x4 objectToWorld, out float3 origin)
 {
     float3 placed = PlaceFoliage(input, objectToWorld, origin);

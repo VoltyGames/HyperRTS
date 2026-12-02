@@ -1,12 +1,13 @@
-// HyperRTS/Terrain inputs: material properties, layer textures, and what the terrain sets on every draw
-// (instanced heightmap patches, holes).
+/** The terrain's inputs: material properties, layer textures, and what the terrain sets on every draw. */
 #ifndef HYPERRTS_TERRAIN_INPUT_INCLUDED
 #define HYPERRTS_TERRAIN_INPUT_INCLUDED
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-// TerrainDetail's keywords pick the tier: TERRAIN_HIGH_DETAIL (far sample, micro detail, triplanar slopes) is High and
-// Ultra, TERRAIN_PARALLAX Ultra only.
+/**
+ * The detail tier, from the material keywords. TERRAIN_HIGH_DETAIL (far sample, micro detail, triplanar slopes) is
+ * High and Ultra, TERRAIN_PARALLAX Ultra only.
+ */
 #if !defined(_TERRAIN_SIMPLE) && !defined(_TERRAIN_NO_FAR)
     #define TERRAIN_HIGH_DETAIL
     #ifndef _TERRAIN_NO_PARALLAX
@@ -52,28 +53,37 @@ CBUFFER_START(UnityPerMaterial)
 CBUFFER_END
 
 CBUFFER_START(_Terrain)
-    float4 _TerrainHeightmapRecipSize; // (1 / width, 1 / height, 1 / (width - 1), 1 / (height - 1))
-    float4 _TerrainHeightmapScale;     // (scale x, scale y / max height, scale z, 0)
+    /** (1 / width, 1 / height, 1 / (width - 1), 1 / (height - 1)) of the heightmap. */
+    float4 _TerrainHeightmapRecipSize;
+    /** (scale x, scale y / max height, scale z, 0) of the heightmap. */
+    float4 _TerrainHeightmapScale;
     #ifdef SCENESELECTIONPASS
         int _ObjectId;
         int _PassValue;
     #endif
 CBUFFER_END
 
-// Map tools build these. Each array has one slice per layer.
-TEXTURE2D_ARRAY(_AlbedoArray); // RGB albedo (sRGB), A height (linear, stretched to 0..1 per layer)
+/** One slice per layer: RGB albedo (sRGB), A height (linear, stretched to 0..1 per layer). */
+TEXTURE2D_ARRAY(_AlbedoArray);
 SAMPLER(sampler_AlbedoArray);
-TEXTURE2D_ARRAY(_NormalArray); // u east, v north, before the layer's rotation
-TEXTURE2D_ARRAY(_MaskArray);   // R occlusion, G smoothness (linear)
-TEXTURE2D(_LayerParams);       // 16 x 5 floats, point-sampled, one column per layer: see TerrainLayerParams.hlsl
-TEXTURE2D(_Control0);          // _Control0..3 are the alphamaps, four layers' weights each
+/** One slice per layer: u east, v north, before the layer's rotation. */
+TEXTURE2D_ARRAY(_NormalArray);
+/** One slice per layer: R occlusion, G smoothness (linear). */
+TEXTURE2D_ARRAY(_MaskArray);
+/** 16 x 5 floats, point-sampled, one column per layer; see TerrainLayerParams. */
+TEXTURE2D(_LayerParams);
+/** _Control0 to _Control3 are the alphamaps, four layers' weights each. */
+TEXTURE2D(_Control0);
 TEXTURE2D(_Control1);
 TEXTURE2D(_Control2);
 TEXTURE2D(_Control3);
-TEXTURE2D(_GroundTintMap); // over the whole terrain, linear: RGB tint (0.5 neutral, doubled), A wetness of damp hollows
-TEXTURE2D(_RowMap);        // linear, bilinear: RG crop row direction (x east, y north) as 0..1, (0.5, 0.5) off fields
+/** Over the whole terrain, linear: RGB tint (0.5 neutral, doubled), A wetness of damp hollows. */
+TEXTURE2D(_GroundTintMap);
+/** Linear, bilinear: RG crop row direction (x east, y north) as 0..1, (0.5, 0.5) off fields. */
+TEXTURE2D(_RowMap);
 TEXTURE2D(_NoiseMap);
-TEXTURE2D(_MicroMap);      // tileable soil grain, linear: RG normal xy, B occlusion, A albedo variation
+/** Tileable soil grain, linear: RG normal xy, B occlusion, A albedo variation. */
+TEXTURE2D(_MicroMap);
 TEXTURE2D(_TerrainHolesTexture);
 SAMPLER(sampler_TerrainHolesTexture);
 
@@ -83,7 +93,8 @@ SAMPLER(sampler_TerrainHolesTexture);
 #endif
 
 UNITY_INSTANCING_BUFFER_START(Terrain)
-    UNITY_DEFINE_INSTANCED_PROP(float4, _TerrainPatchInstanceData) // (x base, y base, skip scale, -)
+    /** (x base, y base, skip scale, unused) of the instanced heightmap patch. */
+    UNITY_DEFINE_INSTANCED_PROP(float4, _TerrainPatchInstanceData)
 UNITY_INSTANCING_BUFFER_END(Terrain)
 
 struct TerrainAttributes
@@ -94,7 +105,7 @@ struct TerrainAttributes
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
-// Instanced draws send flat patches: position, normal and terrain UV come from the heightmap.
+/** Instanced draws send flat patches: position, normal and terrain UV come from the heightmap. */
 void TerrainInstancing(inout TerrainAttributes input)
 {
     #ifdef UNITY_INSTANCING_ENABLED
@@ -108,7 +119,7 @@ void TerrainInstancing(inout TerrainAttributes input)
     #endif
 }
 
-// Instanced patches read the terrain's normal map per pixel, so shading doesn't change with the patch LOD.
+/** Instanced patches read the terrain's normal map per pixel, so shading doesn't change with the patch LOD. */
 half3 TerrainNormalWS(float2 uv, half3 vertexNormalWS)
 {
     #ifdef UNITY_INSTANCING_ENABLED
@@ -120,13 +131,14 @@ half3 TerrainNormalWS(float2 uv, half3 vertexNormalWS)
     #endif
 }
 
-// Terrain tangent space: x east, y north, z along the terrain normal.
+/** Terrain tangent space as rows: x east, y north, z along the terrain normal. */
 half3x3 TerrainFrame(half3 normalWS)
 {
     half3 tangentWS = normalize(cross(normalWS, half3(0.0, 0.0, 1.0)));
     return half3x3(tangentWS, cross(tangentWS, normalWS), normalWS);
 }
 
+/** Discards pixels over terrain holes. */
 void ClipHoles(float2 uv)
 {
     #ifdef _ALPHATEST_ON
@@ -135,7 +147,7 @@ void ClipHoles(float2 uv)
     #endif
 }
 
-// Alphamap texel centres sit on the terrain's edges, like its heightmap samples.
+/** Alphamap uv for a terrain uv: texel centres sit on the terrain's edges, like its heightmap samples. */
 float2 ControlUV(float2 uv)
 {
     return (uv * (_Control0_TexelSize.zw - 1.0) + 0.5) * _Control0_TexelSize.xy;

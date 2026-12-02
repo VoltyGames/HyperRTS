@@ -1,12 +1,15 @@
-// Test-only: samples a trample map the way terrain, foliage, crop and water shaders do, at two world points.
+/** Test-only: samples a trample map the way terrain, foliage, crop and water shaders do, at two world points. */
 #pragma kernel Probe
 
 Texture2D<float4> _Source;
 SamplerState sampler_LinearClamp;
 RWStructuredBuffer<float> _Samples;
-float4 _Rect;    // x min, z min, 1 / width, 1 / depth
-float4 _Points;  // xy first point, zw second point (world XZ)
-float4 _Channel; // picks the channel read: (1, 0, 0, 0) is R
+/** World rect of the map: x min, z min, 1 / width, 1 / depth. */
+float4 _Rect;
+/** World xz of the two points: xy first, zw second. */
+float4 _Points;
+/** Picks the channel read: (1, 0, 0, 0) is R. */
+float4 _Channel;
 
 [numthreads(1, 1, 1)]
 void Probe(uint3 id : SV_DispatchThreadID)

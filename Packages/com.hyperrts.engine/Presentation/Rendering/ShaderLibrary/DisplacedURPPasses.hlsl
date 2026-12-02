@@ -1,11 +1,12 @@
-// Hooks URP's own Lit pass files, unlike DisplacedPasses.hlsl with its own passes. One vertex entry,
-// DisplacedLitVertex, for a URP pass whose object-space vertices a shader moves. Include after the
-// URP pass file. Define first DISPLACED_LIT_INPUTS, extra vertex inputs with a leading comma on semantics that pass
-// leaves free, and DisplaceLit(input, positionOS, normalOS), statements that move both in place and may read them.
+/**
+ * Vertex entry DisplacedLitVertex for a URP Lit pass whose object-space vertices a shader moves. Include after the
+ * URP pass file, having defined DISPLACED_LIT_INPUTS (extra vertex inputs with a leading comma, on semantics that
+ * pass leaves free) and DisplaceLit(input, positionOS, normalOS), which moves both in place.
+ */
 #ifndef HYPERRTS_DISPLACED_URP_PASSES_INCLUDED
 #define HYPERRTS_DISPLACED_URP_PASSES_INCLUDED
 
-// URP's Attributes name position and normal differently from pass to pass.
+/** Per URP pass: its vertex function and how its Attributes name position and normal. */
 #if defined(UNIVERSAL_FORWARD_LIT_PASS_INCLUDED)
     #define DISPLACED_LIT_PASS_VERTEX LitPassVertex
     #define DISPLACED_LIT_POSITION(input) input.positionOS.xyz
@@ -31,6 +32,7 @@
     #error "DisplacedURPPasses.hlsl: include a URP pass file first."
 #endif
 
+/** Moves the vertex, then runs the URP pass's own vertex function. */
 Varyings DisplacedLitVertex(Attributes input DISPLACED_LIT_INPUTS)
 {
     UNITY_SETUP_INSTANCE_ID(input);

@@ -1,21 +1,24 @@
-// Static weathering for buildings: dirt splashed up wall bases, rain streaks down walls, mottled and pooled grime on
-// roofs. Procedural in object space, so it needs no textures and every pass sees the same pattern.
+/**
+ * Static weathering for buildings: dirt splashed up wall bases, rain streaks down walls, mottled and pooled grime on
+ * roofs. Procedural in object space, so it needs no textures and every pass sees the same pattern.
+ */
 #ifndef HYPERRTS_LIT_TEAM_WEATHERING_INCLUDED
 #define HYPERRTS_LIT_TEAM_WEATHERING_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Hash.hlsl"
 
-// Streaks are a few decimetres wide and run a metre or two before breaking; roof patches span a few metres.
+/** Streaks are a few decimetres wide and run a metre or two before breaking; roof patches span a few metres. */
 #define STREAK_COLUMNS_PER_METRE 2.0
 #define STREAK_RUNS_PER_METRE 0.6
-// The shader can't see where a wall ends, so streaks grow with height and are whole this far above the ground.
+/** The shader can't see where a wall ends, so streaks grow with height and are whole this many metres up. */
 #define STREAK_FULL_HEIGHT 3.0
 #define MOTTLE_PER_METRE 0.3
 
-// Weights of the wall (near-vertical) and roof (upward) parts of a surface facing along normalOS.
+/** Weights of the wall (near-vertical) and roof (upward) parts of a surface facing along normalOS. */
 half WallWeight(float3 normalOS) { return 1.0 - smoothstep(0.2, 0.5, abs(normalOS.y)); }
 half RoofWeight(float3 normalOS) { return smoothstep(0.5, 0.9, normalOS.y); }
 
+/** Dirt at the wall base and rain streaks down it. */
 void ApplyWallWeathering(float3 positionOS, float3 normalOS, half amount, inout SurfaceData surface)
 {
     // Across the wall and into it: the depth seeds the noise, so facing walls don't mirror each other.
@@ -41,6 +44,7 @@ void ApplyWallWeathering(float3 positionOS, float3 normalOS, half amount, inout 
     surface.albedo = lerp(surface.albedo, stained, saturate(streak * 2.0));
 }
 
+/** Mottled roof grime with pooled dirt. */
 void ApplyRoofWeathering(float3 positionOS, half amount, inout SurfaceData surface)
 {
     float2 p = positionOS.xz * MOTTLE_PER_METRE;
@@ -52,7 +56,7 @@ void ApplyRoofWeathering(float3 positionOS, half amount, inout SurfaceData surfa
     surface.smoothness = saturate(surface.smoothness + (0.5 - mottle) * 0.2 * amount);
 }
 
-// teamMask keeps the owner's paint clean where it shows.
+/** Weathers walls and roofs by their normal; teamMask keeps the owner's paint clean where it shows. */
 void ApplyWeathering(float3 positionOS, float3 normalOS, half teamMask, inout SurfaceData surface)
 {
     half amount = _WeatheringStrength * (1.0 - teamMask);

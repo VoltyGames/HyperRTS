@@ -1,7 +1,8 @@
-// Shadow, depth, depth-normals and motion vector passes for a shader that moves its vertices. Define first: Attributes,
-// Displace(input, frame, objectToWorld, out positionWS, out normalWS, out uv) and ClipDisplaced(uv, positionCS).
-// DISPLACED_VIEW_FADE(positionCS) may dither away the colour and depth passes' pixels, never the shadow's.
-// DISPLACED_FACING_NORMALS turns back-face normals toward the eye in the depth-normals texture.
+/**
+ * Shadow, depth, depth-normals and motion vector passes for a shader that moves its vertices. The including shader
+ * defines Attributes, Displace(input, frame, objectToWorld, out positionWS, out normalWS, out uv) and
+ * ClipDisplaced(uv, positionCS) first.
+ */
 #ifndef HYPERRTS_DISPLACED_PASSES_INCLUDED
 #define HYPERRTS_DISPLACED_PASSES_INCLUDED
 
@@ -10,10 +11,12 @@
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/RenderingLayersTarget.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wind.hlsl"
 
+/** Optionally dithers away the colour and depth passes' pixels, never the shadow's. */
 #if !defined(DISPLACED_VIEW_FADE)
     #define DISPLACED_VIEW_FADE(positionCS)
 #endif
 
+/** Vertex output of the shadow, depth and depth-normals passes. */
 struct DisplacedVaryings
 {
     float4 positionCS : SV_POSITION;
@@ -22,6 +25,7 @@ struct DisplacedVaryings
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
+/** Vertex output of the motion vector pass: this and last frame's unjittered clip positions. */
 struct DisplacedMotionVaryings
 {
     float4 positionCS : SV_POSITION;
@@ -53,7 +57,7 @@ DisplacedVaryings ShadowVert(Attributes input)
     return output;
 }
 
-// Last frame's position comes from last frame's wind and object matrix, so sway and toppling both show.
+/** Last frame's position comes from last frame's wind and object matrix, so sway and toppling both show. */
 DisplacedMotionVaryings MotionVert(Attributes input)
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -92,6 +96,7 @@ void DepthNormalsFrag(DisplacedVaryings input, bool front : SV_IsFrontFace, out 
     ClipDisplaced(input.uv, input.positionCS);
     DISPLACED_VIEW_FADE(input.positionCS);
     half3 normalWS = normalize(input.normalWS);
+    // DISPLACED_FACING_NORMALS turns back-face normals toward the eye.
 #if defined(DISPLACED_FACING_NORMALS)
     normalWS *= (front ? 1.0 : -1.0);
 #endif

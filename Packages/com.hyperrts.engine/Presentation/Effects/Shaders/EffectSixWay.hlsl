@@ -1,5 +1,7 @@
-// Shader Graph function for smoke and fire sprites: six-way (lit from six directions by baked light maps), fogged and
-// glowing from inside. Frame is the particle's flipbook index, blending into the next.
+/**
+ * Shader Graph function for smoke and fire sprites: lit from six directions by baked light maps, fogged, and
+ * glowing from inside.
+ */
 #ifndef HYPERRTS_EFFECT_SIX_WAY
 #define HYPERRTS_EFFECT_SIX_WAY
 
@@ -10,20 +12,20 @@
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneFog.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneDepth.hlsl"
 
-// The particle materials' camera fade, so smoke thins as the camera flies into it.
+/** Eye distances in metres over which a particle fades in near the camera, so smoke thins as the camera enters it. */
 #define SIX_WAY_NEAR_FADE_START 1.0
 #define SIX_WAY_NEAR_FADE_END 4.0
 
-// The largest move a frame step holds, in sheet UV; motion map generators encode against the same value.
+/** The largest move between flipbook frames a motion map encodes, in sheet UV. */
 #define FLIPBOOK_MOTION_RANGE (1.0 / 64.0)
 
-// RG centred on 0.5: R moves along U, G along V, toward the next frame.
+/** Reads a motion map: R moves along U and G along V toward the next frame, both centred on 0.5. */
 float2 FlipbookMotion(TEXTURE2D_PARAM(motionMap, motionSampler), float2 uv)
 {
     return (SAMPLE_TEXTURE2D(motionMap, motionSampler, uv).rg * 2.0 - 1.0) * FLIPBOOK_MOTION_RANGE;
 }
 
-// Pushes the current frame forward and pulls the next one back by the blend, so both meet where the smoke is.
+/** Pushes the current frame forward and pulls the next one back by the blend, so both meet where the smoke is. */
 void FlipbookMotionWarp(TEXTURE2D_PARAM(motionMap, motionSampler), inout float2 current, inout float2 next, float blend)
 {
     float2 currentMotion = FlipbookMotion(TEXTURE2D_ARGS(motionMap, motionSampler), current);
@@ -32,14 +34,16 @@ void FlipbookMotionWarp(TEXTURE2D_PARAM(motionMap, motionSampler), inout float2 
     next += nextMotion * (1.0 - blend);
 }
 
-// The six light maps of one pixel, already blended between flipbook frames.
+/** The six light maps of one pixel, blended between flipbook frames. */
 struct SixWayMaps
 {
-    half3 positive; // lit from +X right, +Y top, -Z back
-    half3 negative; // lit from -X left, -Y bottom, +Z front
+    /** Light from +X right, +Y top and -Z back, in RGB. */
+    half3 positive;
+    /** Light from -X left, -Y bottom and +Z front, in RGB. */
+    half3 negative;
 };
 
-// Both maps blended between two flipbook frames; positive alpha is the opacity and negative alpha the emission.
+/** Samples both maps and blends two flipbook frames. Positive alpha is the opacity and negative alpha the emission. */
 SixWayMaps SampleSixWayMaps(TEXTURE2D_PARAM(positiveMap, positiveSampler), TEXTURE2D_PARAM(negativeMap, negativeSampler),
     float2 current, float2 next, half frameBlend, out half opacity, out half emission)
 {
@@ -55,8 +59,10 @@ SixWayMaps SampleSixWayMaps(TEXTURE2D_PARAM(positiveMap, positiveSampler), TEXTU
     return maps;
 }
 
-// Response to a unit light from direction, in the particle basis.
-// Z swaps maps because the positive map holds the back (-Z) and the negative map the front (+Z).
+/**
+ * How much a unit light from direction, in the particle basis, lights the pixel. Z swaps maps because the positive
+ * map holds the back.
+ */
 half SixWayResponse(half3 direction, SixWayMaps maps)
 {
     half3 towardPositive = half3(maps.positive.rg, maps.negative.b);
@@ -65,6 +71,7 @@ half SixWayResponse(half3 direction, SixWayMaps maps)
     return dot(direction * direction, lit);
 }
 
+/** The sun's light on the particle. */
 half3 SixWayMainLight(float3 positionWS, half3x3 basis, SixWayMaps maps)
 {
     Light sun = SunLight(positionWS, float3(0.0, 0.0, 0.0));
@@ -72,7 +79,7 @@ half3 SixWayMainLight(float3 positionWS, half3x3 basis, SixWayMaps maps)
     return sun.color * (visible * SixWayResponse(mul(basis, sun.direction), maps));
 }
 
-// Unshadowed point and spot lights, so explosion flashes and fires light the smoke around them.
+/** Unshadowed point and spot lights, so explosion flashes and fires light the smoke around them. */
 half3 SixWayAdditionalLights(float3 positionWS, float2 screenUV, half3x3 basis, SixWayMaps maps)
 {
     half3 lighting = half3(0.0h, 0.0h, 0.0h);
@@ -87,7 +94,7 @@ half3 SixWayAdditionalLights(float3 positionWS, float2 screenUV, half3x3 basis, 
     return lighting;
 }
 
-// The maps lit from world up and down take the probe's sky and ground; the other four directions share its mean horizon.
+/** Ambient light: the up and down maps take the probe's sky and ground, the other four its mean horizon. */
 half3 SixWayAmbient(half3x3 basis, SixWayMaps maps)
 {
     half3 ambientUp = SampleSH(half3(0.0h, 1.0h, 0.0h));
@@ -101,14 +108,14 @@ half3 SixWayAmbient(half3x3 basis, SixWayMaps maps)
     return ambientUp * fromUp + ambientDown * fromDown + ambientSide * (total - fromUp - fromDown);
 }
 
-// Hot cores ramp toward the ramp's right end (white-yellow), cooling edges toward its left (red).
+/** Glow colour: hot cores ramp toward the ramp's right end, cooling edges toward its left. */
 half3 SixWayGlow(TEXTURE2D_PARAM(ramp, rampSampler), half3 color, half emissionMap, half heat)
 {
     half emission = saturate(emissionMap * heat);
     return color * SAMPLE_TEXTURE2D_LOD(ramp, rampSampler, float2(emission, 0.5), 0).rgb * emission;
 }
 
-// Premultiplied alpha: the lit smoke is fogged and scaled by its alpha, the glow adds on top and dims in fog.
+/** Premultiplied colour: the lit smoke is fogged and scaled by its alpha, and the glow adds on top and dims in fog. */
 half4 SixWayShade(SixWayMaps maps, float3 positionWS, float2 screenUV, half3x3 basis, half3 ambient, half3 tint,
     half alpha, half3 glow, SceneFog fog)
 {
@@ -117,7 +124,7 @@ half4 SixWayShade(SixWayMaps maps, float3 positionWS, float2 screenUV, half3x3 b
     return half4(smoke + glow * ((1.0h - fog.atmosphere.a) * (1.0h - fog.war.a)), alpha);
 }
 
-// One frame of a sheet whose frame 0 is top left, as VFX Graph numbers them.
+/** The UV of one frame of a sheet whose frame 0 is top left, as VFX Graph numbers them. */
 float2 SixWayFrameUV(float frame, float2 uv, float2 sheet)
 {
     float2 tile = float2(fmod(frame, sheet.x), sheet.y - 1.0 - floor(frame / sheet.x));
@@ -126,6 +133,7 @@ float2 SixWayFrameUV(float frame, float2 uv, float2 sheet)
 
 #endif
 
+/** Frame is the particle's flipbook index, blending into the next. */
 void EffectSixWay_float(float2 UV, float3 WorldPosition, float3 Normal, float3 Tangent, float3 Bitangent,
     UnityTexture2D PositiveMap, UnityTexture2D NegativeMap, UnityTexture2D MotionMap, UnityTexture2D EmissionRamp,
     float2 FlipbookSize, float Frame, float3 ParticleColor, float ParticleAlpha, float Opacity, float AmbientStrength,

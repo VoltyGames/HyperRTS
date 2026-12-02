@@ -1,9 +1,9 @@
-// HyperRTS/Bark inputs, shared by every pass so the SRP Batcher sees one UnityPerMaterial layout.
+/** HyperRTS/Bark inputs, shared by every pass so the SRP Batcher sees one UnityPerMaterial layout. */
 #ifndef HYPERRTS_BARK_INPUT_INCLUDED
 #define HYPERRTS_BARK_INPUT_INCLUDED
-// LitInput.hlsl's include guard keeps these declarations the only ones.
+/** Marks URP's LitInput.hlsl as included, so its declarations don't clash with these. */
 #define UNIVERSAL_LIT_INPUT_INCLUDED
-// Every bark pass samples the normal map: URP's Lit pass files read this keyword.
+/** Every bark pass samples the normal map; URP's Lit pass files read this keyword. */
 #define _NORMALMAP
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -18,9 +18,10 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Craters/CraterSink.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BurntPlants.hlsl"
 
-// Terrain.shader's char colour is a per-material colour, not a global, so bark keeps its own in linear light.
+/** Linear-light colour of a burnt trunk. */
 #define BARK_CHAR half3(0.0023, 0.002, 0.0018)
-#define BARK_CHAR_SMOOTHNESS_LOSS 0.6 // a burnt trunk is matt
+/** Smoothness a fully burnt trunk loses, so it reads matt. */
+#define BARK_CHAR_SMOOTHNESS_LOSS 0.6
 
 CBUFFER_START(UnityPerMaterial)
 float4 _BaseMap_ST;
@@ -41,16 +42,17 @@ CBUFFER_END
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SurfaceMaps.hlsl"
 
-// HDRP mask layout: R metallic, G occlusion, A smoothness.
+/** HDRP mask layout: R metallic, G occlusion, A smoothness. */
 TEXTURE2D(_MaskMap);    SAMPLER(sampler_MaskMap);
 
+/** A bark vertex swayed by tree wind and sunk into any crater, in object space. */
 float3 BarkWindPosition(float3 positionOS, float2 uv2, float2 uv3, float2 uv4, half4 color, WindFrame frame)
 {
     TreeWindSettings settings = CreateTreeWindSettings(_WindStrength, _WindSpeed, _BranchSway, 0.0, _TreeHeight, _WindScale);
     return SinkObjectIntoCrater(TreeWindFromMesh(positionOS, uv2, uv3, uv4, color, settings, frame), 0.0);
 }
 
-// URP's pass files call this by name.
+/** Fills the surface from the bark maps; URP's pass files call it by name. */
 inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfaceData)
 {
     outSurfaceData = (SurfaceData)0;

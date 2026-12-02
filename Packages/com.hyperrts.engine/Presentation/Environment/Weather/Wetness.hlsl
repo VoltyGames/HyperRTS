@@ -1,18 +1,22 @@
-// Ground wetness after rain (Atmosphere sets _HyperRTSWetness) and the wet and puddle shading terrain and roads share.
+/** Ground wetness after rain and the wet and puddle shading terrain and roads share. */
 #ifndef HYPERRTS_WETNESS_INCLUDED
 #define HYPERRTS_WETNESS_INCLUDED
 
-float _HyperRTSWetness; // 0 dry, 1 soaked
+/** How wet the ground is, 0 dry to 1 soaked; Atmosphere sets it. */
+float _HyperRTSWetness;
 
-#define PUDDLE_SHORE 0.08     // collect range over which a puddle's edge fades in
-#define PUDDLE_DARKENING 0.55 // standing water over soil
+/** The range of collect over which a puddle's edge fades in. */
+#define PUDDLE_SHORE 0.08
+/** How much standing water darkens soil, 0 to 1. */
+#define PUDDLE_DARKENING 0.55
 
+/** Whether any rain wetness is on the ground. */
 bool RainWet()
 {
     return _HyperRTSWetness > 0.0;
 }
 
-// Wet ground: darker, glossier, its fine bumps filled in.
+/** Wet ground: darker, glossier, its fine bumps filled in. */
 void Wet(inout half3 albedo, inout half smoothness, inout half3 normalTS, half wetness, half darkening, half gloss)
 {
     albedo *= 1.0 - darkening * wetness;
@@ -20,15 +24,17 @@ void Wet(inout half3 albedo, inout half smoothness, inout half3 normalTS, half w
     normalTS = normalize(lerp(normalTS, half3(0.0, 0.0, 1.0), wetness * 0.5));
 }
 
-// Puddle coverage where collect (how readily a spot gathers water, about 0..1) rises past the line wetness lowers.
+/** Puddle coverage where collect (how readily a spot gathers water, about 0..1) rises past the line wetness lowers. */
 half PuddleCoverage(half collect, half coverage)
 {
     half level = 1.0 - _HyperRTSWetness * coverage;
     return smoothstep(level, level + PUDDLE_SHORE, collect);
 }
 
-// Rain's puddles over ground already wet, standing water that is dark, mirror-smooth and flat: collect is how
-// readily this spot gathers water. Returns their coverage.
+/**
+ * Rain's puddles over ground already wet, standing water that is dark, mirror-smooth and flat: collect is how readily
+ * this spot gathers water. Returns their coverage.
+ */
 half RainPuddles(inout half3 albedo, inout half smoothness, inout half3 normalTS, half collect, half coverage,
     half gloss)
 {

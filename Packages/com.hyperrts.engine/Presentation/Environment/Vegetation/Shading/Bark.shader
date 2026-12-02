@@ -1,5 +1,7 @@
-// Tree bark: URP Lit that bends with the same tree wind as HyperRTS/Foliage leaves (Wind.hlsl).
-// Not lightmapped: the wind data sits in Lit's lightmap UV channels.
+/**
+ * Tree bark: URP Lit that bends with the same tree wind as HyperRTS/Foliage leaves. Not lightmapped, since the wind
+ * data sits in Lit's lightmap UV channels.
+ */
 Shader "HyperRTS/Bark"
 {
     Properties

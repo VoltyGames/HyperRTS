@@ -1,9 +1,11 @@
-// Window interiors: each window shows a room from a photo atlas, found by tracing the view ray into a box room behind
-// the glass.
+/**
+ * Window interiors: each window shows a room from a photo atlas, found by tracing the view ray into a box room behind
+ * the glass.
+ */
 #ifndef HYPERRTS_LIT_TEAM_INTERIOR_INCLUDED
 #define HYPERRTS_LIT_TEAM_INTERIOR_INCLUDED
 
-// Where a ray entering the window at p (0..1) meets the room, as a point in its photo.
+/** Where a ray entering the window at p (0 to 1) meets the room, as a point in its photo. */
 float2 InteriorRoomPoint(float2 p, float3 ray, half backWall)
 {
     if (backWall > 0.98h)
@@ -21,7 +23,7 @@ float2 InteriorRoomPoint(float2 p, float3 ray, half backWall)
     return 0.5 + (hit.xy - 0.5) * camera / (camera + hit.z);
 }
 
-// Room light through the glass, less what Fresnel reflects.
+/** Room light through the glass, less what Fresnel reflects. */
 half3 InteriorEmission(float2 uv, float3 viewDirTS)
 {
     if (_LightLevel <= 0.0h)

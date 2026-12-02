@@ -1,4 +1,4 @@
-// Only TrampleBrush.cs draws with this, never a material.
+/** Draws stamps into the trample, tracks, wake and stain maps, and fades them. One pass per map layer. */
 Shader "Hidden/HyperRTS/TrampleBrush"
 {
     SubShader
@@ -50,7 +50,8 @@ Shader "Hidden/HyperRTS/TrampleBrush"
             ENDHLSL
         }
 
-        // Each pass over a rut adds a share of its depth; the 8-bit R saturates at the deepest rut (TrampleStamps.RutCap), the same for every vehicle.
+        // Each pass over a rut adds a share of its depth; the 8-bit R saturates at the deepest rut, the same for
+        // every vehicle.
         Pass
         {
             Name "RutDeepen"

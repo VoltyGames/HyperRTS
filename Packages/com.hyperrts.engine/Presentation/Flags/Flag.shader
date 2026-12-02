@@ -1,5 +1,7 @@
-// A building's flag from a texture array, with a team band at the hoist, waving downwind as cloth (FlagInput.hlsl).
-// FlagSystem sets _FlagState and _FlagColor per entity (DOTS instancing).
+/**
+ * A building's flag from a texture array, with a team band at the hoist, waving downwind as cloth. FlagSystem sets
+ * _FlagState and _FlagColor per entity through DOTS instancing.
+ */
 Shader "HyperRTS/Flag"
 {
     Properties
@@ -119,7 +121,7 @@ Shader "HyperRTS/Flag"
             #pragma fragment MetaPassFragment
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/MetaPass.hlsl"
 
-            // GI bakes per material, so it sees the material's flag and band, not each entity's.
+            /** GI bakes per material, so it sees the material's flag and band, not each entity's. */
             half3 MetaAlbedo(float2 uv0)
             {
                 return FlagAlbedo(uv0);

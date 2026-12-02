@@ -1,7 +1,8 @@
-// Meta pass (the pass that bakes albedo for Surface Cache GI) for hand-written shaders. The including pass defines
-// half3 MetaAlbedo(float2 uv0); it draws over a unit quad in UV0 space, so no wind or world-space terms. A cutout
-// shader also defines META_ALPHA_CLIP and half MetaAlpha(float2 uv0), with _Cutoff declared first, so its holes
-// stay out.
+/**
+ * Meta pass, which bakes albedo for Surface Cache GI, for hand-written shaders. It draws over a unit quad in UV0
+ * space, so albedo can't use wind or world-space terms. The including pass defines half3 MetaAlbedo(float2 uv0); a
+ * cutout shader also defines META_ALPHA_CLIP and half MetaAlpha(float2 uv0), after declaring _Cutoff.
+ */
 #ifndef HYPERRTS_META_PASS_INCLUDED
 #define HYPERRTS_META_PASS_INCLUDED
 

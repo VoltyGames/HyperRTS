@@ -1,5 +1,7 @@
-// Round owner-coloured pips with a dark rim, a fixed pixel size above each unit's top, drawn from _Instances by
-// InstanceBuffer. ScreenOverlayFeature draws them into the finished frame, like the health bars.
+/**
+ * Round owner-coloured pips with a dark rim, a fixed pixel size above each unit's top, drawn from _Instances into the
+ * finished frame, like the health bars.
+ */
 Shader "HyperRTS/UnitPip"
 {
     Properties
@@ -38,6 +40,7 @@ Shader "HyperRTS/UnitPip"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/OverlayInstance.cs.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/ScreenAnchor.hlsl"
 
+            /** Width of the dark rim, in reference pixels. */
             #define RIM 1.0
 
             CBUFFER_START(UnityPerMaterial)
@@ -47,6 +50,7 @@ Shader "HyperRTS/UnitPip"
                 half4 _Back;
             CBUFFER_END
 
+            /** One entry per pip, indexed by instance id. */
             StructuredBuffer<OverlayInstance> _Instances;
 
             struct Attributes
@@ -59,6 +63,7 @@ Shader "HyperRTS/UnitPip"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
+                /** Offset from the pip's centre, in reference pixels. */
                 float2 pixel : TEXCOORD0;
                 nointerpolation half4 color : COLOR;
             };

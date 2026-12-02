@@ -1,4 +1,4 @@
-// The stamp shapes and fragments TrampleBrush.shader draws into the trample, tracks, scar and stain maps.
+/** The stamp shapes and fragments TrampleBrush.shader draws into the trample, tracks, scar and stain maps. */
 #ifndef HYPERRTS_TRAMPLE_BRUSH_STAMPS_INCLUDED
 #define HYPERRTS_TRAMPLE_BRUSH_STAMPS_INCLUDED
 
@@ -9,20 +9,27 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Stamps/ScarShape.hlsl"
 
 StructuredBuffer<TrampleStamp> _TrampleStamps;
+/** Index in _TrampleStamps of the first stamp of this draw. */
 int _TrampleStampOffset;
+/** What the Fade pass subtracts from every channel. */
 float4 _TrampleFade;
 
+/** One stamp's quad corner with its per-stamp payload. */
 struct StampVaryings
 {
     float4 positionCS : SV_POSITION;
+    /** Position in the stamp's half sizes: x across, y along its forward, -1 to 1. */
     float2 local : TEXCOORD0;
+    /** The stamp's payload; each pass reads its own meaning into it. */
     nointerpolation float4 value : TEXCOORD1;
     nointerpolation float2 forward : TEXCOORD2;
+    /** Random per stamp, 0 to 2 pi. */
     nointerpolation float phase : TEXCOORD3;
+    /** Rim height in metres of a scar stamp. */
     nointerpolation float rim : TEXCOORD4;
 };
 
-// The texture's first row is clip y = +1.
+/** Clip position of a map uv. The texture's first row is clip y = +1. */
 float4 MapClip(float2 uv)
 {
     float2 clip = uv * 2.0 - 1.0;
@@ -30,6 +37,7 @@ float4 MapClip(float2 uv)
     return float4(clip, 0.5, 1.0);
 }
 
+/** One of the six corners of a stamp's quad, placed over the maps. */
 StampVaryings StampVertex(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
 {
     static const float2 corners[6] =
@@ -52,6 +60,10 @@ StampVaryings StampVertex(uint vertexID : SV_VertexID, uint instanceID : SV_Inst
     return output;
 }
 
+/**
+ * 1 inside the stamp's shape (round if value.w is above one half, else rectangular), easing to 0 at its edge from
+ * inner.
+ */
 float Footprint(StampVaryings input, float inner)
 {
     float2 reach = abs(input.local);
@@ -59,20 +71,24 @@ float Footprint(StampVaryings input, float inner)
     return 1.0 - smoothstep(inner, 1.0, edge);
 }
 
+/** Writes the heading into RG, weighted by the footprint. */
 half4 TrampleDirectionFragment(StampVaryings input) : SV_Target
 {
     float weight = Footprint(input, 0.75) * input.value.z;
     return half4(input.forward * 0.5 + 0.5, 0.0, weight);
 }
 
+/** Writes flatten into B and crop damage into A. */
 half4 TrampleAmountFragment(StampVaryings input) : SV_Target
 {
     float weight = Footprint(input, 0.75);
     return half4(0.0, 0.0, input.value.x * weight, input.value.y * weight);
 }
 
-// The rut is a ramp that falls linearly to the tyre's edge, so the reader can place a crisp edge between texels
-// (Trample.hlsl RutCoverage). The churned soil around it stays soft.
+/**
+ * Writes the rut into R and the churned soil into G. The rut is a ramp that falls linearly to the tyre's edge, so the
+ * reader can place a crisp edge between texels; the churned soil around it stays soft.
+ */
 half4 TracksFragment(StampVaryings input) : SV_Target
 {
     bool round = input.value.w > 0.5;
@@ -82,7 +98,10 @@ half4 TracksFragment(StampVaryings input) : SV_Target
     return half4(input.value.x * ramp, input.value.y * Footprint(input, 0.6), 0.0, 0.0);
 }
 
-// Draws over the stamp's new ground only: consecutive frames' stamps overlap, their new ground never does, so a pass adds once.
+/**
+ * Adds rut depth to R over the stamp's new ground only: consecutive frames' stamps overlap, their new ground never
+ * does.
+ */
 half4 RutDeepenFragment(StampVaryings input) : SV_Target
 {
     if (abs(input.local.y) > input.rim)
@@ -93,6 +112,7 @@ half4 RutDeepenFragment(StampVaryings input) : SV_Target
     return half4(input.value.z * saturate((1.0 - abs(input.local.x)) * RUT_RAMP), 0.0, 0.0, 0.0);
 }
 
+/** The scar stamp's point at this fragment. */
 ScarPoint ScarAt(StampVaryings input)
 {
     ScarPoint p;
@@ -102,7 +122,10 @@ ScarPoint ScarAt(StampVaryings input)
     return p;
 }
 
-// A scar without a bowl is a footprint. Alpha is the ground level: the bias plus the depth, so Max keeps the deepest.
+/**
+ * Writes churn into G, scorch into B and the ground level into A: the bias plus the depth, so Max keeps the deepest. A
+ * scar without a bowl is a footprint.
+ */
 half4 ScarsFragment(StampVaryings input) : SV_Target
 {
     // A negative bowl radius is a trench: flat floor, steep sides, open ends so segments join.
@@ -124,7 +147,7 @@ half4 ScarsFragment(StampVaryings input) : SV_Target
         HYPERRTS_GROUND_LEVEL_BIAS + input.value.x * bowl);
 }
 
-// The lip of the same scars, drawn with Min so it also buries part of an older bowl under it.
+/** The lip of the same scars in A, drawn with Min so it also buries part of an older bowl under it. */
 half4 ScarRimsFragment(StampVaryings input) : SV_Target
 {
     if (input.value.z <= 0.0 || input.rim <= 0.0)
@@ -141,26 +164,26 @@ half4 ScarRimsFragment(StampVaryings input) : SV_Target
     return half4(0.0, 0.0, 0.0, HYPERRTS_GROUND_LEVEL_BIAS - input.rim * lip);
 }
 
-// How level a building's footprint makes the ground here: 1 inside, easing to 0 over the skirt.
+/** How level a building's footprint makes the ground here: 1 inside, easing to 0 over the skirt. */
 float FillWeight(StampVaryings input)
 {
     float2 offset = input.local * float2(input.value.x + input.value.z, input.value.y + input.value.z);
     return LevelSkirtWeight(offset, input.value.xy, input.value.z);
 }
 
-// Min caps a bowl at the level; the cap rises to the top of the range at the skirt's outer edge.
+/** Min caps a bowl at the level; the cap rises to the top of the range at the skirt's outer edge. */
 half4 FillCapFragment(StampVaryings input) : SV_Target
 {
     return half4(0.0, 0.0, 0.0, 1.0 - FillWeight(input) * (1.0 - HYPERRTS_GROUND_LEVEL_BIAS));
 }
 
-// Max raises a rim to the level.
+/** Max raises a rim to the level. */
 half4 FillFloorFragment(StampVaryings input) : SV_Target
 {
     return half4(0.0, 0.0, 0.0, FillWeight(input) * HYPERRTS_GROUND_LEVEL_BIAS);
 }
 
-// Brightest along the edges, where the bow wave breaks.
+/** Boat wake into R, brightest along the edges where the bow wave breaks. */
 half4 WakeFragment(StampVaryings input) : SV_Target
 {
     float across = abs(input.local.x);
@@ -170,7 +193,7 @@ half4 WakeFragment(StampVaryings input) : SV_Target
     return half4(input.value.x * shape * edge * along, 0.0, 0.0, 0.0);
 }
 
-// Ragged and soft, so overlapping stains build up unevenly.
+/** A stain disc with a ragged, soft edge, so overlapping stains build up unevenly. */
 half4 StainFragment(StampVaryings input) : SV_Target
 {
     float angle = atan2(input.local.y, input.local.x);
@@ -179,11 +202,13 @@ half4 StainFragment(StampVaryings input) : SV_Target
     return half4(input.value * cover);
 }
 
+/** A full-screen triangle for the fade. */
 float4 FadeVertex(uint vertexID : SV_VertexID) : SV_POSITION
 {
     return GetFullScreenTriangleVertexPosition(vertexID, 0.5);
 }
 
+/** The fade amount to subtract from the maps. */
 half4 FadeFragment() : SV_Target
 {
     return (half4)_TrampleFade;

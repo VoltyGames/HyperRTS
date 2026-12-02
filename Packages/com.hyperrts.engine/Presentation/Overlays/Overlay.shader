@@ -1,6 +1,7 @@
-// Flat-colour, alpha-blended overlay (selection rings, dials, command markers) drawn from _Instances by
-// InstanceBuffer. _ZTest lets a material clone draw through scenery, so the local player's selection shows behind
-// buildings.
+/**
+ * Flat-colour, alpha-blended overlay (selection rings, dials, command markers) drawn from _Instances. _ZTest lets a
+ * material clone draw through scenery, so a selection shows behind buildings.
+ */
 Shader "HyperRTS/Overlay"
 {
     Properties
@@ -35,6 +36,7 @@ Shader "HyperRTS/Overlay"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/OverlayInstance.cs.hlsl"
 
+            /** One entry per drawn overlay, indexed by instance id. */
             StructuredBuffer<OverlayInstance> _Instances;
 
             struct Attributes

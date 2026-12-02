@@ -1,6 +1,8 @@
-// Alpha-cut vegetation: two-sided wrap lighting with translucency and wind (Wind.hlsl).
-// Tree Wind reads the mesh's tree wind data. Without it plants sway with height and lean where trampled.
-// _GRASS_INSTANCES, set by GrassRenderer on its runtime copies, draws Grass.compute's instances instead of a mesh.
+/**
+ * Alpha-cut vegetation: two-sided wrap lighting with translucency and wind. Tree Wind reads the mesh's tree wind data;
+ * without it plants sway with height and lean where trampled. _GRASS_INSTANCES, set by GrassRenderer on its runtime
+ * copies, draws Grass.compute's instances instead of a mesh.
+ */
 Shader "HyperRTS/Foliage"
 {
     Properties

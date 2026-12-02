@@ -1,4 +1,4 @@
-// HyperRTS/Terrain hex tiling of the layer arrays: albedo, normal and far samples over the hex grid.
+/** Hex tiling of the terrain layer arrays: albedo, normal and far samples over the hex grid. */
 #ifndef HYPERRTS_TERRAIN_HEX_TILING_INCLUDED
 #define HYPERRTS_TERRAIN_HEX_TILING_INCLUDED
 
@@ -6,10 +6,13 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/RotateUV.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/HexGrid.hlsl"
 
-// (cos, sin) of the far sample's fixed turn, so its repeats don't line up with the near ones.
+/** (cos, sin) of the far sample's fixed turn, so its repeats don't line up with the near ones. */
 #define FAR_TURN float2(0.79863551, 0.60181502)
 
-// Taller texels win where cells meet, so stones and tufts stay whole; the weights it leaves serve the other maps.
+/**
+ * Blended albedo and height. Taller texels win where cells meet, so stones and tufts stay whole; hex.weights is left
+ * holding those weights for the other maps.
+ */
 half4 SampleHexAlbedo(inout TerrainHex hex)
 {
     float3 weights = 0.0;
@@ -31,6 +34,7 @@ half4 SampleHexAlbedo(inout TerrainHex hex)
     return albedo / total;
 }
 
+/** The hex blend of any layer array at hex's slice. */
 half4 SampleHex(TEXTURE2D_ARRAY_PARAM(layers, samplerLayers), TerrainHex hex)
 {
     half4 value = 0.0;
@@ -47,7 +51,7 @@ half4 SampleHex(TEXTURE2D_ARRAY_PARAM(layers, samplerLayers), TerrainHex hex)
     return value;
 }
 
-// Each cell's normal turned back by its cell's rotation into layer UV space.
+/** The blended normal, each cell's turned back by its rotation into layer UV space. */
 half3 SampleHexNormal(TerrainHex hex, half strength)
 {
     half3 normal = 0.0;
@@ -67,7 +71,7 @@ half3 SampleHexNormal(TerrainHex hex, half strength)
     return normalize(normal);
 }
 
-// A coarser, turned copy of the layer's albedo: no hex, as it only shows at a distance.
+/** A coarser, turned copy of the layer's albedo: no hex, as it only shows at a distance. */
 half3 SampleFarAlbedo(float2 st, float2 dx, float2 dy, float slice)
 {
     float2 uv = RotateUV(st, FAR_TURN) * _FarTiling;

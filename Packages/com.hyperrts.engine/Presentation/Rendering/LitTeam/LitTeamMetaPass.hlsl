@@ -1,5 +1,7 @@
-// Meta pass (the albedo Surface Cache GI bounces): URP Lit's, carrying the object-space position and normal so
-// weathering darkens the bounce light as it darkens the surface.
+/**
+ * Meta pass, the albedo Surface Cache GI bounces: URP Lit's, carrying the object-space position and normal so
+ * weathering darkens the bounce light as it darkens the surface.
+ */
 #ifndef HYPERRTS_LIT_TEAM_META_PASS_INCLUDED
 #define HYPERRTS_LIT_TEAM_META_PASS_INCLUDED
 

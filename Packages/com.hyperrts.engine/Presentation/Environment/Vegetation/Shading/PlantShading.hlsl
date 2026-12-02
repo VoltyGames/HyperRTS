@@ -1,8 +1,9 @@
-// Shading shared by HyperRTS/Foliage and HyperRTS/RowCrop: wrapped sun, light through the leaf, sheen and point lights
-// on a textured plant whose root fades into the ground. Include after the shader's input file, which declares the
-// material properties, PLANT_WRAP (1 foliage lighting down to 0 opaque solid), PLANT_TWO_SIDED (0 both sides lit alike,
-// 1 side in view lit, bent skyward) and PLANT_VERTEX_LIGHTS (lights point and spot lights per vertex instead of per
-// pixel). Its pass file places the vertices.
+/**
+ * Shading shared by HyperRTS/Foliage and HyperRTS/RowCrop: wrapped sun, light through the leaf, sheen and point lights
+ * on a textured plant whose root fades into the ground. Include after the shader's input file, which declares the
+ * material properties, PLANT_WRAP (1 foliage lighting down to 0 opaque solid), PLANT_TWO_SIDED (0 both sides lit alike,
+ * 1 side in view lit, bent skyward) and PLANT_VERTEX_LIGHTS (point and spot lights per vertex instead of per pixel).
+ */
 #ifndef HYPERRTS_PLANT_SHADING_INCLUDED
 #define HYPERRTS_PLANT_SHADING_INCLUDED
 
@@ -15,27 +16,35 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/WorldRect.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundColor.hlsl"
 
-#define PLANT_RAIN_DARKENING 0.22 // rain-soaked leaves and stems
-#define PLANT_TRANSMISSION_GAIN 2.5 // light through a leaf takes its colour twice, so it reads saturated yellow-green
-#define PLANT_SHADOWED_TRANSMISSION 0.3 // share that still glows where the plant's own shadow falls
-#define PLANT_LEAF_F0 0.04 // a waxy leaf's reflectance head on
+/** Darkening of leaves and stems at full rain. */
+#define PLANT_RAIN_DARKENING 0.22
+/** Light through a leaf takes its colour twice, so it reads saturated yellow-green. */
+#define PLANT_TRANSMISSION_GAIN 2.5
+/** Share of transmission that still glows where the plant's own shadow falls. */
+#define PLANT_SHADOWED_TRANSMISSION 0.3
+/** A waxy leaf's reflectance head on. */
+#define PLANT_LEAF_F0 0.04
 
+/** Vertex output of the forward pass. */
 struct ForwardVaryings
 {
     float4 positionCS : SV_POSITION;
-    float3 uv : TEXCOORD0; // xy albedo, z height up the plant (root 0)
+    /** xy albedo UV, z height up the plant, 0 at the root, in _GroundBlendHeight units. */
+    float3 uv : TEXCOORD0;
     float3 positionWS : TEXCOORD1;
     half3 normalWS : TEXCOORD2;
-    half4 tint : TEXCOORD3; // rgb per-plant shade, a canopy occlusion
-    half4 ground : TEXCOORD4; // rgb ground colour over texture mean brightness, a root blend
+    /** rgb per-plant shade, a canopy occlusion. */
+    half4 tint : TEXCOORD3;
+    /** rgb ground colour over the texture's mean brightness, a root blend. */
+    half4 ground : TEXCOORD4;
     #if defined(PLANT_VERTEX_LIGHTS)
+        /** Point and spot light summed per vertex. */
         half3 vertexLight : TEXCOORD5;
     #endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
-// PLANT_WRAP (set by the input file) runs from 1, lit as foliage, to 0, an opaque solid with plain Lambert light.
-// Wrapped light on the facing side plus light through the leaf toward the eye; the root wraps and passes none.
+/** Wrapped light on the facing side plus light through the leaf toward the eye; the root wraps and passes none. */
 half PlantDiffuse(half3 normal, half3 toLight, half3 view, half canopy, half root)
 {
     half wrapping = 0.5 * (1.0 - root) * PLANT_WRAP;
@@ -44,15 +53,16 @@ half PlantDiffuse(half3 normal, half3 toLight, half3 view, half canopy, half roo
     return wrap * canopy + through;
 }
 
-// Sunlight scattered through the leaf to its side facing away from the sun, whatever the view: from above, the
-// far side of a crown and the backs of blades glow instead of going flat. The root passes none.
+/**
+ * Sunlight through the leaf to its side away from the sun whatever the view, so a crown's far side glows from above.
+ */
 half PlantTransmission(half3 normal, half3 toLight, half canopy, half root, half shadow)
 {
     half through = saturate(-dot(normal, toLight)) * _Translucency * canopy * (1.0 - root) * PLANT_WRAP;
     return through * lerp(PLANT_SHADOWED_TRANSMISSION, 1.0, shadow);
 }
 
-// Normalised Blinn-Phong with Schlick's Fresnel: a soft waxy sheen that brightens toward grazing views.
+/** Normalised Blinn-Phong with Schlick's Fresnel: a soft waxy sheen that brightens toward grazing views. */
 half PlantSheen(half3 normal, half3 toLight, half3 view)
 {
     half3 halfway = normalize(toLight + view);
@@ -62,7 +72,10 @@ half PlantSheen(half3 normal, half3 toLight, half3 view)
     return lobe * fresnel * saturate(dot(normal, toLight));
 }
 
-// Per vertex for ground cover: its blades are small next to a light's reach and its cutout overdraw costs the most.
+/**
+ * Point and spot light at a vertex, for ground cover whose small blades and costly cutout overdraw make per-pixel
+ * lights too dear.
+ */
 half3 PlantVertexLights(float3 positionWS, float4 positionCS, half3 normalWS)
 {
     half3 lighting = half3(0.0, 0.0, 0.0);
@@ -84,7 +97,7 @@ half3 PlantVertexLights(float3 positionWS, float4 positionCS, half3 normalWS)
     return lighting;
 }
 
-// Two-sided plants light the side in view, bent skyward; the rest light both sides like the whole plant.
+/** Normal to light with: two-sided plants light the side in view, bent skyward; the rest light both sides alike. */
 half3 PlantNormal(half3 normalWS, bool front, half root)
 {
     bool back = !front && PLANT_TWO_SIDED >= 0.5;
@@ -93,7 +106,7 @@ half3 PlantNormal(half3 normalWS, bool front, half root)
     return normalize(lerp(normalize(normalWS) * side, half3(0.0, 1.0, 0.0), skyward));
 }
 
-// Unshadowed point and spot lights, so fires and explosion flashes light the plants round them.
+/** Unshadowed point and spot lights, so fires and explosion flashes light the plants round them. */
 half3 PlantAdditionalLights(ForwardVaryings input, half3 normal, half3 view, half root)
 {
     half3 lighting = half3(0.0, 0.0, 0.0);
@@ -111,7 +124,7 @@ half3 PlantAdditionalLights(ForwardVaryings input, half3 normal, half3 view, hal
     return lighting;
 }
 
-// Wrapped sun, transmission and sheen, all dimmed by the canopy occlusion; the root gets plain up-facing light.
+/** Wrapped sun, transmission and sheen, all dimmed by the canopy occlusion; the root gets plain up-facing light. */
 half3 PlantLight(half3 albedo, ForwardVaryings input, half3 normal, half root)
 {
     half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
@@ -137,7 +150,10 @@ half3 PlantLight(half3 albedo, ForwardVaryings input, half3 normal, half root)
     return albedo * (lit + ambient + transmitted) + sheen;
 }
 
-// Ground colour over the texture's mean brightness, so the root keeps the texture's detail.
+/**
+ * rgb ground colour over the texture's mean brightness, so the root keeps the texture's detail; a is the blend, 0 for
+ * none.
+ */
 half4 RootGround(float3 origin)
 {
     // Without a blend the root keeps its own colour, so the fetches would go unused; most materials have none.
@@ -154,14 +170,14 @@ half4 RootGround(float3 origin)
     return half4(ground / max(mean, 0.02), weight);
 }
 
-// Drier plants go straw-yellow; random in [0, 1] brightens or darkens by the hue variation.
+/** Per-plant tint: drier plants go straw-yellow, and random in [0, 1] brightens or darkens by the hue variation. */
 half3 PlantTint(half dry, half random)
 {
     half3 straw = lerp(half3(1.0, 1.0, 1.0), half3(1.12, 1.02, 0.72), dry * _HueVariation * 4.0);
     return straw * (1.0 - _HueVariation + random * _HueVariation * 2.0);
 }
 
-// Tree leaves dither away near the match camera. The shadow caster never calls it.
+/** Dithers tree leaves away near the match camera; the shadow caster never uses it. */
 #if defined(_TREE_WIND)
     #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/ViewFade.hlsl"
     #define DISPLACED_VIEW_FADE(positionCS) TreeViewFade(positionCS)
@@ -169,19 +185,20 @@ half3 PlantTint(half dry, half random)
     #define DISPLACED_VIEW_FADE(positionCS)
 #endif
 
-// A negative _MipBias keeps thin blades and stalks sharp for temporal anti-aliasing.
+/** Samples the base map; a negative _MipBias keeps thin blades and stalks sharp for temporal anti-aliasing. */
 half4 SamplePlant(float2 uv)
 {
     return SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv, _MipBias);
 }
 
-// DisplacedPasses.hlsl's alpha cut for every plant prepass.
+/** Hook DisplacedPasses.hlsl calls: alpha cut and LOD fade for every plant prepass. */
 void ClipDisplaced(float2 uv, float4 positionCS)
 {
     clip(SamplePlant(uv).a * _BaseColor.a - _Cutoff);
     LODFadeCrossFade(positionCS);
 }
 
+/** Forward vertex output for a placed vertex; height is up the plant, 0 at the root. */
 ForwardVaryings PlantForwardVaryings(float3 positionWS, float3 origin, float2 uv, float height, half3 normalWS, half4 tint)
 {
     ForwardVaryings output = (ForwardVaryings)0;
@@ -197,6 +214,7 @@ ForwardVaryings PlantForwardVaryings(float3 positionWS, float3 origin, float2 uv
     return output;
 }
 
+/** Fragment stage of the forward pass. */
 void ForwardFrag(ForwardVaryings input, bool front : SV_IsFrontFace, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -207,7 +225,6 @@ void ForwardFrag(ForwardVaryings input, bool front : SV_IsFrontFace, out half4 o
     DISPLACED_VIEW_FADE(input.positionCS);
     albedo.rgb *= input.tint.rgb * (1.0 - PLANT_RAIN_DARKENING * _HyperRTSWetness);
 
-    // The root fades into the ground's colour.
     half root = input.ground.a * (1.0 - smoothstep(0.0, _GroundBlendHeight, input.uv.z));
     albedo.rgb = lerp(albedo.rgb, input.ground.rgb * Luminance(texel.rgb), root);
 

@@ -1,11 +1,11 @@
-// Keywords (shader feature switches) for the forward pass. No lightmaps: Surface Cache GI lights units.
+/** Keywords for the forward pass. There are no lightmaps: Surface Cache GI lights units. */
 #pragma shader_feature_local _NORMALMAP
 #pragma shader_feature_local_fragment _ALPHATEST_ON
 #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
 #pragma shader_feature_local_fragment _ALPHAPREMULTIPLY_ON
 #pragma shader_feature_local_fragment _EMISSION
 #pragma shader_feature_local_fragment _TRANSPARENT_RECEIVE_FOG
-// Which fog a transparent surface mixes in; opaque ones get theirs from the full-screen fog pass.
+/** Picks the fog a transparent surface mixes in; opaque ones get theirs from the full-screen fog pass. */
 #pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC
 #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
 #pragma shader_feature_local_fragment _DETAIL

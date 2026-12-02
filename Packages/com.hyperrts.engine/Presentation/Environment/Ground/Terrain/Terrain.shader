@@ -1,4 +1,4 @@
-// Map ground: up to 16 terrain layers blended in one pass, lit by URP PBR. Use it as Terrain.materialTemplate.
+/** Map ground: up to 16 terrain layers blended in one pass, lit by URP PBR. Used as Terrain.materialTemplate. */
 Shader "HyperRTS/Terrain"
 {
     Properties
@@ -179,7 +179,7 @@ Shader "HyperRTS/Terrain"
             TEXTURE2D(_GroundColorMap);
             SAMPLER(sampler_GroundColorMap);
 
-            // UV0 spans the whole terrain, as the ground colour picture does.
+            /** UV0 spans the whole terrain, as the ground colour picture does. */
             half3 MetaAlbedo(float2 uv0)
             {
                 return SAMPLE_TEXTURE2D(_GroundColorMap, sampler_GroundColorMap, uv0).rgb;

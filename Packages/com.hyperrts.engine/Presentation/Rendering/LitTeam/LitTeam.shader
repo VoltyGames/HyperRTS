@@ -1,5 +1,7 @@
-// Units and buildings: URP Lit with the albedo repainted in the owner's colour, plus build-up, grime, weathering and animation.
-// Forward or Forward+ only (no GBuffer).
+/**
+ * Units and buildings: URP Lit with the albedo repainted in the owner's colour, plus build-up, grime, weathering and
+ * animation. Forward or Forward+ only, with no GBuffer.
+ */
 Shader "HyperRTS/LitTeam"
 {
     Properties
@@ -224,7 +226,7 @@ Shader "HyperRTS/LitTeam"
             ENDHLSL
         }
 
-        // Render Objects pass: team colour where something hides the unit, skipping grass and row crops (ground cover, bit 64).
+        // Render Objects pass: team colour where something hides the unit, skipping ground cover (stencil bit 64).
         // Inverting the clear bit 128 sets it, so each pixel blends once.
         Pass
         {

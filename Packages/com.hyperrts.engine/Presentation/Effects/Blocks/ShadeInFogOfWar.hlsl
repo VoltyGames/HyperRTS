@@ -1,4 +1,4 @@
-// A VFX Graph output block: the fog of war over each particle's centre, as the particle shaders lay it per pixel.
+/** VFX Graph output block: applies the fog of war at each particle's centre, as the particle shaders do per pixel. */
 #include "Packages/com.hyperrts.engine/Presentation/Fog/FogOfWar.hlsl"
 
 /// glow: 1 for additive layers, which dim out in the fog instead of taking its colour.

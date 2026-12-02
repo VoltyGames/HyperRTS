@@ -1,5 +1,7 @@
-// HyperRTS/Terrain layer blending: a running softmax (weights normalised as layers are added) over
-// (weight + height) / depth, so the tallest texels win where layers mix.
+/**
+ * Layer blending: a running softmax (weights normalised as layers are added) over (weight + height) / depth, so the
+ * tallest texels win where layers mix.
+ */
 #ifndef HYPERRTS_TERRAIN_LAYERS_INCLUDED
 #define HYPERRTS_TERRAIN_LAYERS_INCLUDED
 
@@ -12,14 +14,19 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainMicro.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/VegetationMath.hlsl"
 
+/** Most layers one terrain blends. */
 #define TERRAIN_MAX_LAYERS 16
+/** Alphamap weight under which a layer is skipped. */
 #define TERRAIN_MIN_WEIGHT 0.003
-// Layers with less of the blend so far skip their normal and mask samples.
+/** Layers with less of the blend so far skip their normal and mask samples. */
 #define TERRAIN_MIN_SHARE 0.02
 
+/** The running blend of the layers added so far. Every field but maxScore and total is a weighted sum. */
 struct TerrainBlend
 {
+    /** Highest score so far, which the sums are relative to. */
     float maxScore;
+    /** Sum of the layers' shares. */
     float total;
     float3 albedo;
     float3 normal;
@@ -30,7 +37,7 @@ struct TerrainBlend
     float grass;
 };
 
-// The layer's hex-tiled albedo, with the far sample at st mixed in by camera distance.
+/** The layer's hex-tiled albedo, with the far sample at st mixed in by far, the camera distance share. */
 half4 LayerAlbedo(inout TerrainHex hex, float2 st, float2 dx, float2 dy, half far)
 {
     half4 albedo = SampleHexAlbedo(hex);
@@ -43,13 +50,14 @@ half4 LayerAlbedo(inout TerrainHex hex, float2 st, float2 dx, float2 dy, half fa
     return albedo;
 }
 
-// The layer's normal turned back by its UV rotation into terrain tangent space.
+/** The layer's normal turned back by its UV rotation into terrain tangent space. */
 half3 LayerNormal(TerrainHex hex, TerrainLayerParams params)
 {
     half3 normal = SampleHexNormal(hex, params.normalStrength);
     return half3(RotateUV(normal.xy, params.rotation * float2(1.0, -1.0)), normal.z);
 }
 
+/** Scales the blend's sums down to keep when a higher score arrives. */
 void FadeBlend(inout TerrainBlend blend, float keep)
 {
     blend.total *= keep;
@@ -62,6 +70,7 @@ void FadeBlend(inout TerrainBlend blend, float keep)
     blend.grass *= keep;
 }
 
+/** Adds a layer of the given alphamap weight to the blend. */
 void AddLayer(inout TerrainBlend blend, uint layer, half weight, GroundPixel pixel)
 {
     TerrainLayerParams params = LoadLayerParams(layer, pixel.rowTurn);
@@ -102,6 +111,7 @@ void AddLayer(inout TerrainBlend blend, uint layer, half weight, GroundPixel pix
     blend.smoothness += share * (mask.g * params.mask.x + params.mask.y);
 }
 
+/** The alphamap weight of a layer across the four control maps. */
 half LayerWeight(half4 control0, half4 control1, half4 control2, half4 control3, uint layer)
 {
     // Masks rather than an indexed array, which would spill to scratch memory inside the layer loop.
@@ -111,7 +121,10 @@ half LayerWeight(half4 control0, half4 control1, half4 control2, half4 control3,
     return dot(weights, alphamap);
 }
 
-// relief scales the layers' normal detail, which softens with distance so far ground keeps its colour, not its bumps.
+/**
+ * Normalises the blend. relief scales the layers' normal detail, which softens with distance so far ground keeps its
+ * colour, not its bumps.
+ */
 GroundSurface ResolveBlend(TerrainBlend blend, half relief)
 {
     float scale = 1.0 / max(blend.total, 1e-6);
@@ -126,7 +139,7 @@ GroundSurface ResolveBlend(TerrainBlend blend, half relief)
     return surface;
 }
 
-// The layer with the most painted weight, which parallax marches.
+/** The layer with the most painted weight, which parallax marches. */
 uint DominantLayer(half4 control0, half4 control1, half4 control2, half4 control3, uint count)
 {
     uint dominant = 0;
@@ -141,13 +154,14 @@ uint DominantLayer(half4 control0, half4 control1, half4 control2, half4 control
     return dominant;
 }
 
-// A texel or so of noise in the alphamap lookup, so layer edges wander instead of stepping along its grid.
+/** The alphamap uv with a texel or so of noise, so layer edges wander instead of stepping along its grid. */
 float2 WarpedControlUV(float2 uv, float2 positionXZ)
 {
     half2 noise = SAMPLE_TEXTURE2D(_NoiseMap, sampler_LinearRepeat, positionXZ / _ControlWarpSize).rg - 0.5;
     return ControlUV(uv) + noise * 2.0 * _ControlWarp * _Control0_TexelSize.xy;
 }
 
+/** Blends every painted layer at the pixel; parallax shifts pixel.xz first. */
 GroundSurface BlendLayers(float2 uv, inout GroundPixel pixel)
 {
     float2 controlUV = WarpedControlUV(uv, pixel.xz);
@@ -175,8 +189,10 @@ GroundSurface BlendLayers(float2 uv, inout GroundPixel pixel)
     return ResolveBlend(blend, pixel.relief);
 }
 
-// The map's ground tint and world-noise variation (broad light and dark, smaller warm and cool patches), scaled by the
-// layers' tint strength. Returns the tint's dampness for ApplyWetness.
+/**
+ * Applies the map's ground tint and world-noise variation (broad light and dark, smaller warm and cool patches),
+ * scaled by the layers' tint strength. Returns the tint's dampness for ApplyWetness.
+ */
 half ApplyGroundTint(inout GroundSurface surface, float2 uv, float2 positionXZ)
 {
     half4 groundTint = SAMPLE_TEXTURE2D(_GroundTintMap, sampler_LinearClamp, uv);

@@ -1,19 +1,23 @@
-// Dithers away tree pixels near the match camera and on the line from it to its focus, so units behind trees show.
-// Include after URP's Core.hlsl. Call TreeViewFade from a colour or depth fragment, never the shadow caster.
+/**
+ * Dithers away tree pixels near the match camera and on the line from it to its focus, so units behind trees show.
+ * Include after URP's Core.hlsl. Call TreeViewFade from a colour or depth fragment, never the shadow caster.
+ */
 #ifndef HYPERRTS_VIEW_FADE_INCLUDED
 #define HYPERRTS_VIEW_FADE_INCLUDED
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Dither.hlsl"
 
-// Camera: xyz position, w radius of the faded ball. Focus: xyz point, w radius of the faded line. Reach: metres the
-// line runs on past the focus, so trees over the ground in view fade too. Zero amount is off.
+/** Match camera: xyz position, w radius (m) of the faded ball around it. */
 float4 _HyperRTSFadeCamera;
+/** Camera focus: xyz point, w radius (m) of the faded line to it. */
 float4 _HyperRTSFadeFocus;
+/** Metres the line runs on past the focus, so trees over the ground in view fade too. */
 float _HyperRTSFadeReach;
+/** Overall fade strength, 0 for no fade. */
 float _HyperRTSFadeAmount;
 
-// Fade 0 (solid) to 1 (gone) for a world point: full inside half the radius, eased out to the radius.
+/** Fade for a world point, 0 solid to 1 gone: full inside half the radius, eased out to the radius. */
 half ViewFadeAt(float3 positionWS)
 {
     float3 camera = _HyperRTSFadeCamera.xyz;
@@ -26,7 +30,10 @@ half ViewFadeAt(float3 positionWS)
     return max(aroundCamera, between) * _HyperRTSFadeAmount;
 }
 
-// Only the match camera fades: scene views and capture cameras sit elsewhere. positionCS is the fragment's SV_POSITION.
+/**
+ * Clips a fragment by its view fade, given its SV_POSITION. Scene views and capture cameras sit elsewhere and don't
+ * fade.
+ */
 void TreeViewFade(float4 positionCS)
 {
     if (_HyperRTSFadeAmount <= 0.0 || distance(_WorldSpaceCameraPos, _HyperRTSFadeCamera.xyz) > 0.05)

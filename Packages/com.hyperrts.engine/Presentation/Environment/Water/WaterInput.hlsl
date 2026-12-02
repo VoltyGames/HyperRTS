@@ -1,4 +1,4 @@
-// Water.shader's material properties: the ripple and foam maps and the UnityPerMaterial layout every pass shares.
+/** Water.shader's material properties: the ripple and foam maps and the UnityPerMaterial layout every pass shares. */
 #ifndef HYPERRTS_WATER_INPUT_INCLUDED
 #define HYPERRTS_WATER_INPUT_INCLUDED
 
@@ -53,14 +53,16 @@ CBUFFER_START(UnityPerMaterial)
     float _PierCushionWidth;
 CBUFFER_END
 
-// The map's bridge piers as (world x, world z, half-width across the flow), set as globals by WaterPiers, whose
-// Capacity MAX_WATER_PIERS matches.
+/** The most bridge piers the water draws wakes for; WaterPiers' Capacity matches it. */
 #define MAX_WATER_PIERS 16
+/** The map's bridge piers as (world x, world z, half-width across the flow), set by WaterPiers. */
 float4 _HyperRTSWaterPiers[MAX_WATER_PIERS];
+/** How many entries of _HyperRTSWaterPiers are in use. */
 float _HyperRTSWaterPierCount;
 
-// Set by PresentationQuality; 0 when unset, which is full detail.
+/** 1 when PresentationQuality hides caustics; 0 when unset, which is full detail. */
 float _HyperRTSWaterCausticsHidden;
+/** 1 when PresentationQuality hides calm-water foam; 0 when unset, which is full detail. */
 float _HyperRTSWaterFoamHidden;
 
 #endif

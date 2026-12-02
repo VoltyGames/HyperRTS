@@ -1,5 +1,4 @@
-// HyperRTS/Bark's motion vector pass (per-pixel movement, for temporal anti-aliasing), through DisplacedPasses.hlsl
-// so last frame's wind poses last frame. Include BarkInput.hlsl first.
+/** HyperRTS/Bark's motion vector pass, through DisplacedPasses.hlsl. Include BarkInput.hlsl first. */
 #ifndef HYPERRTS_BARK_MOTION_PASS_INCLUDED
 #define HYPERRTS_BARK_MOTION_PASS_INCLUDED
 
@@ -17,6 +16,7 @@ struct Attributes
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
+/** Hook DisplacedPasses.hlsl calls to place a vertex at the given frame's wind pose. */
 void Displace(Attributes input, WindFrame frame, float4x4 objectToWorld, out float3 positionWS, out half3 normalWS,
     out float2 uv)
 {
@@ -26,6 +26,7 @@ void Displace(Attributes input, WindFrame frame, float4x4 objectToWorld, out flo
     uv = input.texcoord;
 }
 
+/** Hook DisplacedPasses.hlsl calls to clip faded pixels. */
 void ClipDisplaced(float2 uv, float4 positionCS)
 {
     LODFadeCrossFade(positionCS);

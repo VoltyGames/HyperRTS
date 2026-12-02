@@ -1,5 +1,7 @@
-// The road pass: ribbon vertices that follow craters, and a fragment that lays scorch, stains and rain over the
-// road surface and lights it like the terrain.
+/**
+ * The road pass: ribbon vertices that follow craters, and a fragment that lays scorch, stains and rain over the road
+ * surface and lights it like the terrain.
+ */
 #ifndef HYPERRTS_ROAD_FORWARD_INCLUDED
 #define HYPERRTS_ROAD_FORWARD_INCLUDED
 
@@ -15,8 +17,9 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundCrater.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BuildingFootprints.hlsl"
 
-// A bowl this deep breaks the road: it is gone by the far depth.
+/** Crater depth in metres at which the road starts to break. */
 #define ROAD_BREAK_NEAR 0.2
+/** Crater depth in metres at which the road is gone. */
 #define ROAD_BREAK_FAR 0.4
 
 struct Attributes
@@ -61,8 +64,10 @@ Varyings Vert(Attributes input)
     return output;
 }
 
-// Noise decides coverage toward the sides, so gravel thins in patches instead of along a clean line. A road
-// never draws where a building stands, so it can't show through a yard, a pit or a silo.
+/**
+ * How much of the road shows, 0 to 1. Noise decides coverage toward the sides, so gravel thins in patches instead of
+ * along a clean line. A road never draws where a building stands, so it can't show through a yard, a pit or a silo.
+ */
 half Coverage(Varyings input, half albedoAlpha, float4 tracks)
 {
     half unbroken = 1.0 - smoothstep(ROAD_BREAK_NEAR, ROAD_BREAK_FAR, CraterDepth(input.positionWS.xz, tracks));
@@ -74,8 +79,10 @@ half Coverage(Varyings input, half albedoAlpha, float4 tracks)
     return smoothstep(0.0, 1.0, crumble) * albedoAlpha * input.opacity * yard * unbroken;
 }
 
-// How readily water stands here: in the wheel ruts and along the edges, broken up by world noise.
-// Explicit gradients (texture detail level), as it runs inside a branch.
+/**
+ * How readily water stands here: in the wheel ruts and along the edges, broken up by world noise. Takes explicit
+ * gradients because it runs inside a branch.
+ */
 half PuddleCollect(Varyings input, float2 st, float2 dx, float2 dy)
 {
     half fromMiddle = abs(input.uv.x - 0.5);
@@ -85,11 +92,13 @@ half PuddleCollect(Varyings input, float2 st, float2 dx, float2 dy)
     return max(rut, edge) + (noise - 0.5) * 1.2;
 }
 
-// The broad patches span this many edge noise tiles, so they read as wear, not grain.
+/** Edge noise tiles the broad light and dark patches span, so they read as wear, not grain. */
 #define ROAD_PATCH_TILES 5.0
 
-// Breaks the tile's repeat with broad light and dark patches, and lets the worn edge take the colour of the ground
-// it frays into, so the road sits in the map instead of on it.
+/**
+ * Breaks the tile's repeat with broad light and dark patches, and lets the worn edge take the colour of the ground it
+ * frays into, so the road sits in the map instead of on it.
+ */
 half3 RoadAlbedo(half3 albedo, Varyings input)
 {
     float2 patchUV = input.positionWS.xz / (_NoiseSize * ROAD_PATCH_TILES);
@@ -107,12 +116,14 @@ half3 RoadAlbedo(half3 albedo, Varyings input)
     return lerp(albedo, ground, edge * _EdgeGround);
 }
 
+/** The ribbon's tangent frame from its interpolated vertex normal and tangent. */
 half3x3 RoadTangentToWorld(Varyings input)
 {
     half3 bitangent = input.tangentWS.w * cross(input.normalWS, input.tangentWS.xyz);
     return half3x3(input.tangentWS.xyz, bitangent, input.normalWS);
 }
 
+/** Wets the surface and gathers puddles while it rains. */
 void ApplyRain(inout GroundSurface surface, Varyings input)
 {
     float2 st = input.positionWS.xz / _PuddleNoiseSize;
@@ -129,10 +140,10 @@ void ApplyRain(inout GroundSurface surface, Varyings input)
     RainPuddles(surface.albedo, surface.smoothness, surface.normalTS, collect, _PuddleCoverage, _PuddleSmoothness);
 }
 
-// A hard road holds less ash than soil, so it still reads as a road through a burn.
+/** Share of ash a road holds against soil, so it still reads as a road through a burn. */
 #define ROAD_ASH 0.45
 
-// The terrain's scorch and stains, over the road's own surface.
+/** The terrain's scorch, stains and crater earth, over the road's own surface. tracks is the tracks map texel here. */
 void ApplyScars(inout GroundSurface surface, Varyings input, half3x3 tangentToWorld, float4 tracks)
 {
     GroundPixel pixel = (GroundPixel)0;
@@ -147,7 +158,7 @@ void ApplyScars(inout GroundSurface surface, Varyings input, half3x3 tangentToWo
     ApplyCraterGround(surface, pixel, GroundSunk(tracks.a), tracks.b);
 }
 
-// Below one step of an 8-bit target, a road pixel blends to nothing.
+/** Coverage below one step of an 8-bit target blends to nothing. */
 #define ROAD_MIN_COVERAGE (1.0 / 255.0)
 
 void Frag(Varyings input, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)

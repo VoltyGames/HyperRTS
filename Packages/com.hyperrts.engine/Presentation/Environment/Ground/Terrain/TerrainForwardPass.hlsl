@@ -1,5 +1,7 @@
-// HyperRTS/Terrain forward pass: the layered ground lit with its trample, stains, craters and wetness (the ground tint
-// map's damp hollows, raised by the weather's wetness in Wetness.hlsl).
+/**
+ * The terrain's forward pass: the layered ground lit with its trample, stains, craters and wetness (the ground tint
+ * map's damp hollows, raised by the weather's wetness).
+ */
 #ifndef HYPERRTS_TERRAIN_FORWARD_PASS_INCLUDED
 #define HYPERRTS_TERRAIN_FORWARD_PASS_INCLUDED
 
@@ -16,17 +18,31 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundCrater.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wetness.hlsl"
 
+/** How strongly the rut ramp's slope tilts the normal. */
 #define RUT_DEPTH 0.12
+/** How much a full rut darkens the albedo. */
 #define RUT_DARKENING 0.4
+/** How far churned soil and bowls shift the albedo toward bare earth. */
 #define SOIL_TINT 0.65
+/** How much fully flattened plants darken the ground. */
 #define FLATTEN_DARKENING 0.06
-#define CRATER_RELIEF 0.6       // on top of the dented mesh's slope, so the sun shapes the bowl from the RTS camera
+/**
+ * How strongly the crater slope tilts the normal, on top of the dented mesh's, so the sun shapes the bowl from the RTS
+ * camera.
+ */
+#define CRATER_RELIEF 0.6
+/** Metres sunk at which a bowl takes its full effect. */
 #define CRATER_FULL_DEPTH 0.5
+/** How much a full bowl darkens the albedo. */
 #define CRATER_DARKENING 0.3
+/** Smoothness a full bowl gains. */
 #define CRATER_DAMPNESS 0.2
+/** Occlusion a full bowl loses. */
 #define CRATER_OCCLUSION 0.35
+/** Share of a full bowl that collects puddles. */
 #define CRATER_PUDDLE 0.6
 
+/** Vertex data of the forward pass. */
 struct TerrainForwardVaryings
 {
     float4 positionCS : SV_POSITION;
@@ -50,7 +66,10 @@ TerrainForwardVaryings TerrainForwardVertex(TerrainAttributes input)
     return output;
 }
 
-// Returns where puddles gather, and the tracks it read, zero without maps.
+/**
+ * Darkens and reshapes the surface under ruts, bowls and flattened plants. Returns where puddles gather, and the tracks
+ * it read, zero without maps.
+ */
 half ApplyTrample(inout GroundSurface surface, float2 positionXZ, out TrackSample tracks)
 {
     tracks = (TrackSample)0;
@@ -77,8 +96,10 @@ half ApplyTrample(inout GroundSurface surface, float2 positionXZ, out TrackSampl
     return max(tracks.depth, CRATER_PUDDLE * bowl);
 }
 
-// How readily water stands here: broad noise, damp hollows and ruts place whole pools, fine noise only ragged their
-// edges. Two unrelated broad scales keep pools off the tile grid. Explicit gradients, as it runs in a branch.
+/**
+ * How readily water stands here: broad noise, damp hollows and ruts place whole pools, fine noise only ragged their
+ * edges. Two unrelated broad scales keep pools off the tile grid. Takes explicit gradients because it runs in a branch.
+ */
 half PuddleCollect(GroundSurface surface, half dampness, half rut, float2 st, float2 dx, float2 dy)
 {
     half near = SAMPLE_TEXTURE2D_GRAD(_NoiseMap, sampler_LinearRepeat, st, dx, dy).g;
@@ -89,6 +110,7 @@ half PuddleCollect(GroundSurface surface, half dampness, half rut, float2 st, fl
     return (broad - 0.5) * 2.0 + dampness * 0.6 + rut * 1.2 + edge;
 }
 
+/** Damp ground, then rain and puddles when it rains. */
 void ApplyWetness(inout GroundSurface surface, half dampness, half rut, float2 positionXZ)
 {
     Wet(surface.albedo, surface.smoothness, surface.normalTS, dampness, _WetDarkening, _WetSmoothness);

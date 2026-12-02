@@ -1,32 +1,47 @@
-// Reads the trample maps (ruts, craters, scorch, stains) for ground, water and plants. Include after URP's Core.hlsl.
+/**
+ * Reads the trample and tracks maps (ruts, craters, scorch) for ground, water and plants. Include after URP's
+ * Core.hlsl.
+ */
 #ifndef HYPERRTS_TRAMPLE_INCLUDED
 #define HYPERRTS_TRAMPLE_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/VegetationMath.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Stamps/TrampleGlobals.hlsl"
 
+/** Furthest a trampled plant leans, in radians. */
 #define TRAMPLE_MAX_BEND 1.4
+/** Texels each side of a point the crater slope reads. */
 #define CRATER_TAP_TEXELS 1.5
-#define CRATER_MIN_SLOPE_DEPTH 0.01 // metres: under a quarter of one 8-bit step, so level ground skips the taps
+/** Crater depth in metres under which the slope taps are skipped: under a quarter of one 8-bit step. */
+#define CRATER_MIN_SLOPE_DEPTH 0.01
 
+/** What passed over a plant. */
 struct TrampleSample
 {
+    /** Unit direction the plant is pushed, in world xz; zero when it only sinks. */
     float2 direction;
+    /** How flat it is pressed, 0 to 1. */
     half flatten;
+    /** How much of a crop is cut, 0 to 1. */
     half crop;
 };
 
+/** What tracks, craters and scorch did to the ground at a point. */
 struct TrackSample
 {
+    /** Rut coverage, 0 to 1. */
     half depth;
     half churn;
+    /** Rut ramp slope along world x and z. */
     float2 slope;
     half scorch;
-    float crater; // metres the ground sank, negative on a rim
+    /** Metres the ground sank, negative on a rim. */
+    float crater;
+    /** Crater depth slope along world x and z, in metres per metre. */
     float2 craterSlope;
 };
 
-// Unguarded: the caller checks HasTrampleMaps.
+/** The trample texel at positionXZ. Unguarded: the caller checks HasTrampleMaps. */
 TrampleSample ReadTrample(float2 positionXZ)
 {
     half4 texel = SAMPLE_TEXTURE2D_LOD(_HyperRTSTrample, sampler_LinearClamp, TrampleUV(positionXZ), 0);
@@ -37,6 +52,7 @@ TrampleSample ReadTrample(float2 positionXZ)
     return s;
 }
 
+/** ReadTrample, or no trampling where the map is missing. */
 TrampleSample SampleTrample(float2 positionXZ)
 {
     TrampleSample s = (TrampleSample)0;
@@ -48,8 +64,10 @@ TrampleSample SampleTrample(float2 positionXZ)
     return s;
 }
 
-// The stamped ramp, cut at RUT_EDGE with a screen-space anti-aliased edge: crisp bands from texels a few times wider.
-// Needs screen derivatives, so call it from a pixel shader.
+/**
+ * The stamped ramp, cut at RUT_EDGE with a screen-space anti-aliased edge: crisp bands from texels a few times wider.
+ * Needs screen derivatives, so call it from a pixel shader.
+ */
 half RutCoverage(float ramp)
 {
     float width = max(fwidth(ramp), 0.04);
@@ -57,7 +75,7 @@ half RutCoverage(float ramp)
     return (half)(inside * saturate(ramp / RUT_FULL));
 }
 
-// Unguarded: the caller checks HasTrampleMaps.
+/** The tracks texel at positionXZ with its slopes. Unguarded: the caller checks HasTrampleMaps. */
 TrackSample ReadTracks(float2 positionXZ)
 {
     float2 uv = TrampleUV(positionXZ);
@@ -92,7 +110,7 @@ TrackSample ReadTracks(float2 positionXZ)
     return s;
 }
 
-// Guarded: zero without maps. Read the scorch from .b, and pass it to CraterDepth for the depth from .a.
+/** The raw tracks texel, zero without maps. Scorch is in b; pass it to CraterDepth for the depth in a. */
 float4 SampleTracks(float2 positionXZ)
 {
     float4 tracks = 0.0;
@@ -104,6 +122,7 @@ float4 SampleTracks(float2 positionXZ)
     return tracks;
 }
 
+/** Boat wake strength at positionWS, 0 to 1. */
 half SampleWake(float3 positionWS)
 {
     half wake = 0.0;
@@ -115,7 +134,7 @@ half SampleWake(float3 positionWS)
     return wake;
 }
 
-// With no direction a plant just sinks.
+/** Leans world about origin by amount of TRAMPLE_MAX_BEND away along direction; with none a plant just sinks. */
 float3 TrampleBend(float3 world, float3 origin, float2 direction, half amount)
 {
     float lean = amount * TRAMPLE_MAX_BEND;

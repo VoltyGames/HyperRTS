@@ -1,8 +1,8 @@
-// A world point's clip position pushed by a pixel offset on screen, so overlays keep a fixed pixel size. Include
-// after URP's Core.hlsl.
+/** Screen-space anchoring for overlays of a fixed pixel size. Include after URP's Core.hlsl. */
 #ifndef HYPERRTS_SCREEN_ANCHOR_INCLUDED
 #define HYPERRTS_SCREEN_ANCHOR_INCLUDED
 
+/** The clip position of a world point pushed by a pixel offset on screen. */
 float4 AnchorOffsetPixels(float3 world, float2 pixels)
 {
     float4 anchor = TransformWorldToHClip(world);

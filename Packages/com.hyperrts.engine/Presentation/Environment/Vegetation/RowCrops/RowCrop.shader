@@ -1,5 +1,7 @@
-// Row crops grown by RowCrops.compute, drawn with Graphics.RenderMeshIndirect from _Instances.
-// Lit like HyperRTS/Foliage. Not for ordinary renderers: without _Instances there is nothing to draw.
+/**
+ * Row crops grown by RowCrops.compute, drawn with Graphics.RenderMeshIndirect from _Instances and lit like
+ * HyperRTS/Foliage. Not for ordinary renderers: without _Instances there is nothing to draw.
+ */
 Shader "HyperRTS/RowCrop"
 {
     Properties

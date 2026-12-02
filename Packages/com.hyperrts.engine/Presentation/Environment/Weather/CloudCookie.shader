@@ -1,4 +1,4 @@
-// Only CloudShadows.cs draws with this, into the sun's cookie; the component finds it through EngineShaders.
+/** Draws the cloud shadows and smoke columns into the sun's cookie; only CloudShadows uses it. */
 Shader "Hidden/HyperRTS/CloudCookie"
 {
     SubShader
@@ -13,14 +13,19 @@ Shader "Hidden/HyperRTS/CloudCookie"
         #pragma target 4.5
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+        /** The most smoke columns the cookie shades. */
         #define SMOKE_CAPACITY 32
 
         TEXTURE2D(_Clouds);
-        float4 _CloudPlace;  // drift x and y, picture size, cookie area, in metres along the light's right and up
-        float4 _CookieFocus; // camera x and y in light space, texels per side
+        /** Drift x and y, picture size and cookie area, in metres along the light's right and up. */
+        float4 _CloudPlace;
+        /** Camera x and y in light space, then texels per side. */
+        float4 _CookieFocus;
         float4x4 _CookieWorldToLight;
-        float4 _HyperRTSSmokeStarts[SMOKE_CAPACITY]; // column foot in world space, radius
-        float4 _HyperRTSSmokeEnds[SMOKE_CAPACITY];   // column top in world space, opacity
+        /** Each smoke column's foot in world space, then its radius. */
+        float4 _HyperRTSSmokeStarts[SMOKE_CAPACITY];
+        /** Each smoke column's top in world space, then its opacity. */
+        float4 _HyperRTSSmokeEnds[SMOKE_CAPACITY];
         ENDHLSL
 
         Pass
@@ -61,13 +66,13 @@ Shader "Hidden/HyperRTS/CloudCookie"
                 nointerpolation uint column : TEXCOORD1;
             };
 
+            /** A world position's x and y on the light's right and up axes. */
             float2 LightSpace(float3 positionWS)
             {
                 return mul(_CookieWorldToLight, float4(positionWS, 1.0)).xy;
             }
 
-            // Four copies per column, shifted a whole cookie toward its middle, so a quad over the wrap edge draws on
-            // both sides.
+            /** Four copies per column, shifted a whole cookie inward, so a quad over the wrap edge draws both sides. */
             SmokeVaryings SmokeVertex(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
             {
                 uint column = instanceID >> 2;
@@ -89,7 +94,7 @@ Shader "Hidden/HyperRTS/CloudCookie"
                 return output;
             }
 
-            // The column's foot-to-top segment seen from the sun, widening and thinning as it rises, soft to its rim.
+            /** The column's foot-to-top segment seen from the sun, widening and thinning as it rises. */
             float SmokeFragment(SmokeVaryings input) : SV_Target
             {
                 float2 foot = LightSpace(_HyperRTSSmokeStarts[input.column].xyz);

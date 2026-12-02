@@ -1,11 +1,14 @@
-// Grows grass and small plants for GrassBatch. Scatter places one plant per grid cell (lattice) of each job, a visible
-// tile of one plant; Count then writes the draw args, clears the counters. Matches ScatterJob.Square, GrassBands.cs.
+/**
+ * Grows grass and small plants for GrassBatch. Scatter places one plant per lattice cell of each job, a visible tile of
+ * one plant; Count then sets the draw args and clears the counters. Matches ScatterJob.Square and GrassBands.cs.
+ */
 #pragma kernel Scatter
 #pragma kernel Count
 
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/Scatter.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Grass/GrassInstance.cs.hlsl"
 
+/** Hash channels each plant draws its random values from. */
 #define CHANNEL_X 0u
 #define CHANNEL_Z 1u
 #define CHANNEL_DENSITY 2u
@@ -18,43 +21,67 @@
 #define CHANNEL_LEAN 9u
 #define CHANNEL_LEAN_TURN 10u
 #define CHANNEL_SHADE 11u
-#define CHANNEL_DITHER 12u // and 13
+/** Takes two channels, 12 and 13. */
+#define CHANNEL_DITHER 12u
 #define CHANNEL_BAND 14u
 #define CHANNEL_YARD 15u
+/** Noise salts that keep the clump, tuft and patch noises of one seed apart. */
 #define CLUMP_SALT 0x68E31DA4u
 #define TUFT_SALT 0xB5297A4Du
 #define PATCH_SALT 0x1B56C4E9u
-#define CLUMP_SIZE 3.5    // metres across a clump of one plant
-#define TUFT_SIZE 0.8     // metres across the tufts inside a clump
-#define PATCH_SIZE 9.0    // metres over which plants grow taller or shorter together
-#define COVERAGE_DITHER 0.8  // metres the coverage lookup strays, so patch edges look ragged
-#define GROUND_ALIGN 0.6  // share of the ground's tilt a plant follows
-#define MAX_LEAN 0.3      // sine of the most a plant leans at random, so cards show some top to the RTS camera
-#define NORMAL_STEP 0.75  // metres between the ground normal's height probes
-#define GROUND_REACH 8.0  // metres to the probes of the ground colour round a plant
-#define BANDS 2u          // GrassBands.Bands: near casts shadows, far doesn't
+/** Metres across a clump of one plant. */
+#define CLUMP_SIZE 3.5
+/** Metres across the tufts inside a clump. */
+#define TUFT_SIZE 0.8
+/** Metres over which plants grow taller or shorter together. */
+#define PATCH_SIZE 9.0
+/** Metres the coverage lookup strays, so patch edges look ragged. */
+#define COVERAGE_DITHER 0.8
+/** Share of the ground's tilt a plant follows. */
+#define GROUND_ALIGN 0.6
+/** Sine of the most a plant leans at random, so cards show some top to the RTS camera. */
+#define MAX_LEAN 0.3
+/** Metres between the ground normal's height probes. */
+#define NORMAL_STEP 0.75
+/** Metres to the probes of the ground colour round a plant. */
+#define GROUND_REACH 8.0
+/** Distance bands per plant model, GrassBands.Bands: near casts shadows, far doesn't. */
+#define BANDS 2u
 
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Grass/GrassPlantGpu.cs.hlsl"
 
+/** The plant types, indexed by a job's id. */
 StructuredBuffer<GrassPlantGpu> _Plants;
+/** Painted coverage per plant type, 0 to 1. */
 Texture2DArray<float> _Coverage;
+/** The ground's colour picture. */
 Texture2D<float4> _Ground;
 
+/** The grown plants of every slot. */
 RWStructuredBuffer<GrassInstance> _Instances;
 
-float4 _CoverageArea; // x min, z min, 1 / width, 1 / depth
-float4 _GroundArea;   // the same for the ground picture; zero without one
-float4 _Camera;       // xyz position, w draw distance
-float4 _Thinning;     // GrassBands: thinning start share, keep at the draw distance, most growth, fade share
-float4 _Shaping;      // x quality density, y shadow distance, z keep edge, w how far patches swing from 1
+/** World rect of the coverage: x min, z min, 1 / width, 1 / depth in metres. */
+float4 _CoverageArea;
+/** The same for the ground picture; zero without one. */
+float4 _GroundArea;
+/** xyz camera position, w draw distance in metres. */
+float4 _Camera;
+/**
+ * GrassBands: x share of the distance thinning starts at, y share kept at the draw distance, z most growth, w fade
+ * share.
+ */
+float4 _Thinning;
+/** x quality density, y shadow distance in metres, z keep edge, w how far patches swing from 1. */
+float4 _Shaping;
 
+/** Painted coverage of a plant type at a world point. */
 float Coverage(float2 xz, int layer)
 {
     float2 uv = (xz - _CoverageArea.xy) * _CoverageArea.zw;
     return _Coverage.SampleLevel(sampler_LinearClamp, float3(uv, layer), 0);
 }
 
-// Swells and thins the painted coverage in clumps and the tufts inside them; the mean stays about the same.
+/** Swells and thins the painted coverage in clumps and the tufts inside them; the mean stays about the same. */
 float Clumped(float coverage, GrassPlantGpu plant, float2 xz)
 {
     float clump = Noise(plant.seed, CLUMP_SALT, xz / CLUMP_SIZE);
@@ -63,7 +90,7 @@ float Clumped(float coverage, GrassPlantGpu plant, float2 xz)
     return saturate(coverage * max(0.0, 1.0 + plant.clumping * swing));
 }
 
-// The ground's tilt the plant follows plus its own lean in a random direction.
+/** The plant's lean (xz): the ground's tilt it follows plus its own lean in a random direction. */
 float2 Lean(uint hash, float2 xz)
 {
     float dx = GroundHeight(xz + float2(NORMAL_STEP, 0.0)) - GroundHeight(xz - float2(NORMAL_STEP, 0.0));
@@ -73,13 +100,14 @@ float2 Lean(uint hash, float2 xz)
     return normal.xz * GROUND_ALIGN + float2(cos(heading), sin(heading)) * MAX_LEAN * Channel(hash, CHANNEL_LEAN);
 }
 
+/** Ground picture colour at a world point. */
 float3 GroundAt(float2 xz)
 {
     float2 uv = (xz - _GroundArea.xy) * _GroundArea.zw;
     return _Ground.SampleLevel(sampler_LinearClamp, uv, 0).rgb;
 }
 
-// The ground under the plant over the ground round it, so plants follow its lighter and darker patches.
+/** The ground under the plant over the ground round it, so plants follow its lighter and darker patches. */
 float3 GroundPatch(float2 xz)
 {
     if (_GroundArea.z <= 0.0)
@@ -92,19 +120,20 @@ float3 GroundPatch(float2 xz)
     return clamp(GroundAt(xz) / max(around * 0.25, 0.02), 0.85, 1.2);
 }
 
-// How far a plant draws, as GrassPlant.DistanceAt.
+/** How far a plant draws, in metres; mirrors GrassPlant.DistanceAt. */
 float DrawDistance(GrassPlantGpu plant)
 {
     return plant.reach > 0.0 ? min(plant.reach, _Camera.w) : _Camera.w;
 }
 
-// Share of plants kept at a range, as GrassBands.Keep.
+/** Share of plants kept at a range; mirrors GrassBands.Keep. */
 float Keep(float range, float distance)
 {
     float start = _Thinning.x * distance;
     return lerp(1.0, _Thinning.y, saturate((range - start) / max(distance - start, 0.001)));
 }
 
+/** Grows the plant of one lattice cell of a job, if it is covered, kept by the thinning and in range. */
 [numthreads(64, 1, 1)]
 void Scatter(uint3 id : SV_DispatchThreadID)
 {
@@ -170,6 +199,7 @@ void Scatter(uint3 id : SV_DispatchThreadID)
     }
 }
 
+/** Sets each slot's draw count and clears the counters. */
 [numthreads(1, 1, 1)]
 void Count(uint3 id : SV_DispatchThreadID)
 {

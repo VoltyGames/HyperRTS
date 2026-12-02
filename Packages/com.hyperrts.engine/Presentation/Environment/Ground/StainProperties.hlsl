@@ -1,5 +1,7 @@
-// The _Stain* material fields GroundStains.hlsl reads. Include inside the shader's UnityPerMaterial CBUFFER, last, so
-// the Terrain and Road shaders share one layout.
+/**
+ * The _Stain* material fields GroundStains.hlsl reads. Include last inside the UnityPerMaterial CBUFFER so the terrain
+ * and road shaders share one layout. Tiles are metres per texture repeat.
+ */
 float _StainRubbleTile;
 half _StainRubbleSmoothness;
 float _StainAshTile;

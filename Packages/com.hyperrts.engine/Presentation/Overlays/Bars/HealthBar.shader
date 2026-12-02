@@ -1,6 +1,8 @@
-// Screen-aligned health bars of a fixed pixel size, with squad member and veterancy pips above and a suppression strip
-// below, drawn from _Instances by InstanceBuffer. Sizes are reference pixels times _PixelScale. ScreenOverlayFeature
-// draws them into the finished frame, past post-processing and the upscaler, so their colours are the style's own.
+/**
+ * Screen-aligned health bars of a fixed pixel size, with squad member and veterancy pips above and a suppression strip
+ * below, drawn from _Instances. Sizes are reference pixels times _PixelScale. They are drawn into the finished frame,
+ * past post-processing and the upscaler, so their colours are the style's own.
+ */
 Shader "HyperRTS/HealthBar"
 {
     Properties
@@ -48,9 +50,13 @@ Shader "HyperRTS/HealthBar"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/Bars/HealthBarInstance.cs.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Overlays/ScreenAnchor.hlsl"
 
+            /** Pip size in reference pixels. */
             #define PIP 4.0
+            /** Distance between pip centres in reference pixels. */
             #define PIP_STEP 6.0
+            /** Height of the pip row above the bar, in reference pixels. */
             #define PIP_ROW 7.0
+            /** Height of the suppression strip below the bar, in reference pixels. */
             #define STRIP_ROW 3.0
 
             CBUFFER_START(UnityPerMaterial)
@@ -69,6 +75,7 @@ Shader "HyperRTS/HealthBar"
                 half4 _LightCover;
             CBUFFER_END
 
+            /** One entry per bar, indexed by instance id. */
             StructuredBuffer<HealthBarInstance> _Instances;
 
             struct Attributes
@@ -81,18 +88,24 @@ Shader "HyperRTS/HealthBar"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
+                /** Position in reference pixels from the bottom left of the whole bar box. */
                 float2 pixel : TEXCOORD0;
+                /** The instance's health fraction, segments, rank and opacity. */
                 nointerpolation float4 bar : TEXCOORD1;
+                /** The instance's width and bar height in pixels, squad members and members alive. */
                 nointerpolation float4 size : TEXCOORD2;
+                /** The instance's suppression (-1 for a non-squad), its level, cover kind and retreating flag. */
                 nointerpolation float4 squad : TEXCOORD3;
             };
 
+            /** 1 inside the box between low and high, else 0. */
             float BoxMask(float2 p, float2 low, float2 high)
             {
                 float2 inside = step(low, p) * step(p, high);
                 return inside.x * inside.y;
             }
 
+            /** The bar's colour at a health fraction, from critical through wounded to healthy. */
             half4 FillColor(float fraction)
             {
                 return fraction < 0.5 ? lerp(_Low, _Mid, fraction * 2.0) : lerp(_Mid, _High, fraction * 2.0 - 1.0);

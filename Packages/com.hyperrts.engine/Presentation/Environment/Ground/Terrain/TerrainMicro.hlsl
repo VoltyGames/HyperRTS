@@ -1,7 +1,9 @@
-// HyperRTS/Terrain near-camera detail. Micro: the TerrainMicroTexture soil grain, sampled twice at turned scales so its
-// tile never lines up; rough ground takes it fully, and the layers' low texels take its grit shadow most. Parallax:
-// bumps shift with the view angle, marched on the dominant layer's heaviest hex cell; one xz offset then shifts every
-// layer, so the height blend and hex cells stay consistent.
+/**
+ * Near-camera detail. Micro: the soil grain, sampled twice at turned scales so its tile never lines up; rough ground
+ * takes it fully, and the layers' low texels take its grit shadow most. Parallax: bumps shift with the view angle,
+ * marched on the dominant layer's heaviest hex cell; one xz offset then shifts every layer, so the height blend and hex
+ * cells stay consistent.
+ */
 #ifndef HYPERRTS_TERRAIN_MICRO_INCLUDED
 #define HYPERRTS_TERRAIN_MICRO_INCLUDED
 
@@ -12,10 +14,12 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainHexTiling.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Terrain/TerrainLayerParams.hlsl"
 
-// (cos, sin) of one radian, and the golden ratio: the second sample's turn and scale.
+/** (cos, sin) of one radian: the second sample's turn. */
 #define MICRO_TURN float2(0.54030231, 0.84147098)
+/** The golden ratio: the second sample's scale. */
 #define MICRO_SECOND_SCALE 1.618034
 
+/** Adds the soil grain's normal, cavity occlusion and albedo variation, fading out with distance. */
 void ApplyMicro(inout GroundSurface surface, GroundPixel pixel)
 {
     half fade = saturate((_MicroEnd - pixel.distance) / (_MicroEnd - _MicroStart));
@@ -39,11 +43,14 @@ void ApplyMicro(inout GroundSurface surface, GroundPixel pixel)
     }
 }
 
+/** Height samples along the view ray. */
 #define PARALLAX_STEPS 8
+/** Metres over which parallax fades out before _ParallaxEnd. */
 #define PARALLAX_FADE 10.0
-// Caps the offset at grazing views to about 2.7 times the depth.
+/** Smallest view cosine used, which caps the offset at grazing views to about 2.7 times the depth. */
 #define PARALLAX_MIN_COSINE 0.35
 
+/** The hex cell with the most weight. */
 TerrainHexCell HeaviestCell(TerrainHex hex)
 {
     float3 w = hex.weights;
@@ -60,12 +67,13 @@ TerrainHexCell HeaviestCell(TerrainHex hex)
     return hex.cells[2];
 }
 
+/** The layer's height texel in a cell's gradients at uv. */
 half ParallaxHeight(TerrainHexCell cell, float slice, float2 uv)
 {
     return SAMPLE_TEXTURE2D_ARRAY_GRAD(_AlbedoArray, sampler_AlbedoArray, uv, slice, cell.dx, cell.dy).a;
 }
 
-// Where the view ray first meets the layer's height, as a fraction of the way down, refined between the last steps.
+/** Where the view ray first meets the layer's height, as a fraction of the way down, refined between the last steps. */
 float ParallaxHit(TerrainHexCell cell, float slice, float2 reach)
 {
     float t = 0.0;
@@ -83,7 +91,10 @@ float ParallaxHit(TerrainHexCell cell, float slice, float2 reach)
     return lerp(previousT, t, saturate(previousGap / max(previousGap - gap, 1e-5)));
 }
 
-// The xz shift (m) of what this pixel shows, centred on mid height so the ground doesn't swim against roads and units.
+/**
+ * The xz shift in metres of what this pixel shows, centred on mid height so the ground doesn't swim against roads and
+ * units.
+ */
 float2 ParallaxOffset(GroundPixel pixel, uint layer)
 {
     half fade = saturate((_ParallaxEnd - pixel.distance) / PARALLAX_FADE);

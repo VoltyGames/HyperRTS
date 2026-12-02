@@ -1,12 +1,16 @@
-// Water.shader's foam. Each source gives an amount; FoamCover draws the strongest through the foam map's lace, so thick
-// foam is whole and thin foam is a few soft flecks. Include after WaterSurface.hlsl and Trample.hlsl.
+/**
+ * Water.shader's foam. Each source gives an amount; FoamCover draws the strongest through the foam map's lace, so thick
+ * foam is whole and thin foam is a few soft flecks. Include after WaterSurface.hlsl and Trample.hlsl.
+ */
 #ifndef HYPERRTS_WATER_FOAM_INCLUDED
 #define HYPERRTS_WATER_FOAM_INCLUDED
 
-#define WATER_FLECK_WIDTH 1.5   // metres across a run of flecks over a ford
-#define WATER_FLECK_LENGTH 10.0 // metres along one
+/** Metres across a run of flecks over a ford. */
+#define WATER_FLECK_WIDTH 1.5
+/** Metres along a run of flecks. */
+#define WATER_FLECK_LENGTH 10.0
 
-// Flecks where a ford's fast water breaks, gathered in runs down the current with open water between.
+/** Flecks where a ford's fast water breaks, gathered in runs down the current with open water between. */
 half FordFoam(float2 uv, float drift, half fast)
 {
     [branch] if (fast < 0.001)
@@ -18,15 +22,17 @@ half FordFoam(float2 uv, float drift, half fast)
     return fast * smoothstep(0.35, 0.75, run) * _FordFoam;
 }
 
-// A line of foam over the shallowest water: along the banks and round anything standing in it.
+/** A line of foam over the shallowest water: along the banks and round anything standing in it. */
 half BankFoam(float depth)
 {
     return (1.0 - smoothstep(0.0, _BankFoamDepth, depth)) * _BankFoamAmount;
 }
 
-// Foam round each bridge pier, which the water's mesh frame orients: down is its V on the water plane, across its U.
-// x: a thin cushion upstream and a short wake that widens and thins out by _PierWakeLength. y: choppy water round it,
-// twice as long.
+/**
+ * Foam round each bridge pier, which the water's mesh frame orients: down is its V on the water plane, across its U.
+ * x: a thin cushion upstream and a short wake that widens and thins out by _PierWakeLength. y: choppy water round it,
+ * twice as long.
+ */
 half2 PierWake(float3 positionWS, float2 down, float2 across)
 {
     half foam = 0.0;
@@ -54,9 +60,11 @@ half2 PierWake(float3 positionWS, float2 down, float2 across)
     return half2(foam * _PierWakeFoam, chop * _PierChop);
 }
 
-// How much of the surface foam covers for an amount, drifting down the current. Foam shows first as soft flecks on
-// the densest clumps (G) and fills out from there, thin foam staying see-through; the lace strands (R) only shade it,
-// since their straight runs read as sticks when they stand alone.
+/**
+ * How much of the surface foam covers for an amount, drifting down the current. Foam shows first as soft flecks on
+ * the densest clumps (G) and fills out from there, thin foam staying see-through; the lace strands (R) only shade it,
+ * since their straight runs read as sticks when they stand alone.
+ */
 half FoamCover(half amount, float2 uv, float drift)
 {
     // Gradients taken before the branch keep the fetch valid inside it.
@@ -74,13 +82,15 @@ half FoamCover(half amount, float2 uv, float drift)
     return cover;
 }
 
+/** The foam where units moved through the water, and its slope. */
 struct WakeSample
 {
     half foam;
-    half2 slope; // wake per metre in x and z, read as a height to tilt the surface
+    /** Wake per metre in x and z, read as a height to tilt the surface. */
+    half2 slope;
 };
 
-// Foam where units moved through the water. Water with no wake skips the slope reads.
+/** Foam where units moved through the water. Water with no wake skips the slope reads. */
 WakeSample SampleWakeFoam(float3 positionWS)
 {
     WakeSample wake;

@@ -1,5 +1,7 @@
-// Unlit alpha-clipped bird quads drawn from _Instances by BirdRenderer. Each instance picks its wing pose from a 2x2
-// flipbook in _BaseMap: frames left to right, top to bottom, seen from above with the head up.
+/**
+ * Unlit alpha-clipped bird quads drawn from _Instances by BirdRenderer. Each instance picks its wing pose from a 2x2
+ * flipbook in _BaseMap: frames left to right, top to bottom, seen from above with the head up.
+ */
 Shader "HyperRTS/Bird"
 {
     Properties
@@ -34,6 +36,7 @@ Shader "HyperRTS/Bird"
             half _Cutoff;
         CBUFFER_END
 
+        /** One entry per bird, indexed by instance ID. */
         StructuredBuffer<BirdInstance> _Instances;
 
         struct Attributes
@@ -64,6 +67,7 @@ Shader "HyperRTS/Bird"
             return output;
         }
 
+        /** The bird's texel colour, clipped below the alpha cutoff. */
         half4 BirdColor(Varyings input)
         {
             half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;

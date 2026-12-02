@@ -1,6 +1,8 @@
-// HyperRTS/Terrain per-layer parameters (one _LayerParams column per layer, one row per group of fields below) and the
-// triplanar sides for the slope layer: extra world x and z projections on steep ground, so ravine walls keep their
-// texel size instead of stretching downhill. Normals use Golus's whiteout blend with flipped sides.
+/**
+ * Per-layer parameters (one _LayerParams column per layer, one row per group of fields) and the triplanar sides for
+ * the slope layer: extra world x and z projections on steep ground, so ravine walls keep their texel size instead of
+ * stretching downhill. Normals use Golus's whiteout blend with flipped sides.
+ */
 #ifndef HYPERRTS_TERRAIN_LAYER_PARAMS_INCLUDED
 #define HYPERRTS_TERRAIN_LAYER_PARAMS_INCLUDED
 
@@ -10,21 +12,35 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/GroundSurface.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Triplanar.hlsl"
 
+/** One layer's settings from _LayerParams; the comment on each field names its row. */
 struct TerrainLayerParams
 {
-    float2 rotation;   // row 0: (cos, sin) of the clockwise UV rotation
-    float2 tiling;     // row 0: 1 / tile size (m) along u and v
-    half3 tint;        // row 1: RGB
-    half tintStrength; // row 1
-    half4 mask;        // row 2: smoothness scale, offset; occlusion scale, offset
-    half heightWeight; // row 3: height-blend weight
-    half normalStrength; // row 3
-    half grass;        // row 4: grass cover 0..1, which sheds rain
-    half triplanar;    // row 4: 1 for the slope layer, projected sideways (triplanar) on steep ground
-    float4 hex;        // xy row 3: hex rotation (fraction of a turn), 0 for row layers else 1;
-                       // zw: row line direction in UV, set below
+    /** Row 0: (cos, sin) of the clockwise UV rotation. */
+    float2 rotation;
+    /** Row 0: 1 / tile size (m) along u and v. */
+    float2 tiling;
+    /** Row 1: RGB. */
+    half3 tint;
+    /** Row 1. */
+    half tintStrength;
+    /** Row 2: smoothness scale, offset; occlusion scale, offset. */
+    half4 mask;
+    /** Row 3: height-blend weight. */
+    half heightWeight;
+    /** Row 3. */
+    half normalStrength;
+    /** Row 4: grass cover 0..1, which sheds rain. */
+    half grass;
+    /** Row 4: 1 for the slope layer, projected sideways on steep ground. */
+    half triplanar;
+    /**
+     * The hex parameters of GetHexCell: xy from row 3 (rotation as a fraction of a turn, 0 for row layers else 1), zw
+     * the row line direction in UV.
+     */
+    float4 hex;
 };
 
+/** Reads a layer's parameters, turning row layers by the field's rowTurn. */
 TerrainLayerParams LoadLayerParams(uint layer, float2 rowTurn)
 {
     float4 mapping = LOAD_TEXTURE2D(_LayerParams, uint2(layer, 0));
@@ -53,21 +69,26 @@ TerrainLayerParams LoadLayerParams(uint layer, float2 rowTurn)
     return params;
 }
 
+/** xz in the layer's own rotated, tiled UV space. */
 float2 RotateAndTile(float2 xz, TerrainLayerParams params)
 {
     return RotateUV(xz, params.rotation) * params.tiling;
 }
 
+/** The two side projections of a pixel. */
 struct TerrainSides
 {
-    float2 uv[2];      // x projection on (z, y), z projection on (x, y)
+    /** x projection on (z, y), z projection on (x, y). */
+    float2 uv[2];
     float2 dx[2];
     float2 dy[2];
-    half2 weights;     // each projection's share of the layer
+    /** Each projection's share of the layer. */
+    half2 weights;
     half3 axisSign;
     float slice;
 };
 
+/** The side projections' UVs and shares for a layer; zero shares below the high detail tier. */
 TerrainSides GetSides(GroundPixel pixel, TerrainLayerParams params, float slice)
 {
     TerrainSides sides;
@@ -87,7 +108,7 @@ TerrainSides GetSides(GroundPixel pixel, TerrainLayerParams params, float slice)
     return sides;
 }
 
-// The sides' weighted sum.
+/** The sides' weighted sum. */
 half4 SampleSides(TEXTURE2D_ARRAY_PARAM(layers, samplerLayers), TerrainSides sides)
 {
     half4 value = 0.0;
@@ -103,7 +124,7 @@ half4 SampleSides(TEXTURE2D_ARRAY_PARAM(layers, samplerLayers), TerrainSides sid
     return value;
 }
 
-// The sides' weighted normals in terrain tangent space.
+/** The sides' weighted normals in terrain tangent space. */
 half3 SampleSideNormals(TerrainSides sides, GroundPixel pixel, half strength)
 {
     half3 world = 0.0;
@@ -120,7 +141,7 @@ half3 SampleSideNormals(TerrainSides sides, GroundPixel pixel, half strength)
     return mul(pixel.frame, world);
 }
 
-// The top projection's sample with the sides mixed in by their share.
+/** The top projection's sample with the sides mixed in by their share. */
 half4 WithSides(half4 top, TEXTURE2D_ARRAY_PARAM(layers, samplerLayers), TerrainSides sides)
 {
     half share = sides.weights.x + sides.weights.y;
@@ -132,6 +153,7 @@ half4 WithSides(half4 top, TEXTURE2D_ARRAY_PARAM(layers, samplerLayers), Terrain
     return top;
 }
 
+/** The top projection's normal with the sides' normals mixed in by their share. */
 half3 NormalWithSides(half3 top, TerrainSides sides, GroundPixel pixel, half strength)
 {
     half share = sides.weights.x + sides.weights.y;

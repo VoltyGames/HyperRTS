@@ -1,4 +1,4 @@
-// HyperRTS/Flag's forward pass: lit cloth that lets light through from behind.
+/** HyperRTS/Flag's forward pass: lit cloth that lets light through from behind. */
 #ifndef HYPERRTS_FLAG_FORWARD_INCLUDED
 #define HYPERRTS_FLAG_FORWARD_INCLUDED
 
@@ -28,14 +28,14 @@ Varyings Vert(Attributes input)
     return output;
 }
 
-// The lit side, plus light through the cloth on the far side.
+/** The lit side, plus light through the cloth on the far side. */
 half FlagFacing(half3 normal, half3 toLight)
 {
     half facing = dot(normal, toLight);
     return saturate(facing) + saturate(-facing) * _Translucency;
 }
 
-// Unshadowed point and spot lights, so fires and explosion flashes light the flags round them.
+/** Unshadowed point and spot lights, so fires and explosion flashes light the flags round them. */
 half3 FlagAdditionalLights(Varyings input, half3 normal)
 {
     half3 lighting = half3(0.0, 0.0, 0.0);
@@ -50,6 +50,7 @@ half3 FlagAdditionalLights(Varyings input, half3 normal)
     return lighting;
 }
 
+/** Ambient light on the cloth, occluded by screen-space occlusion where it is on. */
 half3 FlagAmbient(Varyings input, half3 normal)
 {
     half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);

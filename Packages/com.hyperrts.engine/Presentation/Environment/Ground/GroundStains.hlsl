@@ -1,6 +1,8 @@
-// HyperRTS ground stains: the rubble, ash, fuel and wet mud a match leaves (_HyperRTSStains), over the layered
-// ground or a road. Rubble, ash and mud are tiled textures (albedo, normal, mask with G occlusion, A smoothness).
-// The includer declares _NoiseMap and the _Stain* tiles, smoothnesses and _StainCharColor.
+/**
+ * Ground stains: the rubble, ash, fuel and wet mud a match leaves, over the layered ground or a road. Rubble, ash and
+ * mud are tiled textures (albedo, normal, mask with G occlusion and A smoothness). The includer declares _NoiseMap and
+ * the _Stain* tiles, smoothnesses and _StainCharColor.
+ */
 #ifndef HYPERRTS_GROUND_STAINS_INCLUDED
 #define HYPERRTS_GROUND_STAINS_INCLUDED
 
@@ -10,25 +12,42 @@
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Stamps/Trample.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wetness.hlsl"
 
-#define STAIN_NOISE_SIZE 3.0 // metres
-#define STAIN_EDGE 0.45      // how far the noise eats into thin cover
+/** Metres across the noise that breaks up a stain's edge. */
+#define STAIN_NOISE_SIZE 3.0
+/** How far the noise eats into thin cover. */
+#define STAIN_EDGE 0.45
+/** Width of the soft fringe at a stain's edge, in cover. */
 #define STAIN_FRINGE 0.3
+/** Colour of a fuel slick. */
 #define FUEL_ALBEDO half3(0.018, 0.016, 0.014)
 #define FUEL_SMOOTHNESS 0.88
+/** Peak brightness of the slick's thin-film colours. */
 #define FUEL_SHEEN 0.08
+/** How much wet mud darkens the ground under it. */
 #define MUD_DARKENING 0.35
+/** How much wet mud gains in gloss. */
 #define MUD_GLOSS 0.35
-#define CHAR_START 0.6       // ash from which the ground turns to char: field fires, not craters
-#define CHAR_PATCH_SIZE 11.0 // metres over which the char shades lighter or darker
-#define CHAR_DARKENING 0.6   // share of the ash stain's brightness char keeps
+/** Ash cover from which the ground turns to char: field fires, not craters. */
+#define CHAR_START 0.6
+/** Metres over which the char shades lighter or darker. */
+#define CHAR_PATCH_SIZE 11.0
+/** Share of the ash stain's brightness char keeps. */
+#define CHAR_DARKENING 0.6
 #define CHAR_SMOOTHNESS 0.08
-#define SCORCH_CHAR 0.9     // share of the char colour full scorch burns in
-#define ASH_DRIFT_SIZE 19.0  // metres across the drifts ash lies in
-#define ASH_DRIFT_DETAIL 4.3 // metres across the smaller breaks in a drift
-#define ASH_BARE 0.38        // drift noise below which the ash lies thin
-#define ASH_THIN 0.2         // share of its cover thin ash keeps, so the burnt ground under it shows
-#define SLIDE_START 0.85     // normal y below which ash and rubble start to slide off a slope, about 32 degrees
-#define SLIDE_FULL 0.6       // and from which none stays, about 53 degrees
+/** Share of the char colour that full scorch burns in. */
+#define SCORCH_CHAR 0.9
+/** Metres across the drifts ash lies in. */
+#define ASH_DRIFT_SIZE 19.0
+/** Metres across the smaller breaks in a drift. */
+#define ASH_DRIFT_DETAIL 4.3
+/** Drift noise below which the ash lies thin. */
+#define ASH_BARE 0.38
+/** Share of its cover thin ash keeps, so the burnt ground under it shows. */
+#define ASH_THIN 0.2
+/** Normal y below which ash and rubble start to slide off a slope, about 32 degrees. */
+#define SLIDE_START 0.85
+/** Normal y below which no ash or rubble stays, about 53 degrees. */
+#define SLIDE_FULL 0.6
 
 TEXTURE2D(_StainRubbleAlbedo);
 TEXTURE2D(_StainRubbleNormal);
@@ -40,10 +59,13 @@ TEXTURE2D(_StainMudAlbedo);
 TEXTURE2D(_StainMudNormal);
 TEXTURE2D(_StainMudMask);
 
-// Any turn and any slide per hex cell, so a burnt field's ash never shows its tile. Mud and rubble stay in small
-// patches.
+/**
+ * Hex parameters that allow any turn and any slide per cell, so a burnt field's ash never shows its tile. Mud and
+ * rubble stay in small patches.
+ */
 #define STAIN_HEX float4(1.0, 1.0, 0.0, 0.0)
 
+/** Lerps the surface toward a stain's albedo, normal, smoothness and occlusion by cover. */
 void MixStain(inout GroundSurface surface, half cover, half smoothness, half3 albedo, half3 normal, half4 mask)
 {
     surface.albedo = lerp(surface.albedo, albedo, cover);
@@ -52,7 +74,7 @@ void MixStain(inout GroundSurface surface, half cover, half smoothness, half3 al
     surface.occlusion *= lerp(1.0, mask.g, cover);
 }
 
-// Explicit gradients (texture detail level), as it runs inside a branch. One plain sample per texture.
+/** Blends a stain tiled flat in world xz. Uses explicit gradients because it runs inside a branch. */
 void BlendStain(inout GroundSurface surface, GroundPixel pixel, half cover, float tile, half smoothness,
     TEXTURE2D_PARAM(albedoMap, albedoSampler), TEXTURE2D_PARAM(normalMap, normalSampler),
     TEXTURE2D_PARAM(maskMap, maskSampler))
@@ -66,14 +88,17 @@ void BlendStain(inout GroundSurface surface, GroundPixel pixel, half cover, floa
     MixStain(surface, cover, smoothness, albedo, normal, mask);
 }
 
+/** One stain texture set sampled at a pixel. */
 struct StainSample
 {
     half3 albedo;
+    /** Tangent space normal. */
     half3 normal;
+    /** G occlusion, A smoothness. */
     half4 mask;
 };
 
-// Hex tiled like the layers from above, for a stain that spreads over fields.
+/** Samples a stain hex tiled like the layers from above, for one that spreads over fields. */
 StainSample SampleHexStain(GroundPixel pixel, float tile, TEXTURE2D_PARAM(albedoMap, albedoSampler),
     TEXTURE2D_PARAM(normalMap, normalSampler), TEXTURE2D_PARAM(maskMap, maskSampler))
 {
@@ -106,6 +131,7 @@ StainSample SampleHexStain(GroundPixel pixel, float tile, TEXTURE2D_PARAM(albedo
     return stain;
 }
 
+/** BlendStain with the stain hex tiled. */
 void BlendHexStain(inout GroundSurface surface, GroundPixel pixel, half cover, float tile, half smoothness,
     TEXTURE2D_PARAM(albedoMap, albedoSampler), TEXTURE2D_PARAM(normalMap, normalSampler),
     TEXTURE2D_PARAM(maskMap, maskSampler))
@@ -115,7 +141,7 @@ void BlendHexStain(inout GroundSurface surface, GroundPixel pixel, half cover, f
     MixStain(surface, cover, smoothness, stain.albedo, stain.normal, stain.mask);
 }
 
-// A thin film's colours shift with the view angle and the slick's thickness, faintly and mostly at grazing angles.
+/** Fuel slick. A thin film's colours shift with the view angle and the slick's thickness, mostly at grazing angles. */
 void ApplyFuel(inout GroundSurface surface, GroundPixel pixel, half cover, half noise)
 {
     half facing = saturate(dot(GetWorldSpaceNormalizeViewDir(pixel.positionWS), pixel.frame[2]));
@@ -126,12 +152,13 @@ void ApplyFuel(inout GroundSurface surface, GroundPixel pixel, half cover, half 
     surface.normalTS = normalize(lerp(surface.normalTS, half3(0.0, 0.0, 1.0), cover * 0.8));
 }
 
+/** The noise map's green channel at pixel, tiled every size metres. */
 half CharNoise(GroundPixel pixel, float2 size)
 {
     return SAMPLE_TEXTURE2D_GRAD(_NoiseMap, sampler_LinearRepeat, pixel.xz / size, pixel.dPdx.xz / size, pixel.dPdy.xz / size).g;
 }
 
-// Heavy ash is a burnt field: the ash stain darkened, keeping its grain and relief.
+/** Heavy ash is a burnt field: the ash stain darkened, keeping its grain and relief. */
 void ApplyChar(inout GroundSurface surface, GroundPixel pixel, half ash, half cover)
 {
     half patch = CharNoise(pixel, CHAR_PATCH_SIZE);
@@ -141,21 +168,24 @@ void ApplyChar(inout GroundSurface surface, GroundPixel pixel, half ash, half co
     surface.smoothness = lerp(surface.smoothness, CHAR_SMOOTHNESS, charred);
 }
 
-// Scorch is the same char a burnt field leaves.
+/** Scorch is the same char a burnt field leaves. */
 void ApplyScorch(inout GroundSurface surface, half scorch)
 {
     surface.albedo = lerp(surface.albedo, _StainCharColor.rgb, SCORCH_CHAR * scorch);
     surface.smoothness = lerp(surface.smoothness, CHAR_SMOOTHNESS, scorch);
 }
 
-// Ash lies in drifts, thick here and thin there, so a wide burn is char with grey over it and never one colour.
+/** Share of its cover the ash keeps here: it lies in drifts, so a wide burn is never one colour. */
 half AshDrift(GroundPixel pixel)
 {
     half drift = lerp(CharNoise(pixel, ASH_DRIFT_SIZE), CharNoise(pixel, ASH_DRIFT_DETAIL), 0.35h);
     return lerp(ASH_THIN, 1.0h, smoothstep(ASH_BARE, ASH_BARE + 0.25h, drift));
 }
 
-// Returns the wet mud's cover, where puddles gather too. ashShare thins the ash on a surface that holds less of it.
+/**
+ * Applies every stain at the pixel and returns the wet mud's cover, where puddles gather too. ashShare thins the ash
+ * on a surface that holds less of it.
+ */
 half ApplyStains(inout GroundSurface surface, GroundPixel pixel, half ashShare)
 {
     UNITY_BRANCH

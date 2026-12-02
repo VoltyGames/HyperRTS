@@ -1,5 +1,7 @@
-// A VFX Graph Update block: bounces particles off the ground plane through targetPosition, set by Place At Burst.
-// bounce keeps that share of the fall speed; friction takes that share of the speed along the ground.
+/**
+ * VFX Graph Update block: bounces particles off the ground plane at targetPosition.y. bounce is the share of fall
+ * speed kept, friction the share of ground speed lost.
+ */
 void BounceOnGround(inout VFXAttributes attributes, in float bounce, in float friction)
 {
     float3 v = attributes.velocity;

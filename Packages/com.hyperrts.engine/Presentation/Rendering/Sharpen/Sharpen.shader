@@ -1,5 +1,7 @@
-// AMD's contrast-adaptive sharpening on the finished frame (SharpenPass): each pixel pushed away from its four
-// neighbours by an amount that shrinks where the neighbourhood is already contrasty, so edges firm up without halos.
+/**
+ * AMD's contrast-adaptive sharpening on the finished frame: each pixel pushed away from its four neighbours by an
+ * amount that shrinks where the neighbourhood is already contrasty, so edges firm up without halos.
+ */
 Shader "Hidden/HyperRTS/Sharpen"
 {
     SubShader
@@ -20,8 +22,10 @@ Shader "Hidden/HyperRTS/Sharpen"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
+            /** 0 leaves the frame as it is, 1 is the sharpest. */
             half _SharpenStrength;
 
+            /** The colour at an offset from a pixel, clamped to the frame. */
             half3 Neighbour(int2 pixel, int2 offset)
             {
                 int2 size = int2(_BlitTexture_TexelSize.zw) - 1;

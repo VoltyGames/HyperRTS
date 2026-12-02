@@ -1,14 +1,14 @@
-// HyperRTS/Foliage vertex passes. All place vertices with FoliageInput so every pass sees the same plant.
+/** HyperRTS/Foliage vertex passes, all placing vertices through FoliageInput so every pass sees the same plant. */
 #ifndef HYPERRTS_FOLIAGE_PASSES_INCLUDED
 #define HYPERRTS_FOLIAGE_PASSES_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/FoliageInput.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Shading/PlantShading.hlsl"
 
-// Leaves still standing in a burnt patch are scorched, from green to dark brown as the ash share rises.
+/** Tint of leaves in fully burnt ground: green scorches to dark brown as the ash share rises. */
 #define SCORCH_TINT half3(1.3, 0.45, 0.4)
 
-// Each leaf cluster of a tree a little lighter or darker, and a few drier, so a crown reads as many clumps.
+/** Per-cluster tint of a tree's leaves, a little lighter or darker and a few drier, so a crown reads as many clumps. */
 half3 ClusterTint(Attributes input)
 {
 #if defined(_TREE_WIND)
@@ -22,7 +22,10 @@ half3 ClusterTint(Attributes input)
 #endif
 }
 
-// Straw-dry patches and per-plant shade; scattered grass also takes its plant's tints and the ground's patches.
+/**
+ * Tint in rgb and occlusion in a: straw-dry patches and per-plant shade, and for scattered grass its own tints and the
+ * ground's.
+ */
 half4 FoliageTint(Attributes input, float3 origin)
 {
 #if defined(_GRASS_INSTANCES)
@@ -47,6 +50,7 @@ half4 FoliageTint(Attributes input, float3 origin)
     return half4(tint, occlusion);
 }
 
+/** Vertex stage of the forward pass. */
 ForwardVaryings ForwardVert(Attributes input)
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -58,6 +62,7 @@ ForwardVaryings ForwardVert(Attributes input)
     return output;
 }
 
+/** Hook DisplacedPasses.hlsl calls to place a vertex at the given frame's wind pose. */
 void Displace(Attributes input, WindFrame frame, float4x4 objectToWorld, out float3 positionWS, out half3 normalWS,
     out float2 uv)
 {
@@ -67,7 +72,7 @@ void Displace(Attributes input, WindFrame frame, float4x4 objectToWorld, out flo
     uv = TRANSFORM_TEX(input.uv, _BaseMap);
 }
 
-// Leaf cards are two-sided: SSAO and reflections need the side facing the camera.
+/** Leaf cards are two-sided: SSAO and reflections need the side facing the camera. */
 #define DISPLACED_FACING_NORMALS
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/DisplacedPasses.hlsl"
 

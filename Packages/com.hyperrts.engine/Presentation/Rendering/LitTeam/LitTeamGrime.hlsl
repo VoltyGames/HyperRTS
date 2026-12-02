@@ -1,24 +1,29 @@
-// Grime (dust, mud, wet and soot that GrimeSystem sets per ground vehicle, and a squad figure's dust) and rain
-// wetness on every unit and building.
+/**
+ * Grime (dust, mud, wet and soot per ground vehicle, and a squad figure's dust) and rain wetness on every unit and
+ * building.
+ */
 #ifndef HYPERRTS_LIT_TEAM_GRIME_INCLUDED
 #define HYPERRTS_LIT_TEAM_GRIME_INCLUDED
 
 #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Hash.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Weather/Wetness.hlsl"
 
-// Paint darkens less than soil when wet, and wet metal not at all.
+/** How much rain darkens paint and how glossy it makes it: less than soil, and wet metal not at all. */
 #define RAIN_DARKENING 0.3
 #define RAIN_GLOSS 0.7
 
-// Dust is a film over the paint, thickest by the wheels: a hull at full dust still shows its camouflage.
+/** Dust opacity at the foot of the model and at the top of its band, thin enough that camouflage still shows. */
 #define DUST_FILM_FOOT 0.55
 #define DUST_FILM_TOP 0.2
 
+/** Colours of dust and mud. */
 float4 _HyperRTSDustColor;
 float4 _HyperRTSMudColor;
 
-// Dust is thinner with height, and broken up by the noise. Team paint stays clean of it, as it does of weathering, so
-// a dusty hull still shows its owner. Returns the dust, which thins the metal.
+/**
+ * Dust, thinner with height and broken up by the noise. Team paint stays clean of it, as it does of weathering, so a
+ * dusty hull still shows its owner. Returns the dust, which thins the metal.
+ */
 half ApplyGrimeDust(float coarse, float height, float dustTop, half teamMask, inout SurfaceData surface)
 {
     float dustReach = 1.0 - smoothstep(0.0, dustTop, height);
@@ -30,7 +35,7 @@ half ApplyGrimeDust(float coarse, float height, float dustTop, half teamMask, in
     return dust;
 }
 
-// Returns the mud, which thins the metal.
+/** Mud thick at the foot and broken up by the noise. Returns the mud, which thins the metal. */
 half ApplyGrimeMud(float coarse, float fine, float height, float mudTop, inout SurfaceData surface)
 {
     float mudReach = 1.0 - smoothstep(0.5 * mudTop, mudTop, height);
@@ -41,6 +46,7 @@ half ApplyGrimeMud(float coarse, float fine, float height, float mudTop, inout S
     return mud;
 }
 
+/** Darkens and glosses the surface near the ground. */
 void ApplyGrimeWet(float height, float mudTop, inout SurfaceData surface)
 {
     half wet = _Grime.z * (1.0 - smoothstep(0.0, mudTop * 1.5, height));
@@ -48,6 +54,7 @@ void ApplyGrimeWet(float height, float mudTop, inout SurfaceData surface)
     surface.smoothness = saturate(surface.smoothness + wet * 0.25);
 }
 
+/** Soot over the whole surface, broken up by noise. */
 void ApplyGrimeSoot(float3 positionOS, inout SurfaceData surface)
 {
     half soot = 0.0;
@@ -59,7 +66,7 @@ void ApplyGrimeSoot(float3 positionOS, inout SurfaceData surface)
     surface.smoothness *= lerp(1.0, 0.4, soot);
 }
 
-// positionOS is the vertex as modelled, so the noise and band stay put on a skinned or moving surface.
+/** All grime. positionOS is the vertex as modelled, so the noise and band stay put on a skinned or moving surface. */
 void ApplyGrime(float3 positionOS, half teamMask, inout SurfaceData surface)
 {
     // Clean units skip every noise sample.
@@ -87,7 +94,7 @@ void ApplyGrime(float3 positionOS, half teamMask, inout SurfaceData surface)
     surface.metallic = metallic * (1.0 - max(dust, mud));
 }
 
-// After rain every unit and building is wet where the sky reaches it, as the ground is: tops fully, sides half.
+/** After rain every unit and building is wet where the sky reaches it, as the ground is: tops fully, sides half. */
 void ApplyRain(half3 normalWS, inout SurfaceData surface)
 {
     if (!RainWet())

@@ -1,4 +1,4 @@
-// URP keywords for forward passes lit by the main light, additional lights, screen space effects, decals and cookies.
+/** URP keywords for forward passes lit by the main light, additional lights, screen space effects, decals, cookies. */
 #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 #pragma multi_compile _ _SHADOW_RECEIVER_NORMAL_BIAS
 #pragma multi_compile _ _ADDITIONAL_LIGHTS

@@ -1,11 +1,14 @@
-// Shared by RowCrops.compute and Grass.compute: their common includes and clamp sampler, jobs (a visible tile of one plant to fill), seeded hashes and noise,
-// distance bands, terrain height, and slots (one output range per plant model). Hashes and noise match ScatterHash.cs,
-// band edges ScatterBands.cs, slots ScatterSlots.cs.
+/**
+ * Shared by RowCrops.compute and Grass.compute: jobs (a visible tile of one plant to fill), seeded hashes and noise,
+ * distance bands, terrain height, and slots (one output range per plant model). Hashes and noise match ScatterHash.cs,
+ * band edges ScatterBands.cs, slots ScatterSlots.cs.
+ */
 #ifndef HYPERRTS_SCATTER_INCLUDED
 #define HYPERRTS_SCATTER_INCLUDED
 
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
 
+/** Clamped linear sampler for the ground maps the includes below read. */
 SamplerState sampler_LinearClamp;
 
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/TerrainHeight.hlsl"
@@ -15,7 +18,8 @@ SamplerState sampler_LinearClamp;
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Ground/Craters/CraterSink.hlsl"
 #include "Packages/com.hyperrts.engine/Presentation/Environment/Vegetation/Scatter/BurntPlants.hlsl"
 
-struct DrawArgs // GraphicsBuffer.IndirectDrawIndexedArgs, 20 bytes
+/** GraphicsBuffer.IndirectDrawIndexedArgs, 20 bytes. */
+struct DrawArgs
 {
     uint indexCount;
     uint instanceCount;
@@ -24,25 +28,32 @@ struct DrawArgs // GraphicsBuffer.IndirectDrawIndexedArgs, 20 bytes
     uint startInstance;
 };
 
-struct ScatterSlot // ScatterSlots.cs: where a slot writes in _Instances and how many it holds
+/** Where a slot writes in _Instances and how many plants it holds; mirrors ScatterSlots.cs. */
+struct ScatterSlot
 {
     uint offset;
     uint capacity;
 };
 
+/** The tiles to fill this run, one per z of the dispatch. */
 StructuredBuffer<ScatterJob> _Jobs;
+/** One output range per plant model. */
 StructuredBuffer<ScatterSlot> _Slots;
 uint _SlotCount;
-RWStructuredBuffer<uint> _Counters; // plants grown per slot this run
+/** Plants grown per slot this run. */
+RWStructuredBuffer<uint> _Counters;
+/** One indirect draw per slot. */
 RWStructuredBuffer<DrawArgs> _Args;
+/** Side of a tile, in metres. */
 float _TileSize;
 
+/** Seeded hash of a row and plant. */
 uint Hash(int seed, int row, int plant)
 {
     return Pcg3(asuint(int3(seed, row, plant)));
 }
 
-// Smooth value noise from 0 to 1 on an integer grid.
+/** Smooth value noise from 0 to 1 on an integer grid; salt tells the noises of one seed apart. */
 float Noise(int seed, uint salt, float2 p)
 {
     int salted = asint(asuint(seed) ^ salt);
@@ -54,42 +65,45 @@ float Noise(int seed, uint salt, float2 p)
     return lerp(low, high, u.y);
 }
 
-#define BAND_EDGE_WIDTH 0.4 // ScatterBands.EdgeWidth
+/** Relative width over which neighbouring distance bands mix; ScatterBands.EdgeWidth. */
+#define BAND_EDGE_WIDTH 0.4
 
-// The range a plant picks its distance band at, off by up to half the edge width either way, so neighbouring bands
-// mix over a stretch instead of meeting at a line that sweeps across the ground as the camera zooms.
+/**
+ * The range a plant picks its distance band at, off by up to half the edge width either way, so neighbouring bands
+ * mix over a stretch instead of meeting at a line that sweeps across the ground as the camera zooms.
+ */
 float BandRange(float range, float pick)
 {
     return range * (1.0 + (pick - 0.5) * BAND_EDGE_WIDTH);
 }
 
-// The job this thread works on; false for threads past its last cell.
+/** The job this thread works on; false for threads past its last cell. */
 bool JobAt(uint3 id, out ScatterJob job)
 {
     job = _Jobs[id.z];
     return id.x < (uint)(job.count.x * job.count.y);
 }
 
-// The lattice cell a job's thread index lands on, row by row.
+/** The lattice cell a job's thread index lands on, row by row. */
 int2 JobCell(ScatterJob job, uint index)
 {
     return job.first + int2(index % (uint)job.count.x, index / (uint)job.count.x);
 }
 
-// Where a plant stands on the undented ground: the vertex stage sinks plants into craters with everything else.
+/** Where a plant stands on the undented ground; the vertex stage sinks plants into craters. */
 float3 GroundPoint(float2 xz)
 {
     return float3(xz.x, GroundHeight(xz) + CraterDepth(xz), xz.y);
 }
 
-// Each spot belongs to one tile, so plants on a tile edge aren't grown twice.
+/** Whether a spot lies in the tile; each spot belongs to one tile, so edge plants aren't grown twice. */
 bool InTile(float2 tileMin, float2 spot)
 {
     float2 tileMax = tileMin + _TileSize;
     return all(spot >= tileMin) && all(spot < tileMax);
 }
 
-// Takes the slot's next place in _Instances; false once the slot is full, as plants past its capacity are dropped.
+/** Takes the slot's next place in _Instances; false once the slot is full, so plants past its capacity are dropped. */
 bool Claim(uint slot, out uint index)
 {
     ScatterSlot target = _Slots[slot];
@@ -99,7 +113,7 @@ bool Claim(uint slot, out uint index)
     return taken < target.capacity;
 }
 
-// Draws every slot's grown plants up to its capacity, then zeroes the counters for the next run.
+/** Sets every slot's draw to its grown plants up to its capacity, then zeroes the counters for the next run. */
 void CloseSlots()
 {
     for (uint slot = 0u; slot < _SlotCount; slot++)

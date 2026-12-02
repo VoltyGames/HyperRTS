@@ -1,5 +1,7 @@
-// Fine grain on large surfaces: a tiling grey albedo and normal projected on the mesh from three sides (triplanar),
-// fading out with camera distance. Forward pass only.
+/**
+ * Fine grain on large surfaces: a tiling grey albedo and normal projected on the mesh from three sides (triplanar),
+ * fading out with camera distance. Forward pass only.
+ */
 #ifndef HYPERRTS_LIT_TEAM_DETAIL_INCLUDED
 #define HYPERRTS_LIT_TEAM_DETAIL_INCLUDED
 
@@ -8,7 +10,7 @@
 TEXTURE2D(_DetailAlbedo);   SAMPLER(sampler_DetailAlbedo);
 TEXTURE2D(_DetailNormal);   SAMPLER(sampler_DetailNormal);
 
-// Gradients are passed in so the texture samples can sit behind the fade branch.
+/** Triplanar albedo at p. The gradients are passed in so the samples can sit behind the fade branch. */
 half3 SampleDetailAlbedo(float3 p, float3 dx, float3 dy, float3 blend)
 {
     half3 x = SAMPLE_TEXTURE2D_GRAD(_DetailAlbedo, sampler_DetailAlbedo, p.zy, dx.zy, dy.zy).rgb;
@@ -17,7 +19,7 @@ half3 SampleDetailAlbedo(float3 p, float3 dx, float3 dy, float3 blend)
     return x * blend.x + y * blend.y + z * blend.z;
 }
 
-// The normal's slope in object space: each side's xy tilts the two axes lying in its plane.
+/** The detail normal's slope in object space: each side's xy tilts the two axes lying in its plane. */
 float3 SampleDetailSlope(float3 p, float3 dx, float3 dy, float3 blend)
 {
     float2 x = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_DetailNormal, sampler_DetailNormal, p.zy, dx.zy, dy.zy)).xy;
@@ -26,8 +28,10 @@ float3 SampleDetailSlope(float3 p, float3 dx, float3 dy, float3 blend)
     return float3(0.0, x.y, x.x) * blend.x + float3(y.x, 0.0, y.y) * blend.y + float3(z.x, z.y, 0.0) * blend.z;
 }
 
-// restOS and restNormalOS are the vertex as modelled, so the grain holds still on a skinned or moving surface.
-// tangentWS is only read with _NORMALMAP, which gives the vertex its tangent.
+/**
+ * Overlays the detail grain on the surface. restOS and restNormalOS are the vertex as modelled, so the grain holds
+ * still on a skinned or moving surface. tangentWS is only read with _NORMALMAP, which gives the vertex its tangent.
+ */
 void ApplyDetail(float3 restOS, half3 restNormalOS, float3 positionWS, float3 normalWS, float4 tangentWS,
     inout SurfaceData surface)
 {
