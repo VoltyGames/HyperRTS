@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -8,6 +9,9 @@ using HyperRTS.Editor.PlayMode;
 using HyperRTS.Editor.PlayMode.Cheats;
 using HyperRTS.Input.Cameras;
 using HyperRTS.Presentation.Environment.Weather;
+using Unity.Entities;
+using Unity.Scenes;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -21,8 +25,11 @@ internal sealed class MapLookRun
     private const int Width = 1920;
     private const int Height = 1080;
 
-    // Frames the world gets to load and the start kit to settle before the first shot.
+    // Frames the start kit gets to settle before the first shot, once the map's SubScenes have streamed in.
     private const int WarmupFrames = 240;
+
+    // Seconds the SubScenes get to stream in; past that the run fails rather than capture a map without them.
+    private const double StreamSeconds = 120;
 
     // Frames a view renders before it is captured, so Surface Cache GI, the grass scatter and LODs settle.
     private const int SettleFrames = 90;
@@ -38,6 +45,7 @@ internal sealed class MapLookRun
     private int _next;
     private int _readyFrame = -1;
     private int _startFrame = -1;
+    private double _began = -1;
     private Camera _camera;
     private CameraController _controller;
     private WeatherSet _weatherSet;
@@ -101,12 +109,12 @@ internal sealed class MapLookRun
         return false;
     }
 
-    // Waits for the match camera and weathers, then plans every shot.
+    // Waits for the map's entities, the match camera and weathers, then plans every shot.
     private bool Begin()
     {
-        if (_startFrame < 0)
+        if (!Streamed())
         {
-            _startFrame = Time.frameCount;
+            return false;
         }
 
         var camera = Camera.main;
@@ -138,6 +146,54 @@ internal sealed class MapLookRun
         }
 
         return true;
+    }
+
+    // True once the map's SubScenes are in; the warm-up counts from the frame they arrived.
+    private bool Streamed()
+    {
+        if (_startFrame >= 0)
+        {
+            return true;
+        }
+
+        if (_began < 0)
+        {
+            _began = EditorApplication.timeSinceStartup;
+        }
+
+        var waiting = UnloadedSubScenes();
+        if (waiting.Count == 0)
+        {
+            _startFrame = Time.frameCount;
+        }
+        else if (EditorApplication.timeSinceStartup - _began > StreamSeconds)
+        {
+            throw new InvalidOperationException(
+                $"HyperRTS: after {StreamSeconds:0} s, {string.Join(", ", waiting)} had not loaded.");
+        }
+
+        return false;
+    }
+
+    // The SubScenes the presented world has yet to stream in, or the world itself while there is none.
+    private static List<string> UnloadedSubScenes()
+    {
+        if (!PlayWorld.TryGetPresented(out var entityManager))
+        {
+            return ["the match world"];
+        }
+
+        var world = entityManager.WorldUnmanaged;
+        return Object.FindObjectsByType<SubScene>()
+            .Where(subScene => !Loaded(world, subScene))
+            .Select(subScene => $"SubScene '{subScene.name}'")
+            .ToList();
+    }
+
+    private static bool Loaded(WorldUnmanaged world, SubScene subScene)
+    {
+        var scene = SceneSystem.GetSceneEntity(world, subScene.SceneGUID);
+        return scene != Entity.Null && SceneSystem.IsSceneLoaded(world, scene);
     }
 
     private List<string> PlanShots(WeatherSet weatherSet, CameraController controller)
