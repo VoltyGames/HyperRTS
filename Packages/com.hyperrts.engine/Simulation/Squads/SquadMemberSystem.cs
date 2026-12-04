@@ -39,7 +39,8 @@ namespace HyperRTS.Simulation.Squads
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            var standing = new SquadStanding(16, Allocator.TempJob);
+            var squads = SystemAPI.QueryBuilder().WithAll<SquadMember, LocalTransform>().Build().CalculateEntityCount();
+            var standing = new SquadStanding(math.max(squads, 1), Allocator.TempJob);
             new SquadStandingJob { Standing = standing, InsideLookup = SystemAPI.GetComponentLookup<Inside>(true) }.Schedule();
             new MemberJob
             {
