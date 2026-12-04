@@ -7,8 +7,7 @@
       "Bash(git add:*)",
       "Bash(git restore:*)",
       "Bash(git stash:*)",
-      "Bash(find:*)",
-      "mcp__UnityMCP__*"
+      "Bash(find:*)"
     ],
     "deny": [
       "Read(./**/*.env)",

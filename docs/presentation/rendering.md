@@ -185,7 +185,8 @@ structured buffer the shader reads as `_Instances[SV_InstanceID]`.
 `ContactShadowsFeature` gives small things (fences, wheels, grass clumps, infantry) short sharp sun shadows where they meet
 the ground. It needs URP's Screen Space Shadows feature on the same renderer and a forward rendering mode, which the
 validator checks. Opaque shaders that read the screen-space shadow get
-the result unchanged; transparents keep the cascades.
+the result unchanged; transparents keep the cascades. A shader writing its own depth (parallax) goes black under
+the screen-space shadow, so it samples the cascades itself.
 
 ## Sharpening
 
