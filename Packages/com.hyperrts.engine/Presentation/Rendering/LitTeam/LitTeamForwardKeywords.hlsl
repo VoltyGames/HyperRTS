@@ -6,7 +6,7 @@
 #pragma shader_feature_local_fragment _EMISSION
 #pragma shader_feature_local_fragment _TRANSPARENT_RECEIVE_FOG
 /** Picks the fog a transparent surface mixes in; opaque ones get theirs from the full-screen fog pass. */
-#pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC
+#pragma multi_compile_fragment _ _FOG_VOLUMETRIC
 #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
 #pragma shader_feature_local_fragment _DETAIL
 #pragma shader_feature_local_fragment _WEATHERING

@@ -1,4 +1,4 @@
-/** HyperRTS/Flag's forward pass: lit cloth that lets light through from behind. */
+/** HyperRTS/Flag's forward pass: lit cloth that lets light through from behind, written pre-exposed like URP Lit. */
 #ifndef HYPERRTS_FLAG_FORWARD_INCLUDED
 #define HYPERRTS_FLAG_FORWARD_INCLUDED
 
@@ -64,6 +64,7 @@ half3 FlagAmbient(Varyings input, half3 normal)
     return ambient;
 }
 
+/** Lambertian cloth, with the 1/PI URP Lit's diffuse carries. */
 void Frag(Varyings input, bool front : SV_IsFrontFace, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -72,7 +73,9 @@ void Frag(Varyings input, bool front : SV_IsFrontFace, out half4 outColor : SV_T
     Light sun = SunLight(input.positionWS, input.normalWS);
     half3 lit = sun.color * (sun.shadowAttenuation * FlagFacing(normal, sun.direction));
     lit += FlagAdditionalLights(input, normal);
-    outColor = half4(albedo * (lit + FlagAmbient(input, normal)), 1.0);
+    URP_LIGHT_ACCUM3 lambert = albedo * INV_PI;
+    URP_LIGHT_ACCUM3 color = lambert * (lit + FlagAmbient(input, normal));
+    outColor = half4(ClampExposed(GetPreExposureMultiplier() * color), 1.0);
     WRITE_RENDERING_LAYERS;
 }
 

@@ -45,7 +45,8 @@ half4 TerrainDepthFragment(TerrainDepthVaryings input) : SV_Target
 void TerrainDepthNormalsFragment(TerrainDepthVaryings input, out half4 outNormalWS : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     ClipHoles(input.uv);
-    outNormalWS = half4(NormalizeNormalPerPixel(TerrainNormalWS(input.uv, input.normalWS)), 0.0);
+    const bool useNormalMap = true;
+    outNormalWS = half4(NormalizeNormalPerPixel(TerrainNormalWS(input.uv, input.normalWS), useNormalMap), 0.0);
     WRITE_RENDERING_LAYERS;
 }
 

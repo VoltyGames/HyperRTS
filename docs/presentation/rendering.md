@@ -167,11 +167,14 @@ structured buffer the shader reads as `_Instances[SV_InstanceID]`.
 - Shaders that move vertices share prepasses through `DisplacedPasses.hlsl`: write one `Displace` hook and get the
   shadow, depth, depth-normals and motion vector entries, so plants reproject under TAA. One built on URP's own Lit
   pass files, as Bark and LitTeam are, hooks them through `DisplacedURPPasses.hlsl` instead.
-- URP's exposure is not supported: only the shaders built on URP's Lit passes apply its multiplier, so a project
-  keeps **Use Exposure** off in the URP graphics settings.
+- Lit shaders match URP Lit: diffuse and specular light carry the Lambertian `INV_PI`, and the forward fragment
+  writes `ClampExposed(GetPreExposureMultiplier() * color)`. `LightingKeywords` and `MainLightKeywords` declare
+  `_EXPOSURE`; a Shader Graph declares it itself. Emission and reflections skip the 1/PI, the opaque texture is
+  already exposed, and display shaders (sky, overlays, fog of war) stay unexposed.
 - A transparent shader applies both fogs with `ApplySceneFog` from `SceneFog.hlsl` and needs
-  `#pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC`. One that samples the opaque texture first removes URP's
-  fog with `RemoveAtmosphereFog`, as water does, so it fogs once.
+  `#pragma multi_compile_fragment _ _FOG_VOLUMETRIC`, which URP turns on only for a camera its fog feature runs on.
+  One that samples the opaque texture first removes URP's fog with `RemoveAtmosphereFog`, as water does, so it fogs
+  once.
 - A struct a shader reads from a GPU buffer is a C# struct marked `[GenerateHLSL(needAccessors: false)]`. **Edit ▸
   Rendering ▸ Generate Shader Includes** writes `<Type>.cs.hlsl` beside it, which the shader includes (fields keep their C#
   names). Never edit that file; buffer strides are `UnsafeUtility.SizeOf<T>()`. Fields must be floats, ints, uints,

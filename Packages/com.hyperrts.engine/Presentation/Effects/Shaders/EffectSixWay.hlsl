@@ -1,6 +1,6 @@
 /**
  * Shader Graph function for smoke and fire sprites: lit from six directions by baked light maps, fogged, and
- * glowing from inside.
+ * glowing from inside, written pre-exposed as URP's six-way lighting writes it.
  */
 #ifndef HYPERRTS_EFFECT_SIX_WAY
 #define HYPERRTS_EFFECT_SIX_WAY
@@ -115,13 +115,21 @@ half3 SixWayGlow(TEXTURE2D_PARAM(ramp, rampSampler), half3 color, half emissionM
     return color * SAMPLE_TEXTURE2D_LOD(ramp, rampSampler, float2(emission, 0.5), 0).rgb * emission;
 }
 
-/** Premultiplied colour: the lit smoke is fogged and scaled by its alpha, and the glow adds on top and dims in fog. */
+/**
+ * Premultiplied, pre-exposed colour: the lit smoke is fogged and scaled by its alpha, and the glow adds on top and dims
+ * in fog. Light takes the Lambertian 1/PI URP's six-way lighting gives direct and ambient light; the glow is emission
+ * and takes none.
+ */
 half4 SixWayShade(SixWayMaps maps, float3 positionWS, float2 screenUV, half3x3 basis, half3 ambient, half3 tint,
     half alpha, half3 glow, SceneFog fog)
 {
-    half3 light = SixWayMainLight(positionWS, basis, maps) + SixWayAdditionalLights(positionWS, screenUV, basis, maps) + ambient;
-    half3 smoke = ApplySceneFog(tint * light, fog) * alpha;
-    return half4(smoke + glow * ((1.0h - fog.atmosphere.a) * (1.0h - fog.war.a)), alpha);
+    float exposure = GetPreExposureMultiplier();
+    URP_LIGHT_ACCUM3 light = SixWayMainLight(positionWS, basis, maps)
+        + SixWayAdditionalLights(positionWS, screenUV, basis, maps) + ambient;
+    half3 lit = ClampExposed(tint * light * (INV_PI * exposure));
+    half3 smoke = ApplySceneFog(lit, fog) * alpha;
+    half3 emission = ClampExposed(glow * exposure);
+    return half4(smoke + emission * ((1.0h - fog.atmosphere.a) * (1.0h - fog.war.a)), alpha);
 }
 
 /** The UV of one frame of a sheet whose frame 0 is top left, as VFX Graph numbers them. */
@@ -153,8 +161,7 @@ void EffectSixWay_float(float2 UV, float3 WorldPosition, float3 Normal, float3 T
     SixWayMaps maps = SampleSixWayMaps(TEXTURE2D_ARGS(PositiveMap.tex, PositiveMap.samplerstate),
         TEXTURE2D_ARGS(NegativeMap.tex, NegativeMap.samplerstate), current, next, frameBlend, opacity, emissionMap);
 
-    float4 screen = ComputeScreenPos(TransformWorldToHClip(WorldPosition));
-    float2 screenUV = screen.xy / screen.w;
+    float2 screenUV = ComputeNormalizedDeviceCoordinates(WorldPosition, GetWorldToHClipMatrix());
     float eyeDepth = LinearEyeDepth(WorldPosition, GetWorldToViewMatrix());
     half soft = DepthFade(screenUV, eyeDepth, SoftDistance);
     half near = saturate((eyeDepth - SIX_WAY_NEAR_FADE_START) / (SIX_WAY_NEAR_FADE_END - SIX_WAY_NEAR_FADE_START));
@@ -166,7 +173,7 @@ void EffectSixWay_float(float2 UV, float3 WorldPosition, float3 Normal, float3 T
     half3 ambient = SixWayAmbient(basis, maps) * AmbientStrength;
     half3 glow = SixWayGlow(TEXTURE2D_ARGS(EmissionRamp.tex, sampler_LinearClamp), EmissionColor, emissionMap, Heat) * fade;
     SceneFog fog;
-    fog.atmosphere = AtmosphereFogAt(screenUV, WorldPosition, eyeDepth);
+    fog.atmosphere = AtmosphereFogAt(screenUV, eyeDepth);
     fog.war = FogOfWarAt(WorldPosition);
     half4 shaded = SixWayShade(maps, WorldPosition, screenUV, basis, ambient, ParticleColor, alpha, glow, fog);
     Color = shaded.rgb;

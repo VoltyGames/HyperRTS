@@ -78,7 +78,7 @@ Shader "HyperRTS/Water"
             #pragma vertex Vert
             #pragma fragment Frag
             #include_with_pragmas "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/Keywords/MainLightKeywords.hlsl"
-            #pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC
+            #pragma multi_compile_fragment _ _FOG_VOLUMETRIC
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.hyperrts.engine/Presentation/Rendering/ShaderLibrary/SceneLighting.hlsl"
@@ -150,13 +150,14 @@ Shader "HyperRTS/Water"
                 }
 
                 bed = ComputeWorldSpacePosition(refracted, refractedDepth, UNITY_MATRIX_I_VP);
-                half4 bedFog = AtmosphereFogAt(refracted, bed, EyeDepth(refractedDepth));
+                half4 bedFog = AtmosphereFogAt(refracted, EyeDepth(refractedDepth));
                 return RemoveAtmosphereFog(SampleSceneColor(refracted), bedFog);
             }
 
             /**
-             * The colour seen through the water: the bed, with caustics and wet darkening, absorbed with depth into
-             * the lit body colour. light returns the sun and sky light on the surface.
+             * The colour seen through the water, pre-exposed: the bed, with caustics and wet darkening, absorbed with
+             * depth into the lit body colour. light returns the sun and sky light on the surface, pre-exposed and
+             * carrying URP Lit's Lambertian 1/PI.
              */
             half3 Body(float3 positionWS, half3 bottom, float3 bed, float depth, Light sun, out half3 light)
             {
@@ -169,7 +170,9 @@ Shader "HyperRTS/Water"
                 half3 transmitted = exp(-_Absorption.rgb * depth);
                 // URP's sun colour holds the whole cloud cookie, so the bare light is taken here.
                 half3 sunlight = _MainLightColor.rgb * saturate(sun.direction.y) * sun.shadowAttenuation;
-                light = sunlight * CloudShade(positionWS) + SampleSH(half3(0.0, 1.0, 0.0));
+                // The bed comes from the opaque texture, already pre-exposed, so only this light takes the exposure.
+                light = (sunlight * CloudShade(positionWS) + SampleSH(half3(0.0, 1.0, 0.0)))
+                    * (INV_PI * GetPreExposureMultiplier());
                 half3 albedo = lerp(_ShallowColor.rgb, _DeepColor.rgb, smoothstep(0.0, _DeepDepth, depth));
                 return bottom * transmitted + albedo * light * (1.0 - transmitted);
             }
@@ -221,7 +224,8 @@ Shader "HyperRTS/Water"
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half fresnel = F_Schlick(_ReflectionFloor, saturate(dot(normalWS, view)));
                 half smoothness = DistantSmoothness(cameraDistance);
-                half3 sky = GlossyEnvironmentReflection(reflect(-view, normalWS), 1.0 - smoothness, 1.0, true);
+                half3 sky = GlossyEnvironmentReflection(reflect(-view, normalWS), 1.0 - smoothness, 1.0, true)
+                    * GetPreExposureMultiplier();
                 half3 color = lerp(body, sky, fresnel);
                 color += Glint(sun, normalWS, view, color, smoothness, cameraDistance);
 

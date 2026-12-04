@@ -149,12 +149,11 @@ internal sealed class MapLookSwitches : IDisposable
         });
     }
 
-    // A top-priority volume that overrides both of URP's fog kinds off.
+    // A top-priority volume that overrides URP's volumetric fog off.
     private void AddFog()
     {
         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
         var fog = profile.Add<FogVolumeComponent>(true);
-        fog.analyticFogEnabled.Override(false);
         fog.volumetricFogEnabled.Override(false);
         _noFog = new GameObject("Look Cost No Fog").AddComponent<Volume>();
         _noFog.isGlobal = true;

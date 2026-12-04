@@ -76,12 +76,11 @@ half PlantSheen(half3 normal, half3 toLight, half3 view)
  * Point and spot light at a vertex, for ground cover whose small blades and costly cutout overdraw make per-pixel
  * lights too dear.
  */
-half3 PlantVertexLights(float3 positionWS, float4 positionCS, half3 normalWS)
+half3 PlantVertexLights(float3 positionWS, half3 normalWS)
 {
     half3 lighting = half3(0.0, 0.0, 0.0);
     #if defined(_ADDITIONAL_LIGHTS)
-        float4 screen = ComputeScreenPos(positionCS);
-        float2 screenUV = screen.xy / screen.w;
+        float2 screenUV = ComputeNormalizedDeviceCoordinates(positionWS, GetWorldToHClipMatrix());
         InputData inputData = LightLoopInput(positionWS, screenUV);
         half3 view = GetWorldSpaceNormalizeViewDir(positionWS);
         half3 normal = normalize(normalWS);
@@ -124,8 +123,11 @@ half3 PlantAdditionalLights(ForwardVaryings input, half3 normal, half3 view, hal
     return lighting;
 }
 
-/** Wrapped sun, transmission and sheen, all dimmed by the canopy occlusion; the root gets plain up-facing light. */
-half3 PlantLight(half3 albedo, ForwardVaryings input, half3 normal, half root)
+/**
+ * Wrapped sun, transmission and sheen, all dimmed by the canopy occlusion; the root gets plain up-facing light. Every
+ * term carries the 1/PI URP Lit's diffuse and specular do, so plants match it once pre-exposed.
+ */
+URP_LIGHT_ACCUM3 PlantLight(half3 albedo, ForwardVaryings input, half3 normal, half root)
 {
     half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
     Light sun = SunLight(input.positionWS, input.normalWS);
@@ -147,7 +149,8 @@ half3 PlantLight(half3 albedo, ForwardVaryings input, half3 normal, half root)
     half through = PlantTransmission(normal, sun.direction, canopy, root, sun.shadowAttenuation);
     half3 transmitted = sun.color * (albedo * PLANT_TRANSMISSION_GAIN * through);
     half3 sheen = direct * (PlantSheen(normal, sun.direction, view) * canopy * (1.0 - root) * PLANT_WRAP);
-    return albedo * (lit + ambient + transmitted) + sheen;
+    URP_LIGHT_ACCUM3 lambert = albedo * INV_PI;
+    return lambert * (lit + ambient + transmitted) + sheen * INV_PI;
 }
 
 /**
@@ -209,12 +212,12 @@ ForwardVaryings PlantForwardVaryings(float3 positionWS, float3 origin, float2 uv
     output.tint = tint;
     output.ground = RootGround(origin);
     #if defined(PLANT_VERTEX_LIGHTS)
-        output.vertexLight = PlantVertexLights(positionWS, output.positionCS, normalWS);
+        output.vertexLight = PlantVertexLights(positionWS, normalWS);
     #endif
     return output;
 }
 
-/** Fragment stage of the forward pass. */
+/** Fragment stage of the forward pass, writing pre-exposed colour. */
 void ForwardFrag(ForwardVaryings input, bool front : SV_IsFrontFace, out half4 outColor : SV_Target0 RENDERING_LAYERS_TARGET)
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -229,7 +232,7 @@ void ForwardFrag(ForwardVaryings input, bool front : SV_IsFrontFace, out half4 o
     albedo.rgb = lerp(albedo.rgb, input.ground.rgb * Luminance(texel.rgb), root);
 
     half3 normal = PlantNormal(input.normalWS, front, root);
-    half3 color = PlantLight(albedo.rgb, input, normal, root);
+    URP_LIGHT_ACCUM3 color = ClampExposed(GetPreExposureMultiplier() * PlantLight(albedo.rgb, input, normal, root));
     outColor = half4(color, 1.0);
     WRITE_RENDERING_LAYERS;
 }

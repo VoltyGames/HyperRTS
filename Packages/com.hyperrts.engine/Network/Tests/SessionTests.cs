@@ -49,7 +49,7 @@ public class SessionTests
         var gameObject = new GameObject(nameof(SimulationEntities_LeaveOutGameObjects));
         try
         {
-            Entity entity = gameObject.GetEntityId();
+            var entity = gameObject.GetEntity();
             var entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
             Assume.That(entityManager.Exists(entity), "Unity gives every GameObject an entity.");
             using var entities = SimulationEntities.Query(entityManager).ToEntityArray(Allocator.Temp);

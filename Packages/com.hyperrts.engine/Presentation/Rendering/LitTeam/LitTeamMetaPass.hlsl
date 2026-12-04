@@ -53,7 +53,9 @@ half4 LitTeamMetaFragment(LitTeamMetaVaryings input) : SV_Target
 
     BRDFData brdfData = InitializeBRDFData(surfaceData, IsSpecularSetup(), UseAlphaPremultiply());
     UnityMetaInput metaInput = (UnityMetaInput)0;
-    metaInput.Albedo = brdfData.diffuse + brdfData.specular * brdfData.roughness * 0.5;
+    // The BRDF's diffuse carries the Lambertian 1/PI; the bake wants the plain albedo.
+    half3 diffuseAlbedo = brdfData.diffuse * PI;
+    metaInput.Albedo = diffuseAlbedo + brdfData.specular * brdfData.roughness * 0.5;
     metaInput.Emission = surfaceData.emission;
 #ifdef EDITOR_VISUALIZATION
     metaInput.VizUV = input.vizUV;

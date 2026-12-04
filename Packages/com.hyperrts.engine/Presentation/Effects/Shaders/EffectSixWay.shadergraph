@@ -58,6 +58,9 @@
         },
         {
             "m_Id": "79c57e0f71104175ac4de61548b496a1"
+        },
+        {
+            "m_Id": "7a72c243ab3f407cb2312b212d993eda"
         }
     ],
     "m_Dropdowns": [],
@@ -649,6 +652,31 @@
     "m_ShaderOutputName": "EmissionRamp",
     "m_StageCapability": 3,
     "m_BareResource": false
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.ShaderGraph.ShaderKeyword",
+    "m_ObjectId": "7a72c243ab3f407cb2312b212d993eda",
+    "m_Guid": {
+        "m_GuidSerialized": "8630485f-92b0-4183-94f9-30170e822ec5"
+    },
+    "m_Name": "Exposure",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "Exposure",
+    "m_DefaultReferenceName": "_EXPOSURE",
+    "m_OverrideReferenceName": "_EXPOSURE",
+    "m_GeneratePropertyBlock": false,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_KeywordType": 0,
+    "m_KeywordDefinition": 1,
+    "m_KeywordScope": 1,
+    "m_KeywordStages": 2,
+    "m_Entries": [],
+    "m_Value": 0,
+    "m_IsEditable": true
 }
 
 {
@@ -2678,6 +2706,9 @@
         },
         {
             "m_Id": "79c57e0f71104175ac4de61548b496a1"
+        },
+        {
+            "m_Id": "7a72c243ab3f407cb2312b212d993eda"
         }
     ]
 }

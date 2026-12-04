@@ -16,8 +16,8 @@ below the horizon.
 
 `CloudShadows` on the sun draws a drifting cloud cookie that includes smoke column shadows (`SmokeShadows`).
 
-Scene fog is URP's `Volumetric Fog` renderer feature. URP compiles it only under the `VOLUMETRIC_FOG` scripting define, so
-a project using it sets that define. `FogOfWarFeature` keeps orthographic captures such as the minimap clear.
+Scene fog is URP's `Volumetric Fog` renderer feature, which reaches to the horizon and fogs the sky. URP compiles it
+only under the `VOLUMETRIC_FOG` scripting define, so a project using it sets that define. `FogOfWarFeature` keeps orthographic captures such as the minimap clear.
 
 **Battle haze.** While `PresentationQuality.BattleHaze` is on, `BattleHazeSystem` thickens the fog over a fight. Seen
 impacts, burning wrecks and damaged buildings add haze to a coarse grid; it drifts downwind and thins. One blast's

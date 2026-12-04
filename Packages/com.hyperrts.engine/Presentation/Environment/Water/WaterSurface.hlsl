@@ -89,7 +89,10 @@ half DistantSmoothness(float cameraDistance)
     return lerp(_Smoothness, _SmoothnessFar, saturate(cameraDistance / max(_SmoothnessFarDistance, 0.001)));
 }
 
-/** Sun glint on the ripples, filling the headroom under _GlintPeak, which sits just past the bloom threshold. */
+/**
+ * Pre-exposed sun glint on the ripples, with URP Lit's specular 1/PI, filling the headroom under _GlintPeak, which
+ * sits just past the bloom threshold in pre-exposed colour.
+ */
 half3 Glint(Light sun, half3 normalWS, half3 view, half3 base, half smoothness, float cameraDistance)
 {
     half fade = Fade(cameraDistance, _GlintFadeStart, _GlintFadeEnd);
@@ -101,7 +104,8 @@ half3 Glint(Light sun, half3 normalWS, half3 view, half3 base, half smoothness, 
     half3 halfway = normalize(sun.direction + view);
     half highlight = pow(saturate(dot(normalWS, halfway)), exp2(smoothness * 11.0));
     half fresnel = F_Schlick(0.02, saturate(dot(view, halfway)));
-    half3 glint = sun.color * (highlight * fresnel * _GlintStrength * sun.shadowAttenuation * fade);
+    half3 glint = sun.color * (highlight * fresnel * _GlintStrength * sun.shadowAttenuation * fade)
+        * (INV_PI * GetPreExposureMultiplier());
     half headroom = max(0.0, _GlintPeak - Max3(base.r, base.g, base.b));
     return glint * min(1.0, headroom / max(Max3(glint.r, glint.g, glint.b), 0.0001));
 }

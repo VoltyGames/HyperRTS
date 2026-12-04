@@ -35,7 +35,8 @@ InputData GroundInputData(float3 positionWS, float4 positionCS, half3x3 tangentT
     inputData.positionWS = positionWS;
     inputData.positionCS = positionCS;
     inputData.tangentToWorld = tangentToWorld;
-    inputData.normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, tangentToWorld));
+    const bool useNormalMap = true;
+    inputData.normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, tangentToWorld), useNormalMap);
     inputData.geometricNormalWS = tangentToWorld[2];
     inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(positionWS);
     inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(positionCS);
@@ -67,7 +68,10 @@ Light SunLight(float3 positionWS, float3 geometricNormalWS)
     return GetMainLight(shadowCoord, positionWS, half4(1.0, 1.0, 1.0, 1.0), receiveShadows, isSurfaceTypeTransparent);
 }
 
-/** URP's PBR for the opaque ground and its decals: metallic workflow, no clear coat, shadows and reflections on. */
+/**
+ * URP's PBR for the opaque ground and its decals: metallic workflow, no clear coat, shadows and reflections on. Returns
+ * pre-exposed colour, as URP Lit's forward pass writes it.
+ */
 URP_LIGHT_ACCUM4 GroundFragmentPBR(InputData inputData, SurfaceData surfaceData)
 {
     const bool isSpecularSetup = false;
@@ -77,7 +81,7 @@ URP_LIGHT_ACCUM4 GroundFragmentPBR(InputData inputData, SurfaceData surfaceData)
     const bool receiveShadows = true;
     const bool isSurfaceTypeTransparent = false;
     const bool useEnvironmentReflections = true;
-    return UniversalFragmentPBR(inputData, surfaceData,
+    URP_LIGHT_ACCUM4 color = UniversalFragmentPBR(inputData, surfaceData,
         isSpecularSetup,
         useSpecularHighlights,
         useAlphaPremultiply,
@@ -85,6 +89,8 @@ URP_LIGHT_ACCUM4 GroundFragmentPBR(InputData inputData, SurfaceData surfaceData)
         receiveShadows,
         isSurfaceTypeTransparent,
         useEnvironmentReflections);
+    color.rgb = ClampExposed(GetPreExposureMultiplier() * color.rgb);
+    return color;
 }
 
 #endif
