@@ -26,6 +26,8 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
 
 ## Conventions
 
+### Language and layout
+
 - Namespaces follow folders: `HyperRTS.<Layer>.<Module>`, file-scoped. A file with a partial system or job keeps a
   block namespace: Entities 7.0's generators fail under a file-scoped one.
 - Write current C# (14, on .NET 10): collection expressions, switch expressions and patterns, index and range,
@@ -36,9 +38,17 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
   types.
 - Runtime and Unity-shaped data use `JsonUtility`; hand-written JSON the editor reads goes through `StrictJson`
   (`System.Text.Json`).
+- Component fields are PascalCase, authoring fields camelCase. Acronyms are all caps (`RTS`, `HUD`, `UI`, `AI`); USS
+  classes are lowercase kebab-case (`hud-root`).
 - Simulation modules sit in [tiers](docs/simulation/README.md#tiers): Base, Foundation, Gameplay, Orchestration. A module uses
   its own tier or lower ones, a tier never forms a cycle, and a shared component goes in `Common` or the lower
   module. Authoring files may reference any module. `ModuleLayoutTests` enforces this; add a new module to `Tiers`.
+- Shared simulation code in `Simulation/Common` sits in `Geometry`, `Systems` (phase groups, frame, worlds),
+  `Combat`, `Buildings`, `Authoring`, `Cells`, `Events`, `Infantry`, `Players` and `Prefabs`; entity helpers stay at
+  its root. Avoid folder names that shadow common names in their namespace (`Math`, `Entities`).
+
+### Authoring
+
 - Authoring classes, game ones too, derive from `AuthoringBehaviour`. One `*Authoring.cs` holds the class and its
   nested `Baker`; runtime components get their own files, which `ModuleLayoutTests` also checks. Each authoring
   class carries `[AddComponentMenu]`, `[Icon]`, `[HelpURL]`,
@@ -46,8 +56,9 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
   `HyperRTSDocs` ([editor](docs/editor/README.md)).
 - Bakers write through `this.Writer()` (an `EntityWriter` on the baked entity), with a static `Add…` on the
   authoring class or a shared `*Setup` taking `EntityWriter`, so tests build the same entities.
-- Component fields are PascalCase, authoring fields camelCase. Acronyms are all caps (`RTS`, `HUD`, `UI`, `AI`); USS
-  classes are lowercase kebab-case (`hud-root`).
+
+### Systems and components
+
 - Simulation systems are `[BurstCompile] partial struct : ISystem` in a phase group from `SystemGroups.cs`, never in
   `SimulationSystemGroup`, which holds only network plumbing. Presentation, input, lobby, one-shot setup and network
   plumbing may be `SystemBase` or a non-Burst `ISystem`.
@@ -62,11 +73,17 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
 - Systems take time from `SystemAPI.Time`, never `UnityEngine.Time`; UI and MonoBehaviours may.
 - Gameplay stays in ECS; GameObjects only show it. A MonoBehaviour reads the match through `MatchView` or
   `LiveSingleton<T>` and hands data to systems through `SceneSingleton<T>`.
+
+### Input and UI
+
 - Input System only, never `UnityEngine.Input`.
 - UI is UI Toolkit everywhere, in UXML beside its script (`MapGallery.uxml` beside `MapGallery.cs`). Code only looks
   elements up, wires them and builds rows from templates or Painter2D. No IMGUI; uGUI only where Animation Clips or
   Timeline need it; Scene view `Handles` and the Project window row decorations (`Editor/Decorations`), which Unity offers
   only in IMGUI, are the two exceptions. Per-unit markers such as health bars are instanced meshes.
+
+### Where logic and state live
+
 - Logic over one component or buffer is a method on that type, or on a small struct wrapping the buffer
   (`Stockpile`, `StatModifiers`). A static class only holds a shared pure function with no owner, constants or
   editor commands.
@@ -74,17 +91,17 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
   `SceneSingleton<T>` a MonoBehaviour writes (`GroundWetness`). A session carries its `MatchSetup` in through
   `SessionScene`. Statics may front what Unity keeps per process (`NetworkSession` and the world stack,
   `PresentationQuality`, input devices) and editor caches.
-- Shared simulation code in `Simulation/Common` sits in `Geometry`, `Systems` (phase groups, frame, worlds),
-  `Combat`, `Buildings`, `Authoring`, `Cells`, `Events`, `Infantry`, `Players` and `Prefabs`; entity helpers stay at
-  its root. Avoid folder names that shadow common names in their namespace (`Math`, `Entities`).
+- No fallback code: no defaults for missing data, readers for old formats or compatibility overloads. Require what
+  the design guarantees and fail loudly, naming the bad key. Formats stay at version 1 until the first release: a
+  change migrates the data in place. Tests set up what the real pipeline provides.
+
+### Names and control flow
+
 - Name a method after what it returns or does (`TierIndex`), never a bare `Of` or `XOf`.
 - No long `&&` or `||` chains: a block body with an early `return` per rule and named locals. One- or two-term `=>`
   bodies are fine.
 - A ternary picks between short values. A choice between jobs or multi-line initializers is an `if` with a named
   local and a `return` per branch.
-- No fallback code: no defaults for missing data, readers for old formats or compatibility overloads. Require what
-  the design guarantees and fail loudly, naming the bad key. Formats stay at version 1 until the first release: a
-  change migrates the data in place. Tests set up what the real pipeline provides.
 
 ## Comments
 
@@ -129,15 +146,36 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
 
 ## Gotchas
 
+### Editor, C# and serialization
+
 - Domain reload is off, so statics survive between Play sessions. Mark the statics allowed above
   `[AutoStaticsCleanup]` or, for immutable tables, `[NoAutoStaticsCleanup]`, and put side effects such as shader
   globals in an `[OnEnteringPlayMode]` method (its type `partial`). `UAC*` diagnostics and `UAL*` findings are errors.
 - UXML names custom elements by full type name, and moving a folder changes the namespace: rewrite those tags with
   the move.
 - A serialized `Dictionary<K, V>` needs `[SerializeField]`, even on a public field.
+- A destroyed or missing Unity object equals `null` only through `==`: never use `?.`, `??`, `??=`, `is null` or
+  `is { }` on one. `dev compile` fails on most of them (UNT0007, UNT0008, UNT0023, UNT0029). Editor code requires
+  an object with `OrThrow` (`ObjectChecks`).
+- C# 14 reads a bare `field` inside a property accessor as that property's backing field, so a member named
+  `field` needs `this.field` there (warning CS9258).
+
+### Entities
+
 - Entities built through `EntityWriter` in tests have no mesh; rendered spawns instantiate baked prefabs.
 - SubScene entities stream in over the first frames: guard on singletons with `RequireForUpdate`, and never treat
   "nothing exists yet" as a game state (`VictorySystem` shows how).
+- `EntityInfo.TypeId` hashes the display name, so two prefab types never share a name.
+- Two `SystemAPI.QueryBuilder` queries with the same description in one system are one cached query: a change
+  filter on one filters both. Give the filtered one its own description, as `NavGridSystem` does.
+- `ToEntityListAsync` on a query with `WithNone<T>` of an enableable type such as `Dead` reads it untracked, and
+  later systems throw. Skip in the job with a `ComponentLookup<T>` instead.
+- A `NavGrid` held privately inside a helper struct that jobs carry stops those jobs with no error. Pass it from the
+  job's own `[ReadOnly] public NavGrid Grid` field.
+- `Debug.Log` from a system doesn't reach the console in EditMode tests: bisect by file.
+
+### Netcode and worlds
+
 - Keep `OverrideAutomaticNetcodeBootstrap`, on `EngineRig.prefab`, in scenes. `NetworkSession` makes the worlds: one
   local world for single player, one Netcode single-world host, a server world for a dedicated server and a client
   world for a joining player.
@@ -147,19 +185,9 @@ UIElements, and a headless server never runs `Presentation/`. See [architecture]
 - Systems default to the server and local worlds. Client systems opt in with
   `[WorldSystemFilter(SimulationWorlds.Presented)]`; those under `PresentationSystemGroup` already default to the
   presented worlds. A component the HUD reads needs `[GhostField]`s.
-- `EntityInfo.TypeId` hashes the display name, so two prefab types never share a name.
-- Two `SystemAPI.QueryBuilder` queries with the same description in one system are one cached query: a change
-  filter on one filters both. Give the filtered one its own description, as `NavGridSystem` does.
-- `ToEntityListAsync` on a query with `WithNone<T>` of an enableable type such as `Dead` reads it untracked, and
-  later systems throw. Skip in the job with a `ComponentLookup<T>` instead.
-- A `NavGrid` held privately inside a helper struct that jobs carry stops those jobs with no error. Pass it from the
-  job's own `[ReadOnly] public NavGrid Grid` field.
-- `Debug.Log` from a system doesn't reach the console in EditMode tests: bisect by file.
-- A destroyed or missing Unity object equals `null` only through `==`: never use `?.`, `??`, `??=`, `is null` or
-  `is { }` on one. `dev compile` fails on most of them (UNT0007, UNT0008, UNT0023, UNT0029). Editor code requires
-  an object with `OrThrow` (`ObjectChecks`).
-- C# 14 reads a bare `field` inside a property accessor as that property's backing field, so a member named
-  `field` needs `this.field` there (warning CS9258).
+
+### Rendering and cost
+
 - Surface Cache GI re-bakes a material on the main thread whenever a `[MaterialProperty]` value changes on an entity
   it traces, and rebuilds a terrain whose `TerrainData` changes. Only static map content is on `LightTransportLayer`
   ([light transport](docs/presentation/light-transport.md)); never put something that animates or spawns on it.
