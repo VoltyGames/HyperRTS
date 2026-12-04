@@ -45,6 +45,7 @@ public class QuickFixTests : TemplateFixture
     {
         var producer = Template<ProducerAuthoring>(TemplateObjects.Producer());
         producer.spawnOffset = Vector3.zero;
+        producer.productionOptions.Add(Template<UnitAuthoring>(TemplateObjects.Unit()));
 
         Fix(producer, "Move Outside");
 
