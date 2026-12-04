@@ -59,7 +59,7 @@ public static class StrictJson
             }
 
             info.CreateObject = () => Activator.CreateInstance(type);
-            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(field => !field.IsNotSerialized))
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(field => !field.IsDefined(typeof(NonSerializedAttribute))))
             {
                 var property = info.CreateJsonPropertyInfo(field.FieldType, field.Name);
                 property.Get = field.GetValue;

@@ -78,6 +78,6 @@ internal sealed partial class CheckedFields
             return false;
         }
 
-        return type.IsSerializable && !typeof(Object).IsAssignableFrom(type);
+        return type.IsDefined(typeof(SerializableAttribute), false) && !typeof(Object).IsAssignableFrom(type);
     }
 }

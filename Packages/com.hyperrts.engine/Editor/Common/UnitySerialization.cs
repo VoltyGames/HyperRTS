@@ -10,7 +10,7 @@ internal static class UnitySerialization
 {
     public static bool IsSerialized(FieldInfo field)
     {
-        if (field.IsInitOnly || field.IsNotSerialized)
+        if (field.IsInitOnly || field.IsDefined(typeof(NonSerializedAttribute)))
         {
             return false;
         }

@@ -59,7 +59,7 @@ public static class DrawnFields
             return false;
         }
 
-        if (field.IsNotSerialized || typeof(UnityEngine.Object).IsAssignableFrom(type))
+        if (field.IsDefined(typeof(NonSerializedAttribute)) || typeof(UnityEngine.Object).IsAssignableFrom(type))
         {
             return false;
         }
