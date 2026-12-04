@@ -5,8 +5,6 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git add:*)",
-      "Bash(git restore:*)",
-      "Bash(git stash:*)",
       "Bash(find:*)"
     ],
     "deny": [
